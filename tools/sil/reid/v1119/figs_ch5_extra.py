@@ -12,6 +12,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+sys.path.insert(0, '/home/kyo/master_thesis/tools'); import figstyle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 F1119 = os.path.join(HERE, '../../../field1119')
@@ -20,9 +21,10 @@ SILM = os.path.expanduser('~/sil_ws_1119/silmatrix')
 NAMES = ['red_4', 'red_5', 'red_6', 'blue_4a', 'blue_4b', 'blue_5a', 'blue_5b', 'blue_6a', 'blue_6b']
 SPD = (4.0, 5.0, 6.0)
 INK, INK2, GRID = '#0b0b0b', '#52514e', '#e3e2de'
-SPC = {4.0: '#2a78d6', 5.0: '#1baf7a', 6.0: '#eb6834'}
-plt.rcParams.update({'font.size': 11, 'axes.edgecolor': INK2, 'axes.labelcolor': INK, 'xtick.color': INK2, 'ytick.color': INK2, 'text.color': INK,
+SPC = {4.0: '#2a78d6', 5.0: '#eda100', 6.0: '#d03a3a'}
+plt.rcParams.update({'axes.edgecolor': INK2, 'axes.labelcolor': INK, 'xtick.color': INK2, 'ytick.color': INK2, 'text.color': INK,
                      'axes.spines.top': False, 'axes.spines.right': False, 'savefig.dpi': 200})
+figstyle.apply()
 
 
 def runs():
@@ -73,16 +75,16 @@ def real_stat(RL, course, v, key):
     """2周目の値（各走行），平均，許容幅 tol = max(同条件2本の差，2周目以降の周ごとの幅の平均（赤はR60の幅）)"""
     runs_ = [n for n in NAMES if n.startswith(f'{course}_{int(v)}')]
     v2 = [[d[key] for d in RL[n] if d['lap'] == 2][0] for n in runs_]
-    wr = [n for n in (['red_6'] if course == 'red' else runs_)]
+    wr = ['red_6'] if course == 'red' else ['blue_6a']
     ws = [np.ptp([d[key] for d in RL[n] if d['lap'] >= 2]) for n in wr if sum(d['lap'] >= 2 for d in RL[n]) >= 2]
     width = float(np.mean(ws)) if ws else 0.0
     pair = abs(v2[0] - v2[1]) if len(v2) == 2 else 0.0
-    return dict(vals=v2, mean=float(np.mean(v2)), tol=max(pair, width))
+    return dict(vals=v2[:1], mean=float(v2[0]), tol=max(pair, width))
 
 
 def fig_terms():
     R = runs(); RL = real_laps()
-    fig, axs = plt.subplots(2, 1, figsize=(8.0, 7.6), sharex=True)
+    fig, axs = plt.subplots(2, 1, figsize=(figstyle.width(0.95), 5.2), sharex=True)
     w = 0.26
     for ax, c in zip(axs, ('red', 'blue')):
         for j, v in enumerate(SPD):
@@ -92,20 +94,18 @@ def fig_terms():
                 rs = real_stat(RL, c, v, k)
                 x = i + (j - 1) * w
                 ax.add_patch(plt.Rectangle((x - w / 2 + 0.01, -rs['tol']), w - 0.02, 2 * rs['tol'], color='#e3e2de', lw=0, zorder=1))
-                ax.errorbar(x, S[k].mean() - rs['mean'], yerr=S[k].std(ddof=1), fmt='o', color=SPC[v], ms=5.5, capsize=3, lw=1.2, zorder=3)
-                if len(rs['vals']) == 2:
-                    ax.plot([x + 0.035] * 2, [S[k].mean() - u for u in rs['vals']], 'D', mfc='none', mec=SPC[v], ms=4, mew=1.0, zorder=4)
+                ax.errorbar(x, S[k].mean() - rs['mean'], yerr=S[k].std(ddof=1), fmt='o', color=SPC[v], ms=4, capsize=2, lw=1.0, zorder=3)
         ax.axhline(0, color=INK, lw=0.8, zorder=2)
         ax.yaxis.grid(True, color=GRID, lw=0.6, zorder=0)
         ax.set_ylabel('Simulation $-$ real [s]')
-        ax.set_title('(a) Red course (signal stop in each lap)' if c == 'red' else '(b) Blue course', loc='left', fontsize=11)
+        ax.set_title('(a) Red course (signal stop in each lap)' if c == 'red' else '(b) Blue course', loc='left')
         ax.set_xlim(-0.6, len(TERMS) - 0.4)
         ax.set_ylim(-3, 4.2)
     axs[1].set_xticks(range(len(TERMS)))
-    axs[1].set_xticklabels([TLAB[k] for k in TERMS], fontsize=11)
-    hs = [Line2D([], [], marker='o', color=SPC[v], ls='', ms=5.5, label=f'{v:.1f} m/s') for v in SPD]
-    hs += [Line2D([], [], marker='D', mfc='none', mec=INK2, ls='', ms=4, label='vs. each real run (blue)'), Patch(color='#e3e2de', label='Tolerance (real)')]
-    axs[0].legend(handles=hs, frameon=False, fontsize=11, ncol=3, loc='upper center')
+    axs[1].set_xticklabels([TLAB[k] for k in TERMS], fontsize=8)
+    hs = [Line2D([], [], marker='o', color=SPC[v], ls='', ms=4, label=f'{v:.1f} m/s') for v in SPD]
+    hs += [Patch(color='#e3e2de', label='Tolerance (real runs)')]
+    axs[0].legend(handles=hs, frameon=False, ncol=4, loc='upper center')
     fig.tight_layout()
     fig.savefig(os.path.join(IMG, 'sim_terms_vs_real.png')); plt.close(fig)
 
@@ -118,14 +118,14 @@ def wilson(k, n, z=1.96):
     return c - h, c + h
 
 
-CONDS = [('X', 'Standard'), ('EPP', 'Pure Pursuit (no longitudinal PID)'), ('EQUAD', 'Quadratic smoothing'), ('EM', 'Fixed merge distance 15 m'),
-         ('EQM', 'Quadratic smoothing + fixed merge'), ('EN', 'No path-generation fluctuation'), ('EIDEAL', 'True lane center (no smoothing)')]
+CONDS = [('X', 'Standard setting'), ('EPP', 'Pure Pursuit'), ('EQUAD', 'Quadratic smoothing'), ('EM', 'Fixed 15 m merge length'),
+         ('EQM', 'Quadratic smoothing and fixed\n15 m merge length (combined)'), ('EN', 'No path generation fluctuation'), ('EIDEAL', 'True lane center (no smoothing)')]
 
 
 def fig_completion():
     E = pd.read_csv(os.path.join(HERE, 'csv_sim1119/ext_E_summary.csv'))
     R = runs()
-    fig, axs = plt.subplots(1, 2, figsize=(9.4, 5.2), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(figstyle.width(0.95), 4.2), sharey=True)
     w = 0.24
     for ax, c in zip(axs, ('red', 'blue')):
         for i, (g, lab) in enumerate(CONDS):
@@ -138,20 +138,20 @@ def fig_completion():
                     n, k = int(r.n), int(r.n_done)
                 lo, hi = wilson(k, n)
                 y = -i + (1 - j) * w
-                ax.plot([lo, hi], [y, y], color=SPC[v], lw=2.2, solid_capstyle='butt', zorder=2)
-                ax.plot(k / n, y, 'o', color=SPC[v], ms=5, zorder=3)
-                ax.text(1.06, y, f'{k}/{n}', va='center', fontsize=11, color=INK2)
-        ax.set_xlim(0, 1.32)
+                ax.plot([lo, hi], [y, y], color=SPC[v], lw=1.8, solid_capstyle='butt', zorder=2)
+                ax.plot(k / n, y, 'o', color=SPC[v], ms=3.5, zorder=3)
+                ax.text(1.1, y, f'{k}/{n}', va='center', fontsize=7.5, color=INK2)
+        ax.set_xlim(0, 1.45)
         ax.set_xticks([0, 0.5, 1.0])
         ax.xaxis.grid(True, color=GRID, lw=0.6, zorder=0)
         ax.set_xlabel('Completion rate\n(Wilson 95 % interval)')
-        ax.set_title('(a) Red course' if c == 'red' else '(b) Blue course', loc='left', fontsize=11)
+        ax.set_title('(a) Red course' if c == 'red' else '(b) Blue course', loc='left')
         ax.set_yticks([-i for i in range(len(CONDS))])
-        ax.set_yticklabels([lab for _, lab in CONDS], fontsize=11)
+        ax.set_yticklabels([lab for _, lab in CONDS])
         ax.set_ylim(-len(CONDS) + 0.45, 0.55)
         ax.spines['right'].set_visible(False)
-    hs = [Line2D([0], [0], marker='o', color=SPC[v], lw=2.2, ms=5, label=f'{v:.1f} m/s') for v in SPD]
-    axs[0].legend(handles=hs, frameon=False, fontsize=11, loc='lower left', bbox_to_anchor=(0.0, 0.0))
+    hs = [Line2D([0], [0], marker='o', color=SPC[v], lw=2.2, ms=3.5, label=f'{v:.1f} m/s') for v in SPD]
+    axs[0].legend(handles=hs, frameon=False, loc='lower left', bbox_to_anchor=(0.0, 0.0))
     fig.tight_layout()
     fig.subplots_adjust(wspace=0.04)
     fig.savefig(os.path.join(IMG, 'sim_completion.png')); plt.close(fig)
@@ -195,9 +195,9 @@ def real_lap2(name):
 
 
 def fig_course():
-    fig, axs = plt.subplots(1, 2, figsize=(10, 4.9))
+    fig, axs = plt.subplots(1, 2, figsize=(figstyle.width(0.95), 3.2))
     NODES = [(50.0, -10.0, 'L'), (24.6, -8.2, 'R'), (19.0, 14.5, 'L')]
-    SPANS = {'blue': [(116, 134, 'Branch\ncurve', (42.0, -5.0)), (167, 186, 'Intersection\ncurve', None)]}
+    SPANS = {'blue': [(116, 134, 'Branch\ncurve', (34.0, -26.0)), (167, 186, 'Intersection\ncurve', (2.0, -4.0))]}
     for ax, c, real in zip(axs, ('red', 'blue'), ('red_4', 'blue_5b')):
         xy, s = load_course(c)
         L = s[-1] + np.hypot(*(xy[0] - xy[-1]))
@@ -205,10 +205,10 @@ def fig_course():
         _, Pa = rigid_fit(P, xy)          # 実車の軌跡をシミュレーションの座標へ（回転と平行移動のみ，拡大なし）
         ax.plot(Pa[:, 0], Pa[:, 1], color='#9a9993', lw=1.2, alpha=0.55, zorder=1, label='Real run, lap 2 (rigidly aligned)')
         col = '#d03a3a' if c == 'red' else '#2a78d6'
-        ax.plot(np.r_[xy[:, 0], xy[0, 0]], np.r_[xy[:, 1], xy[0, 1]], color=col, lw=2.0, zorder=2)
+        ax.plot(np.r_[xy[:, 0], xy[0, 0]], np.r_[xy[:, 1], xy[0, 1]], color=col, lw=1.6, zorder=2)
         for a, b, lab, pos in SPANS.get(c, []):
             m = (s >= a) & (s <= b)
-            ax.plot(xy[m, 0], xy[m, 1], color='#eda100', lw=4.0, zorder=3, solid_capstyle='butt', label='Curve section used for the curve comparison')
+            ax.plot(xy[m, 0], xy[m, 1], color='#eda100', lw=3.0, zorder=3, solid_capstyle='butt', label='Curve section used for the curve comparison')
             i = np.argmin(abs(s - (a + b) / 2))
             t = np.gradient(xy, axis=0)[i]; t /= np.linalg.norm(t); n = np.array([-t[1], t[0]])
             q = xy[i] - n * 7.0 if pos is None else pos
@@ -222,22 +222,22 @@ def fig_course():
             ax.text(q[0], q[1], f'{sv}', ha='center', va='center', fontsize=8, color=INK)
         # 開始点と進行方向
         t0 = xy[10] - xy[0]; t0 /= np.linalg.norm(t0)
-        ax.plot(*xy[0], 'o', color=INK, ms=7, zorder=5)
+        ax.plot(*xy[0], 'o', color=INK, ms=5, zorder=5)
         ax.annotate('', xy=xy[0] + t0 * 9, xytext=xy[0], arrowprops=dict(arrowstyle='-|>', color=INK, lw=1.4), zorder=5)
-        ax.text(xy[0, 0] + 3.5, xy[0, 1] - 6.0, 'Start (s = 0)', fontsize=8.5, ha='left')
+        ax.text(xy[0, 0] + 3.5, xy[0, 1] - 6.0, 'Start (s = 0)', fontsize=8, ha='left')
         if c == 'red':
             i = np.argmin(abs(s - 132.7))
             t = np.gradient(xy, axis=0)[i]; t /= np.linalg.norm(t); n = np.array([-t[1], t[0]])
             ax.plot(*np.c_[xy[i] - n * 2.6, xy[i] + n * 2.6], color='#0b0b0b', lw=3.0, zorder=5)
-            ax.annotate('Signal stop line\n(s = 132.7 m)', xy=xy[i], xytext=xy[i] + np.array([-27.0, 4.0]), fontsize=8.5, ha='center', va='center',
+            ax.annotate('Signal stop line\n(s = 132.7 m)', xy=xy[i], xytext=xy[i] + np.array([-27.0, 4.0]), fontsize=8, ha='center', va='center',
                         arrowprops=dict(arrowstyle='-', color=INK2, lw=0.8), zorder=5)
         else:
             for x, y, lab in NODES:
                 ax.plot(x, y, 'D', color='#fff', mec=INK, mew=1.3, ms=6.5, zorder=5)
-            ax.plot([], [], 'D', color='#fff', mec=INK, mew=1.3, ms=6.5, label='Navigation command point')
+            ax.plot([], [], 'D', color='#fff', mec=INK, mew=1.3, ms=6.5, label='Route command point')
         ax.set_aspect('equal')
         ax.set_xlabel('x [m]'); ax.set_ylabel('y [m]')
-        ax.set_title(f'({"a" if c == "red" else "b"}) {c.capitalize()} course', loc='left', fontsize=10)
+        ax.set_title(f'({"a" if c == "red" else "b"}) {c.capitalize()} course', loc='left')
         ax.grid(True, color=GRID, lw=0.6, zorder=0)
         ax.set_xlim(xy[:, 0].min() - 8, xy[:, 0].max() + 8)
         ax.set_ylim(xy[:, 1].min() - 8, xy[:, 1].max() + 8)
@@ -246,8 +246,8 @@ def fig_course():
         for hh, ll in zip(*a_.get_legend_handles_labels()):
             if ll not in l:
                 h.append(hh); l.append(ll)
-    fig.legend(h, l, frameon=False, fontsize=8, loc='lower center', ncol=3)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.legend(h, l, frameon=False, loc='lower center', ncol=2)
+    fig.tight_layout(rect=(0, 0.14, 1, 1))
     fig.savefig(os.path.join(IMG, 'sim_course.png')); plt.close(fig)
 
 
@@ -273,9 +273,9 @@ def fig_speed():
     k = np.abs(np.load(os.path.join(SILM, 'mc', 'course_blue.npz'))['k'])
     Lg = float(s[-1])
     CND = [('Standard ($a_{y,\\max}=2.0$)', sel(R, 'X', 'blue', 6.0, 2.0), '#2a78d6'), ('$a_{y,\\max}=3.0$', sel(R, 'X', 'blue', 6.0, 3.0), '#1baf7a'),
-           ('No branch speed limit', sel(R, 'Y', 'blue', 6.0), '#9b59b6')]
+           ('No route-command speed limit', sel(R, 'Y', 'blue', 6.0), '#9b59b6')]
     P = [lap2_profiles(d.tag, Lg) for _, d, _ in CND]
-    fig, axs = plt.subplots(3, 1, figsize=(9.5, 8.0), sharex=True, gridspec_kw=dict(height_ratios=[0.8, 2.0, 1.6]))
+    fig, axs = plt.subplots(3, 1, figsize=(figstyle.width(0.9), 6.2), sharex=True, gridspec_kw=dict(height_ratios=[0.8, 2.0, 1.6]))
     for ax in axs:
         for a, b in ((116, 134), (167, 186)):
             ax.axvspan(a, b, color='#f3e6c4', lw=0, zorder=0)
@@ -283,23 +283,23 @@ def fig_speed():
     axs[0].plot(s, k, color=INK2, lw=1.1)
     axs[0].set_ylabel('Curvature of the\nlane center [1/m]')
     axs[0].text(114.5, axs[0].get_ylim()[1] * 0.95, 'Branch\ncurve', ha='right', fontsize=8, color='#8a5f00', va='top')
-    axs[0].text(165.5, axs[0].get_ylim()[1] * 0.95, 'Intersection\ncurve', ha='right', fontsize=8, color='#8a5f00', va='top')
+    axs[0].text(187.5, axs[0].get_ylim()[1] * 0.95, 'Intersection\ncurve', ha='left', fontsize=8, color='#8a5f00', va='top')
     for (lab, d, col), (sg, V, T) in zip(CND, P):
         axs[1].fill_between(sg, np.percentile(V, 10, axis=0), np.percentile(V, 90, axis=0), color=col, alpha=0.18, lw=0)
         axs[1].plot(sg, np.median(V, axis=0), color=col, lw=1.5, label=lab)
     axs[1].set_ylabel('Vehicle speed [m/s]')
-    axs[1].legend(frameon=False, fontsize=8, ncol=3, loc='lower left')
+    axs[1].legend(frameon=False, ncol=1, loc='lower left')
     sg, V0, T0 = P[0]
     for (lab, d, col), (sg, V, T) in list(zip(CND, P))[1:]:
         g = T0.mean(axis=0) - T.mean(axis=0)
         axs[2].plot(sg, g, color=col, lw=1.6, label=lab)
     axs[2].axhline(0, color=INK, lw=0.8)
     axs[2].set_ylabel('Time saved relative to\nthe standard setting [s]')
-    axs[2].set_xlabel('Distance along the lane center, from the start line of lap 2 [m]')
-    axs[2].legend(frameon=False, fontsize=8, loc='upper left')
+    axs[2].set_xlabel('Distance along the lane center from the start line of lap 2 [m]')
+    axs[2].legend(frameon=False, loc='upper left')
     axs[2].set_xlim(0, Lg)
-    for ax, t in zip(axs, 'abc'):
-        ax.set_title(f'({t})', loc='left', fontsize=10)
+    for ax, t in zip(axs, ['(a) Lane center', '(b) Median and 10th\u201390th percentile band of 30 trials', '(c) Mean of the 30 trials']):
+        ax.set_title(t, loc='left')
     fig.tight_layout()
     fig.savefig(os.path.join(IMG, 'sim_speed_profile.png')); plt.close(fig)
 
@@ -313,7 +313,7 @@ def stats():
     std = sel(R, 'X', 'blue', 6.0, 2.0)
     sg, V0, T0 = lap2_profiles(std.tag, Lg)
     at = lambda g, x: float(np.interp(x, sg, g))
-    for lab, d in (('No branch speed limit', sel(R, 'Y', 'blue', 6.0)), ('a_y,max=3.0', sel(R, 'X', 'blue', 6.0, 3.0))):
+    for lab, d in (('No route-command speed limit', sel(R, 'Y', 'blue', 6.0)), ('a_y,max=3.0', sel(R, 'X', 'blue', 6.0, 3.0))):
         sg, V, T = lap2_profiles(d.tag, Lg)
         g = T0.mean(axis=0) - T.mean(axis=0)
         print(f'{lab}: n={len(d)} total={g[-1]:.3f} s')

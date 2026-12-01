@@ -9,6 +9,7 @@ import numpy as np, pandas as pd
 from scipy import stats
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+sys.path.insert(0, '/home/kyo/master_thesis/tools'); import figstyle
 HERE = os.path.dirname(os.path.abspath(__file__))
 F1119 = os.path.expanduser('~/master_thesis/tools/field1119')
 CSVD = os.path.join(HERE, 'csv_sim1119'); FIG = os.path.join(HERE, 'figs_ch5'); os.makedirs(CSVD, exist_ok=True); os.makedirs(FIG, exist_ok=True)
@@ -17,14 +18,14 @@ CJ = dict(red='赤', blue='青'); SPD = (4.0, 5.0, 6.0)
 TOL = {('blue', 4.0): 0.57, ('blue', 5.0): 0.31, ('blue', 6.0): 1.51, ('red', 4.0): 0.09, ('red', 5.0): 1.54, ('red', 6.0): 1.94}
 EL = dict(EPP='Pure Pursuit 法（縦 PID なし）', EQUAD='2 次の平滑化', EM='合流距離 15 m 固定', EQM='2 次の平滑化＋合流距離 15 m 固定', EIDEAL='理想的な経路生成', EN='経路生成の揺らぎなし')
 EF = {}   # 英語（図用）
-EFE = dict(EPP='Pure Pursuit', EQUAD='Quadratic smoothing', EM='Fixed merge 15 m', EQM='Quadratic + fixed merge', EIDEAL='True lane center (no smoothing)', EN='No path noise (fluctuation only)')
+EFE = dict(EPP='Pure Pursuit', EQUAD='Quadratic smoothing', EM='Fixed 15 m merge length', EQM='Quadratic smoothing and fixed 15 m\nmerge length (combined)', EIDEAL='True lane center (no smoothing)', EN='No path generation fluctuation')
 PL = dict(P1='並進速度の応答: 時定数 0.30・ゲイン 0.99・むだ時間 0', P2a='並進速度のむだ時間 0.0', P2b='並進速度のむだ時間 0.10', P3a='操舵のむだ時間 0.0', P3b='操舵のむだ時間 0.10', P4='撮影→経路の遅延 0.14',
           P5a='フレーム間相関 0.3', P5b='フレーム間相関 0.9', P6='揺らぎの尺度 ×1.5', P7='先端欠落 0.05', P8='摩擦限界 4.8', P10='認識距離 8.3 m')
 import json as _j
 _R=_j.load(open(os.path.join(HERE,'ch5_numbers.json')))['res']
 TOL2={(c,v):_R[f'{c}_{v}_T_lap']['tol'] for c in ('red','blue') for v in (4.0,5.0,6.0)}
-PFE = dict(P1='Speed response (driving test B)', P2a='Speed dead time 0', P2b='Speed dead time 0.10', P3a='Steering dead time 0', P3b='Steering dead time 0.10', P4='Image-to-path delay 0.14', P5a='Frame correlation 0.3', P5b='Frame correlation 0.9',
-           P6='Noise scale x1.5', P7='Tip dropout 0.05', P8='Friction limit 4.8', P10='Perception range 8.3 m')
+PFE = dict(P1='Speed model (values of\ndriving test B)', P2a='Speed dead time 0 s', P2b='Speed dead time 0.10 s', P3a='Steering dead time 0 s', P3b='Steering dead time 0.10 s', P4='Latency from image capture to\nthe target path output 0.14 s', P5a='Frame-to-frame correlation 0.3/0.3', P5b='Frame-to-frame correlation 0.9/0.9',
+           P6='Fluctuation magnitude \u00d71.5', P7='Tip dropout ratio 5 %', P8='Lateral acceleration at the\nfriction limit 4.8 m/s$^2$', P10='Recognition distance 8.3 m')
 OUT = []
 def P(s=''): OUT.append(s)
 def f(x, p=2, sign=False):
@@ -114,24 +115,31 @@ table('ext_E_failures', ['要素', '条件', '失敗/試行', '|e|>1.5 m に達�
       '横偏差の符号はシミュレーションのログのまま（負 = 経路の右）。青コースの分岐カーブは s=116〜134 m，交差点カーブは s=167〜186 m。標準 X は全 360 試行が完走。赤は全要素で失敗 0。完走数が少ない EM・EQM の青のラップ差は完走した試行だけの平均で，生存者の偏りを含む（失敗は分岐カーブ直後 s=130〜140 m に集中）。')
 
 # ---------------------------------------------------------------- 図: 要素の置換
-fig, ax = plt.subplots(2, 2, figsize=(11, 7.2), sharex='col')
+JW = 1.7   # 判定幅 [s]（本文 6.3 節。上限速度を変えたときのラップタイムの変化のシミュレーションと実車の差の最大 1.65 s の切り上げ）
+figstyle.apply()
+fig, ax = plt.subplots(2, 2, figsize=(figstyle.width(0.98), 5.4), sharex='col')
 cols = ['#2a78d6', '#1baf7a', '#eda100', '#9b59b6', '#d03a3a', '#52514e']
 for j, c in enumerate(('red', 'blue')):
     for i, g in enumerate(('EPP', 'EQUAD', 'EM', 'EQM', 'EIDEAL', 'EN')):
         x = np.array(SPD) + (i - 2.5) * 0.07
-        dl, em, ew = [], [], []
+        dl, em, ew, few = [], [], [], []
         for v in SPD:
-            r = comp_row(sel(g, c, v), sel('X', c, v, 2.0)); dl.append(r.get('diff', np.nan)); em.append(r['emax_mean']); ew.append(r['emax_worst'])
-        ax[0, j].plot(x, dl, 'o-', color=cols[i], lw=1, ms=5, label=EFE[g])
-        ax[1, j].plot(x, ew, 'v', color=cols[i], ms=5, alpha=0.5); ax[1, j].plot(x, em, 'o-', color=cols[i], lw=1, ms=5)
+            r = comp_row(sel(g, c, v), sel('X', c, v, 2.0)); dl.append(r.get('diff', np.nan)); em.append(r['emax_mean']); ew.append(r['emax_worst']); few.append(r['nd'] < 0.6 * r['n'])
+        ax[0, j].plot(x, dl, 'o-', color=cols[i], lw=0.9, ms=3.5, label=EFE[g])
+        for xk, dk, fk in zip(x, dl, few):
+            if fk: ax[0, j].plot([xk], [dk], 'o', ms=3.5, mfc='white', mec=cols[i], mew=1.0, zorder=5)
+        ax[1, j].plot(x, ew, 'v', color=cols[i], ms=3.5, alpha=0.5); ax[1, j].plot(x, em, 'o-', color=cols[i], lw=0.9, ms=3.5)
     for v in SPD:
-        t = TOL2[(c, v)]; ax[0, j].fill_between([v - 0.3, v + 0.3], -t, t, color='#e3e2de', alpha=0.7, lw=0)
-    ax[0, j].axhline(0, color='#0b0b0b', lw=0.6); ax[1, j].axhline(1.5, color='#d03a3a', lw=0.8, ls='--')
-    ax[0, j].set_title(('(a) Red course' if c == 'red' else '(b) Blue course'), loc='left', fontsize=10); ax[0, j].set_ylabel('Lap time difference [s]')
-    ax[1, j].set_ylabel('Max lateral error [m]'); ax[1, j].set_xlabel('Upper speed limit [m/s]'); ax[1, j].set_xticks(SPD)
+        ax[0, j].fill_between([v - 0.3, v + 0.3], -JW, JW, color='#e3e2de', alpha=0.7, lw=0)
+    ax[0, j].axhline(0, color='#0b0b0b', lw=0.6); ax[1, j].axhline(1.5, color='#8a8984', lw=0.8, ls='--')
+    ax[0, j].set_title(('(a) Red course' if c == 'red' else '(b) Blue course'), loc='left'); ax[0, j].set_ylabel('Lap time\ndifference [s]')
+    ax[1, j].set_ylabel('Maximum lateral\ndeviation [m]'); ax[1, j].set_xlabel('Upper speed limit [m/s]'); ax[1, j].set_xticks(SPD)
     for a_ in ax[:, j]: a_.yaxis.grid(True, color='#e3e2de', lw=0.6)
-ax[0, 1].legend(frameon=False, fontsize=7.5, loc='upper center', bbox_to_anchor=(0.5, 1.28), ncol=3)
-fig.tight_layout(rect=(0, 0.02, 1, 1)); fig.savefig(os.path.join(FIG, 'sim_elements.png'), dpi=200); plt.close(fig)
+from matplotlib.lines import Line2D; from matplotlib.patches import Patch
+h_, l_ = ax[0, 1].get_legend_handles_labels()
+h_ += [Patch(color='#e3e2de', label='Judgment width (±1.7 s)'), Line2D([0], [0], color='#8a8984', lw=0.8, ls='--', label='Completion threshold (1.5 m)'), Line2D([0], [0], marker='o', ls='', mfc='white', mec='#52514e', label='Few completed trials')]
+fig.legend(handles=h_, frameon=False, loc='lower center', ncol=2, columnspacing=1.2, handlelength=1.5)
+fig.tight_layout(rect=(0, 0.2, 1, 1), h_pad=0.8, w_pad=1.5); fig.savefig(os.path.join(FIG, 'sim_elements.png'), dpi=200); fig.savefig('/home/kyo/master_thesis/images/sim_elements.png', dpi=200); plt.close(fig)
 
 # ---------------------------------------------------------------- P
 P('## 7.2 感度（P）: 上限 6.0 m/s・信号停止なし 2 周・seed 1〜10。標準 = X（a_y,max=2.0）の seed 1〜10')
@@ -171,7 +179,7 @@ table('ext_P6_vs_real', ['', '2 周目 ΔT_track [s]', 'ΔT_track<0 の試行', 
       '実車は 2 周目の値。SIL の最大 a_y も 2 周目（ay5_max_2）。')
 
 # ---------------------------------------------------------------- 図: 感度
-fig, ax = plt.subplots(1, 3, figsize=(13, 5.2), sharey=True)
+fig, ax = plt.subplots(1, 3, figsize=(figstyle.width(0.98), 4.5), sharey=True, gridspec_kw=dict(width_ratios=[1.0, 0.8, 0.8]))
 keys = list(PL)
 for j, (c, nm) in enumerate((('blue', 'Blue course, 6.0 m/s'), ('red', 'Red course, 6.0 m/s'))):
     pass
@@ -182,13 +190,13 @@ for c, off, col in (('blue', -0.18, '#2a78d6'), ('red', 0.18, '#d03a3a')):
     for k in keys:
         d = sel(k, c, 6.0); dd = d[d.done]
         dl.append(dd.T_lap_2.mean() - bd.T_lap_2.mean()); ex_.append(dd.ay_exc2_t_2.mean() - bd.ay_exc2_t_2.mean()); tr.append(dd.dT_track_2.mean() - bd.dT_track_2.mean())
-    lab = 'Blue' if c == 'blue' else 'Red'
+    lab = 'Blue course' if c == 'blue' else 'Red course'
     ax[0].barh(ypos + off, dl, 0.34, color=col, label=lab); ax[1].barh(ypos + off, ex_, 0.34, color=col); ax[2].barh(ypos + off, tr, 0.34, color=col)
-ax[0].set_yticks(ypos); ax[0].set_yticklabels([PFE[k] for k in keys], fontsize=8); ax[0].invert_yaxis()
-ax[0].set_xlabel('Lap time difference [s]'); ax[1].set_xlabel('Difference in time with a_y > 2.0 [s per lap]'); ax[2].set_xlabel('Difference in $\\Delta T_{track}$ [s]')
+ax[0].set_yticks(ypos); ax[0].set_yticklabels([PFE[k] for k in keys]); ax[0].invert_yaxis()
+ax[0].set_xlabel('Lap time\ndifference [s]'); ax[1].set_xlabel('Time with\n$a_y$ > 2.0 m/s$^2$\ndifference [s]'); ax[2].set_xlabel('$\\Delta T_{\\mathrm{track}}$\ndifference [s]')
 for a_ in ax: a_.axvline(0, color='#0b0b0b', lw=0.6); a_.xaxis.grid(True, color='#e3e2de', lw=0.6)
-ax[0].legend(frameon=False, fontsize=8)
-fig.tight_layout(); fig.savefig(os.path.join(FIG, 'sim_sens.png'), dpi=200); plt.close(fig)
+fig.legend(*ax[0].get_legend_handles_labels(), frameon=False, loc='upper right', ncol=2, bbox_to_anchor=(0.99, 1.0))
+fig.tight_layout(rect=(0, 0, 1, 0.95)); fig.savefig(os.path.join(FIG, 'sim_sens.png'), dpi=200); fig.savefig('/home/kyo/master_thesis/images/sim_sens.png', dpi=200); plt.close(fig)
 
 # ---------------------------------------------------------------- B1
 P('## 7.3 B1 構成（BAN: 舵角制限なし, BAL: a_lim=3.5）と実車 B1')

@@ -5,11 +5,13 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.image as mpimg
+import sys; sys.path.insert(0, '/home/kyo/master_thesis/tools'); import figstyle
 
 ROOT = os.path.expanduser('~/aiformula_dataset/real/アノテーション済み_1021/base_261027_annotation')
 OUT = os.path.expanduser('~/master_thesis/images/ml_teacher_example.png')
 INK, INK2 = '#0b0b0b', '#52514e'
-plt.rcParams.update({'font.size': 10, 'text.color': INK})
+plt.rcParams.update({'text.color': INK})
+figstyle.apply()
 SAMPLES = [('val', 'run_20261027_152143_000074'), ('val', 'run_20261027_152143_000358')]
 STY = {'straight': dict(c='#2a78d6', m='o', ms=3.6, ls='-'),
        'left': dict(c='#ffb000', m='s', ms=4.0, ls='--'),
@@ -27,7 +29,7 @@ def labels(split, stem):
 
 
 def main():
-    fig, axs = plt.subplots(1, 2, figsize=(11.0, 3.45))
+    fig, axs = plt.subplots(1, 2, figsize=(figstyle.width(1.0), 2.05))
     rows_y = np.arange(NR) * (H_IN // NR) + (H_IN // NR - 1) / 2
     for ax, (split, stem), tag in zip(axs, SAMPLES, 'ab'):
         ax.imshow(mpimg.imread(f'{ROOT}/images/{split}/{stem}.png'))
@@ -36,14 +38,14 @@ def main():
             xp, h = lab[c]
             m = h & (rows_y < H_IN - PAD)
             s = STY[c]
-            ax.plot(xp[m] * 639, rows_y[m], s['ls'], color=s['c'], lw=1.6, zorder=2)
-            ax.plot(xp[m] * 639, rows_y[m], s['m'], color=s['c'], ms=s['ms'], mec='white', mew=0.6, ls='none', zorder=3, label=c)
+            ax.plot(xp[m] * 639, rows_y[m], s['ls'], color=s['c'], lw=1.2, zorder=2)
+            ax.plot(xp[m] * 639, rows_y[m], s['m'], color=s['c'], ms=s['ms'], mec='white', mew=0.5, ls='none', zorder=3, label=c)
         ax.set_xlim(0, 640); ax.set_ylim(H_IN - PAD, PAD); ax.axis('off')
-        ax.set_title(f'({tag})', loc='left', fontsize=11)
+        ax.set_title(f'({tag})', loc='left')
     hl = dict(zip(*axs[0].get_legend_handles_labels()[::-1]))
     h = [hl[c] for c in ('straight', 'left', 'right')]; l = ['straight', 'left', 'right']
-    fig.legend(h, l, loc='lower center', ncol=3, frameon=False, fontsize=10, bbox_to_anchor=(0.5, -0.02))
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.93, bottom=0.1, wspace=0.03)
+    fig.legend(h, l, loc='lower center', ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.02))
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.93, bottom=0.12, wspace=0.03)
     fig.savefig(OUT, dpi=200, facecolor='white')
 
 

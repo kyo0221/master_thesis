@@ -2,7 +2,7 @@
 \usepackage[haranoaji]{luatexja-preset}
 \usepackage[hang,small,labelsep=quad]{caption}
 \usepackage[subrefformat=parens]{subcaption}
-\captionsetup{justification=centering}
+\captionsetup{justification=justified,singlelinecheck=true}
 \usepackage{amsmath}
 \usepackage{enumitem}
 \usepackage{graphicx}
@@ -20,6 +20,11 @@
 \setlength{\textwidth}{\fullwidth}
 \setlength{\evensidemargin}{\oddsidemargin}
 \renewcommand{\baselinestretch}{1.2}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
 
 % 表の注記を表と同じ幅に収める（lrbox で表の幅を測る）
 \newsavebox{\tblbox}
@@ -50,6 +55,7 @@
 \include{chapters/introduction}
 \include{chapters/system}
 \include{chapters/method}
+\include{chapters/identification}
 \include{chapters/field_test}
 \include{chapters/contribution}
 \include{chapters/conclusion}

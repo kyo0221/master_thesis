@@ -1,13 +1,14 @@
 import numpy as np, sys, os, glob, pickle
 sys.path.insert(0,os.path.expanduser('~/master_thesis/tools/sil/reid/v1119/analysis_B'))
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+sys.path.insert(0,'/home/kyo/master_thesis/tools'); import figstyle; figstyle.apply()
 from trk1 import load, events, run, VAR
 from trk2 import ev_stats
 OUT=os.path.expanduser('~/master_thesis/tools/sil/reid/v1119/figs_ch5'); os.makedirs(OUT,exist_ok=True)
 tg=np.arange(-1,5,0.05)
 def aligned(t,sig,i0): return np.interp(tg+t[i0],t,sig)
 RV,RM=[],[]; ex=None
-for n in ['blue_6a','blue_6b']:
+for n in ['blue_6a']:
     td,c,d,T0=load(n); vr=c('velocity_ref'); vm=c('velocity_measured')
     for i0 in events(td,vr,vm):
         RV.append(aligned(td,vr,i0)); RM.append(aligned(td,vm,i0))
@@ -21,23 +22,23 @@ for f in sorted(glob.glob(SM+'X20_blue_v60_s*_aux.pkl')):
     t=L[:,0]; g=np.arange(t[0],t[-1],0.05); vr=np.interp(g,t,A['plan'][:,2]); vm=np.interp(g,t,L[:,3])
     for i0 in events(g,vr,vm): SV.append(aligned(g,vr,i0)); SM_.append(aligned(g,vm,i0))
 RV,RM,SV,SM_=map(np.array,(RV,RM,SV,SM_))
-fig,ax=plt.subplots(1,2,figsize=(11,4))
-a=ax[0]; a.plot(ex['t'],ex['vr'],'k--',lw=1,label='Real planned speed $v_{ref}$ (input)')
+fig,ax=plt.subplots(1,2,figsize=(figstyle.width(0.98),4.0))
+a=ax[0]; a.plot(ex['t'],ex['vr'],'k--',lw=1,label='Real reference speed $v_{\\mathrm{rec}}$')
 a.plot(ex['t'],ex['vm'],'C3',lw=1.6,label='Real wheel speed')
 for k,col in (('model_base','C0'),('model_1119','C2')):
-    vm,vc=run(ex['vr'],ex['ar'],ex['I0'],ex['v0'],ex['vc0'],**VAR[k]); a.plot(ex['t'],vm,col,lw=1.2,label='Model driven by real plan: '+('vehicle model of the simulation' if k=='model_base' else 'driving test B values'))
-a.set_xlabel('Time from start of deceleration [s]'); a.set_ylabel('Speed [m/s]'); a.set_title('(a) One real curve entry (blue course, 6.0 m/s)',fontsize=9,loc='left'); a.legend(fontsize=7,frameon=False); a.grid(alpha=0.3)
+    vm,vc=run(ex['vr'],ex['ar'],ex['I0'],ex['v0'],ex['vc0'],**VAR[k]); a.plot(ex['t'],vm,col,lw=1.2,label=('Vehicle model (simulation)' if k=='model_base' else 'Vehicle model (driving test B values)'))
+a.set_xlabel('Time from start of deceleration [s]'); a.set_ylabel('Speed [m/s]'); a.set_title('(a) One real curve entry',loc='left'); a.legend(frameon=False,loc='upper center',bbox_to_anchor=(0.5,-0.28)); a.grid(alpha=0.3)
 a=ax[1]
 for X,col,lab in ((RV,'C3','Real'),(SV,'C0','Simulation')):
     pass
-a.plot(tg,RV.mean(0),'C3--',lw=1); a.plot(tg,RM.mean(0),'C3',lw=1.8,label='Real  (n=%d)'%len(RV)); a.fill_between(tg,np.percentile(RM,10,0),np.percentile(RM,90,0),color='C3',alpha=0.12)
+a.plot(tg,RV.mean(0),'C3--',lw=1); a.plot(tg,RM.mean(0),'C3',lw=1.5,label='Real (n=%d)'%len(RV)); a.fill_between(tg,np.percentile(RM,10,0),np.percentile(RM,90,0),color='C3',alpha=0.12)
 a.plot(tg,SV.mean(0),'C0--',lw=1); a.plot(tg,SM_.mean(0),'C0',lw=1.8,label='Simulation (n=%d)'%len(SV)); a.fill_between(tg,np.percentile(SM_,10,0),np.percentile(SM_,90,0),color='C0',alpha=0.12)
-a.set_xlabel('Time from start of deceleration [s]'); a.set_ylabel('Speed [m/s]; dashed: planned'); a.set_title('(b) Mean over entries (band: 10-90 %)',fontsize=9,loc='left'); a.legend(fontsize=8,frameon=False); a.grid(alpha=0.3)
-fig.tight_layout(); fig.savefig(OUT+'/sim_track_sign.png',dpi=130)
+a.set_xlabel('Time from start of deceleration [s]'); a.set_ylabel('Speed [m/s]'); a.set_title('(b) Mean, 10\u201390 % band',loc='left'); hh,ll=a.get_legend_handles_labels(); a.legend(hh+[plt.Line2D([],[],color='0.3',ls='--',lw=1)],ll+['Reference speed (dashed)'],frameon=False,loc='upper center',bbox_to_anchor=(0.5,-0.28)); a.grid(alpha=0.3)
+fig.tight_layout(); fig.savefig(OUT+'/sim_track_sign.png',dpi=200,bbox_inches='tight'); fig.savefig('/home/kyo/master_thesis/images/sim_track_sign.png',dpi=200,bbox_inches='tight')
 # fig2
 import pandas as pd
 R=[]
-for n in ['blue_6a','blue_6b']:
+for n in ['blue_6a']:
     td,c,d,T0=load(n); R+=ev_stats(td,c('velocity_ref'),c('velocity_measured'),c('curvature_smoothed'))
 S=[]
 for f in sorted(glob.glob(SM+'X20_blue_v60_s*_aux.pkl')):

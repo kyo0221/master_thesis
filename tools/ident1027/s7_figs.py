@@ -7,11 +7,13 @@ import csv
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import sys; sys.path.insert(0, '/home/kyo/master_thesis/tools'); import figstyle
 from lib import *
 
 IMG = '/home/kyo/master_thesis/images'
 plt.rcParams.update({'font.size': 10, 'axes.grid': True, 'grid.alpha': 0.35, 'axes.spines.top': False, 'axes.spines.right': False,
                      'legend.frameon': False, 'figure.dpi': 100})
+figstyle.apply()
 C = {'cmd': '#d95f02', 'meas': '#1f77b4', 'model': '#2ca02c', 'aux': '#7570b3'}
 
 
@@ -78,7 +80,7 @@ def path_fig():
     """論文の記号: R1 = 本ツールの R2、B1 = B1 (本ツールの R1 は論文から除外)。"""
     Z = np.load(os.path.join(OUT, 's6_path_error_curves.npz'))
     cols = {'R2': '#1f77b4', 'B1': '#d95f02'}
-    fig, ax = plt.subplots(figsize=(7, 4.2))
+    fig, ax = plt.subplots(figsize=(figstyle.width(0.75), 2.9))
     for n in ('R2', 'B1'):
         x = Z[f'{n}_xrow']
         lab = PAPER[n]

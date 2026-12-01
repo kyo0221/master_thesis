@@ -1,37 +1,37 @@
 \chapter{自律走行システムの構成}
 \label{chap:system}
-本章では，対象とするモビリティとセンサ，および本研究で評価する自律走行システムの構成について述べる．カメラ画像から経路を生成するネットワークについては，構造，損失関数，学習方法を述べる．評価の対象とする要素は，経路生成，経路の平滑化，局所経路計画，速度計画，経路追従制御，停止であり，各要素の設定値は\ref{sec:params}節のTable~\ref{tab:params}にまとめて示す．
+本章では，対象とするモビリティとセンサ，および本研究で評価する自律走行システムの構成について述べる．カメラ画像から経路を生成するネットワークについては，構造，損失関数，学習方法を述べる．評価の対象とするのは，経路生成，経路の平滑化，局所経路計画，速度計画，経路追従制御の各処理と，信号やコーンによる停止である．各処理の設定値はTable~\ref{tab:params}と付録のTable~\ref{tab:params2}に示す．
 
 \section{モビリティとセンサ}
 \label{sec:vehicle}
-対象とするのは，AI-Formula運営から提供される三輪モビリティである．2つの前駆動輪はインホイールモータで駆動され，後輪は従動輪（キャスタ）である．トレッドは0.6\,m，ホイールベースは0.733\,mである．従動輪の舵角は駆動輪のトルク差によって決まり，直接は操舵できない．従動輪には舵角を観測するエンコーダ（14\,bit，100\,Hz）が設置されている．トレールと舵角の可動域の設定\cite{fujino2026}は，本研究では変更しない．
+対象とするのは，\ref{sec:aiformula}節で述べた三輪モビリティ（Fig.~\ref{fig:mobility}）である．2つの前駆動輪はインホイールモータで駆動され，後輪は従動輪（キャスタ）である．トレッドは0.6\,m，ホイールベースは0.733\,mである．従動輪の舵角は駆動輪のトルク差によって決まり，直接は操舵できない．従動輪には舵角を観測するエンコーダ（14\,bit，100\,Hz）が設置されている．トレールと舵角の可動域の設定\cite{fujino2026}は，本研究では変更しない．
 
-使用するセンサをTable~\ref{tab:sensors}に示す．カメラの画像は歪み補正済みのカラー画像を用いる．計算機はJetson AGX Orin（NVIDIA）であり，画像からの推論はTensorRTで実行する．自己位置の推定には，駆動輪の回転速度と，慣性航法装置が出力する姿勢を用いる．この姿勢は，装置の内部でGNSSを含む観測から推定されたものである．GNSSの位置は，評価用の参照としてのみ記録する．
+使用するセンサをTable~\ref{tab:sensors}に示す．カメラの画像は歪み補正済みのカラー画像を用いる．計算機はJetson AGX Orin（NVIDIA）であり，画像からの推論はTensorRTで実行する．自己位置の推定には，駆動輪の回転速度と，慣性航法装置が出力する姿勢を用いる．GNSSの位置は走行中の処理には用いず，ラップタイムの計時などの評価と，経路生成の教師の作成のために記録する．
 
 \begin{table}[H]
   \centering
   \caption{Sensors used in the system.}
   \label{tab:sensors}
   \small
-  \begin{tabular}{llL{5.8cm}}
+  \begin{tabular}{L{3.8cm}lL{5.8cm}}
     \toprule
-    センサ & 製品 & 出力と周期 \\
+    Sensor & Product & Output and rate \\
     \midrule
-    ステレオカメラ & ZED X（Stereolabs） & カラー画像，640$\times$360画素，15\,Hz \\
-    GNSS内蔵の慣性航法装置 & VN-200（VectorNav） & 姿勢，角速度，位置，20\,Hz \\
-    駆動輪エンコーダ & インホイールモータ内蔵 & 回転速度，CAN経由，約460\,Hz，19\,rpm（約0.25\,m/s）未満は0 \\
-    従動輪エンコーダ & アブソリュート，14\,bit & 舵角，100\,Hz \\
+    Stereo camera & ZED X (Stereolabs) & Color image, 640$\times$360 pixels, 15\,Hz \\
+    Inertial navigation system with GNSS & VN-200 (VectorNav) & Attitude, angular velocity, position, 20\,Hz \\
+    Drive wheel encoder & Built into the in-wheel motor & Rotational speed via CAN, approx. 460\,Hz, reads 0 below 19\,rpm (approx. 0.25\,m/s) \\
+    Caster encoder & Absolute, 14\,bit & Caster angle, 100\,Hz \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \section{システムの構成}
 \label{sec:architecture}
-システムの構成をFig.~\ref{fig:system}に示す．システムは，Sensing，Perception，Localization，Planning，Control，Vehicleの6つのモジュールからなる．Sensingはセンサの出力を各モジュールに渡す．Perceptionはカメラ画像から，交差点での進行方向ごとの目標経路と，信号とコーンの位置から決まる停止点を出力する．Localizationは駆動輪の回転速度と慣性航法装置の姿勢から自己位置を求め，運営提供のトポロジカルマップと自己位置から経路選択の指示を生成する．Planningは，目標経路を時間方向に平滑化した参照経路，障害物を回避する局所経路，局所経路に沿った速度の列を順に生成する．Controlは局所経路と速度の列に追従する並進速度と舵角の指令値を出力し，車体制御系で左右駆動輪の回転速度の指令値に変換してVehicleのモータドライバに送る．各処理はROS~2のノードとして実装し，1つのプロセスで実行する．開発したソフトウェアは公開している\cite{aiformula_github}．Fig.~\ref{fig:example}に，赤コースの信号への接近時とカーブでの，カメラ画像と，PerceptionおよびPlanningの出力（目標経路，参照経路，局所経路，検出した信号パネルとコーン）の例を示す．図中の信号パネルとコーンの位置は検出結果から求めた値であり，遠方ほど真の位置より近くに表示される（\ref{chap:field}章）．以下の各節で，各モジュールの処理を述べる．
+システムの構成をFig.~\ref{fig:system}に示す．システムは，センシング（Sensing），認識（Perception），自己位置推定（Localization），計画（Planning），制御（Control），車両（Vehicle）の6つのモジュールからなる．センシングはセンサの出力を各モジュールに渡す．認識は，カメラ画像と経路選択の指示から目標経路を出力し，検出した障害物（コーンなど）の位置と，信号の停止点を出力する．自己位置推定は駆動輪の回転速度と慣性航法装置の姿勢から自己位置を求め，運営が提供するトポロジカルマップと自己位置から経路選択の指示を生成する．計画は，目標経路を時間方向に平滑化した参照経路，障害物を回避する局所経路，局所経路に沿った速度の列を順に生成する．障害物を回避できないときは，その手前の停止点も出力する．制御は局所経路と速度の列に追従する並進速度と舵角の指令値を出力し，車体制御系で左右駆動輪の回転速度の指令値に変換してモビリティのモータドライバに送る．各処理はROS~2のノードとして実装し，1つのプロセスで実行する．開発したソフトウェアは公開している\cite{aiformula_github}．Fig.~\ref{fig:example}に，赤コースでのカメラ画像と，認識と計画の出力の例を示す．出力は，目標経路，参照経路，局所経路，検出した信号パネルとコーンである．右列の図は上方から見た表示であり，格子の間隔は5\,m，下端がモビリティの位置である．下端の赤と緑の短い線は，モビリティの位置を原点とし，前方を$x$軸，左方を$y$軸とする車両座標系の軸である．青が目標経路，緑が参照経路，黄が局所経路，赤と橙の印が検出した信号パネルとコーンである．上段は信号への接近時，下段はカーブである．以下の各節で，各モジュールの処理を述べる．
 
 \begin{figure}[H]
   \centering
-  \input{images/fig_system}
+  \includegraphics[width=\textwidth]{images/drawio/fig_system.pdf}
   \caption{Configuration of the autonomous driving system.}
   \label{fig:system}
 \end{figure}
@@ -42,33 +42,33 @@
   \includegraphics[width=0.47\textwidth]{images/example_signal_rviz.png}\\[3pt]
   \includegraphics[width=0.47\textwidth]{images/example_curve_cam.png}\hfill
   \includegraphics[width=0.47\textwidth]{images/example_curve_rviz.png}
-  \caption[Examples of the camera image and the outputs of Perception and Planning.]{Examples of the camera image (left) and the outputs of Perception and Planning displayed in rviz (right; top-down view with a 5\,m grid and the vehicle frame at the bottom). Blue: target path, green: reference path after smoothing, yellow: local path, red and orange markers: detected signal panel and cones. Top: approaching the signal on the red course. Bottom: a curve on the red course.}
+  \caption{Examples of the camera image and the outputs of Perception and Planning.}
   \label{fig:example}
 \end{figure}
 
-\section{カメラ画像に基づく経路生成}
+\section{経路生成}
 \label{sec:vision_planner}
-カメラ画像を直接入力とし，車両座標系の経路を出力する畳み込みニューラルネットワークを用いる．以下，この出力を目標経路と呼び，平滑化後の経路を参照経路，局所経路計画の出力を局所経路と呼ぶ．ネットワークは，画像の縦方向に設けた行ごとに経路が通る横位置を推定する行アンカー形式\cite{qin2020}である．行アンカー形式は，画像の全画素を分類する方式に比べて，行アンカーごとに横位置だけを推定するため計算量が少なく，高速に処理できる\cite{qin2020}．ネットワークは，直進，左折，右折の3つの進行方向に対応する3本の経路と，各経路の有無を同時に出力する．交差点での経路選択の指示は，ネットワークの外で3本のうち1本を選ぶことで与える．本節では，ネットワークの構造，損失関数，学習データと学習条件，推論と車両座標系への投影の順に述べる．
+カメラ画像を直接入力とする畳み込みニューラルネットワークで画像上の経路を推定し，車両座標系に投影する．以下，投影した経路を目標経路と呼び，平滑化後の経路を参照経路，局所経路計画の出力を局所経路と呼ぶ．ネットワークは，画像の縦方向に設けた行ごとに経路が通る横位置を推定する行アンカー形式\cite{qin2020}である．行アンカー形式は，画像の全画素を分類する方式に比べて，行アンカーごとに横位置だけを推定するため計算量が少なく，高速に処理できる\cite{qin2020}．ネットワークは，直進，左折，右折の3つの進行方向に対応する3本の経路と，各経路の有無を同時に出力する．進行方向を選ぶ地点（以下，経路選択地点）での指示（\ref{sec:localization}節）は，ネットワークの外で3本のうち1本を選ぶことで与える．本節では，ネットワークの構造，損失関数，学習データと学習条件，推論と車両座標系への投影の順に述べる．
 
 \subsection{ネットワークの構造}
 \label{sec:network}
-ネットワークの構成と入出力をFig.~\ref{fig:network}に示す．入力は，カメラ画像（640$\times$360画素）の上下に12画素ずつ余白を加えた640$\times$384画素のカラー画像であり，画素値を0から1の範囲に変換して与える．ネットワークは，特徴を抽出する部分，解像度の異なる特徴を統合する部分，経路を出力する部分からなる．
+ネットワークの構成と入出力をFig.~\ref{fig:network}に示す．図中の数値は，各特徴マップの幅，高さ，チャネル数である．入力は，カメラ画像（640$\times$360画素）の上下に12画素ずつ余白を加えた640$\times$384画素のカラー画像であり，画素値を0から1の範囲に変換して与える．ネットワークは，特徴を抽出する部分（Backbone），解像度の異なる特徴を統合する部分（Neck），経路を出力する部分（Head）からなる．
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
-  \resizebox{\textwidth}{!}{\input{images/fig_network}}
-  \caption[Structure and input/output of the path generation network.]{Structure and input/output of the path generation network. The numbers are the width, height, and channels of each feature map. The output is the horizontal position and the existence of the three paths (straight, left, right) at 23 row anchors.}
+  \includegraphics[width=0.9\textwidth]{images/drawio/fig_network.pdf}
+  \caption{Structure and input/output of the path generation network.}
   \label{fig:network}
 \end{figure}
 
-特徴を抽出する部分は，畳み込み，バッチ正規化，活性化関数（SiLU）を1組とする層を重ね，ストライド2の畳み込みによって特徴マップの大きさを入力の1/2から1/32まで5段階に縮小する．最も小さい段には，大きさの異なるプーリングの結果を連結する層と自己注意の層を置き，画像の広い範囲の情報を特徴に含める．特徴を統合する部分は，小さい特徴マップを2倍に拡大して1つ上の段の特徴マップと連結する処理を2回行い，入力の1/8の大きさの特徴マップを出力する．
+特徴を抽出する部分は，畳み込み，バッチ正規化，活性化関数（SiLU\cite{elfwing2018}）を1組とする層を重ね，ストライド2の畳み込みによって特徴マップの大きさを入力の1/2から1/32まで5段階に縮小する．最も小さい段には，大きさの異なるプーリングの結果を連結する層\cite{he2015}と自己注意の層\cite{vaswani2017}を置き，画像の広い範囲の情報を特徴に含める．特徴を統合する部分は，小さい特徴マップを2倍に拡大して1つ上の段の特徴マップと連結する処理を2回行い，入力の1/8の大きさの特徴マップを出力する．
 
-経路を出力する部分は，入力の1/4と1/8の大きさの特徴マップを縦48行，横160列に揃えて連結し，このうち下側の23行を行アンカーとして用いる．行アンカーは入力画像の縦方向に8画素の間隔で並び，上端の行は画像の上端から203.5画素，下端の行は379.5画素の位置にある．進行方向$s$（直進，左折，右折）の行アンカー$r$について，横方向の$C=160$列のそれぞれに値$z_{s,r,c}$を出力し，横位置$\hat{x}_{s,r}$をソフトマックス関数による分布の期待値として求める．
+経路を出力する部分は，入力の1/4と1/8の大きさの特徴マップを縦48行，横160列に揃えて連結し，このうち下側の23行を行アンカーとして用いる．進行方向$p$（直進，左折，右折）の行アンカー$j$について，横方向の$C=160$列のそれぞれに値$z_{p,j,c}$を出力し，横位置$\hat{x}_{p,j}$をソフトマックス関数による分布の期待値として求める．
 \begin{equation}
-  \hat{x}_{s,r} = \frac{1}{C-1}\sum_{c=0}^{C-1} c\,\frac{\exp(z_{s,r,c})}{\sum_{c'=0}^{C-1}\exp(z_{s,r,c'})}
+  \hat{x}_{p,j} = \frac{1}{C-1}\sum_{c=0}^{C-1} c\,\frac{\exp(z_{p,j,c})}{\sum_{c'=0}^{C-1}\exp(z_{p,j,c'})}
   \label{eq:softargmax}
 \end{equation}
-$\hat{x}_{s,r}$は，画像の左端を0，右端を1とする横位置である．左折と右折の$z_{s,r,c}$は，直進の値に差分を加えた値として出力し，差分を出力する層の重みの初期値を0とする．このため，学習の開始時には3本の経路が一致し，交差点の画像に対して左折と右折の経路が直進の経路から離れるように学習が進む．経路の有無は，行アンカーごとの値$\ell_{s,r}$として出力し，シグモイド関数$\sigma$を通した値が0.5を超える行を，経路が存在する行とする．ネットワークのパラメータ数は約232万である．
+$\hat{x}_{p,j}$は，画像の左端を0，右端を1とする横位置である．左折と右折の$z_{p,j,c}$は，直進の値に差分を加えた値として出力し，差分を出力する層の重みの初期値を0とする．このため，学習の開始時には3本の経路が一致し，経路選択地点の画像に対して左折と右折の経路が直進の経路から離れるように学習が進む．経路の有無は，行アンカーごとの値$\ell_{p,j}$として出力し，シグモイド関数$\sigma$を通した値が0.5を超える行を，経路が存在する行とする．ネットワークのパラメータ数は約232万である．
 
 \subsection{損失関数}
 \label{sec:loss}
@@ -77,73 +77,62 @@ $\hat{x}_{s,r}$は，画像の左端を0，右端を1とする横位置である
   \mathcal{L} = \mathcal{L}_{\mathrm{pos}} + \mathcal{L}_{\mathrm{ex}} + \lambda_{\mathrm{sm}} \mathcal{L}_{\mathrm{sm}}
   \label{eq:loss}
 \end{equation}
-$\lambda_{\mathrm{sm}}$は重みであり，15とした．横位置の誤差は，教師の横位置$x_{s,r}$との差の絶対値の重み付き平均とする．
-\begin{equation}
-  \mathcal{L}_{\mathrm{pos}} = \frac{\sum_{s,r} w_{s,r}\,|\hat{x}_{s,r}-x_{s,r}|}{\sum_{s,r} w_{s,r}}
-  \label{eq:loss_pos}
-\end{equation}
-和は，1回の更新に用いる画像の全体についてとる．重み$w_{s,r}$は，教師の経路が存在しない行では0とする．教師の経路が存在する行のうち，左折または右折の教師の横位置が直進の教師の横位置から2画素に相当する距離より離れている行を分岐行，それ以外の行を共有行と呼ぶ．共有行の重みは1とし，分岐行の重みは，共有行の数$N_{\mathrm{sh}}$と分岐行の数$N_{\mathrm{br}}$を用いて$\beta N_{\mathrm{sh}}/N_{\mathrm{br}}$とする（$\beta=2.0$）．分岐行は共有行に比べて数が少ない．この重みにより，分岐行の重みの合計は共有行の重みの合計の$\beta$倍となり，左折と右折の経路が直進の経路から離れる部分の誤差が，損失に占める割合を保つ．
-
-経路の有無の誤差は，教師の経路の有無$v_{s,r}$（存在するとき1，しないとき0）に対する2値の交差エントロピーとする．
-\begin{equation}
-  \mathcal{L}_{\mathrm{ex}} = -\frac{1}{N_{\mathrm{ex}}}\sum_{s,r}\left[v_{s,r}\log\sigma(\ell_{s,r}) + (1-v_{s,r})\log\left(1-\sigma(\ell_{s,r})\right)\right]
-  \label{eq:loss_ex}
-\end{equation}
-$N_{\mathrm{ex}}$は和をとる進行方向と行アンカーの組の数である．経路の滑らかさは，教師との誤差$e_{s,r}=\hat{x}_{s,r}-x_{s,r}$の，行方向の2階差分の絶対値の平均とする．
-\begin{equation}
-  \mathcal{L}_{\mathrm{sm}} = \frac{1}{N_{\mathrm{m}}}\sum_{s,r}\left|e_{s,r+1}-2e_{s,r}+e_{s,r-1}\right|
-  \label{eq:loss_sm}
-\end{equation}
-和は，連続する3行のすべてに教師の経路が存在する箇所についてとり，$N_{\mathrm{m}}$はその数である．この項は，出力した経路が教師の経路の形から行ごとにばらつくことを抑える．
+$\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{pos}}$は，教師の経路が存在する行について，教師の横位置との差の絶対値の重み付き平均である．左折と右折の教師が直進の教師から離れる行は少ないため，ミニバッチごとに，それらの行の重みの合計が他の行の重みの合計の2倍になるように重みを掛ける．$\mathcal{L}_{\mathrm{ex}}$は経路の有無に対する2値の交差エントロピー，$\mathcal{L}_{\mathrm{sm}}$は教師との誤差について行方向の2階差分をとり，その絶対値を平均した値であり，出力した経路が行ごとにばらつくことを抑える．
 
 \subsection{学習データと学習条件}
 \label{sec:training}
-教師は，実車で収集した画像に対し，車線中心を投影して作成した経路とする．まず，走行時に記録した慣性航法装置の位置と姿勢から走行軌跡を求め，自作のベクターマップの車線中心に位置合わせを行い，各画像の撮影時刻における位置と姿勢を求める．次に，その位置から前方20\,mまでの車線中心を，直進，左折，右折のそれぞれについてベクターマップから取り出し，カメラの校正値を用いて画像に投影する．投影した経路と各行アンカーとの交点の横位置を教師とする．左折または右折の経路がない画像では，その進行方向の教師を直進の教師と同じにする．投影した経路は人手で確認し，画像とずれのあるものは修正した．GNSSと自作地図について競技規則が禁止するのは走行中の使用であり，オフラインでの教師の作成には用いている．
+教師は，実車で収集した画像に対し，車線中心を投影して作成した経路とする．まず，走行時に記録した慣性航法装置の位置と姿勢から走行軌跡を求め，自作のベクタマップ（車線中心の座標を持つ地図）の車線中心に位置合わせを行い，各画像の撮影時刻における位置と姿勢を求める．次に，その位置から前方20\,mまでの車線中心を，直進，左折，右折のそれぞれについてベクタマップから取り出し，カメラの校正値を用いて画像に投影する．投影した経路と各行アンカーとの交点の横位置を教師とする．左折または右折の経路がない画像では，その進行方向の教師を直進の教師と同じにする．投影した経路は人手で確認し，画像とずれのあるものは修正した．GNSSと自作のベクタマップについて競技規則が禁止するのは走行中の使用であり，オフラインでの教師の作成には用いている．
 
-学習データには，教師を付けた実画像22{,}791枚と，画像の構図を保ったまま天候を変換する画像生成モデル（Cosmos-Transfer2.5，NVIDIA）で4種類の天候に変換した画像を用いる．変換した画像は，実画像1枚に対して4〜20枚の割合で加えた．Fig.~\ref{fig:teacher}に教師の例を，Fig.~\ref{fig:weather}に天候を変換した画像の例を示す．走行の記録を時間で区間に分け，一部の区間の画像を検証用とし，残りを学習用とした．変換した画像を含めた枚数は，学習用144{,}956枚，検証用32{,}355枚である．交差点で左折または右折の経路がある画像は少ないため，学習時には，左折の経路の有無と右折の経路の有無で画像を4つの組に分け，各組の画像の数の平方根に反比例する確率で画像を選ぶ．
+学習データには，教師を付けた実画像22{,}791枚と，画像の構図を保ったまま天候を変換する画像生成モデル（Cosmos-Transfer2.5\cite{nvidia2025cosmos}）で4種類の天候に変換した画像を用いる．変換した画像は，実画像1枚に対して4〜20枚の割合で加えた．Fig.~\ref{fig:teacher}に教師の例を示す．(a)は経路選択地点の手前で左折の教師が直進の教師から離れる例，(b)は経路選択地点でないカーブで3本の教師が一致する例である．Fig.~\ref{fig:weather}に天候を変換した画像の例を示す．(a)が元の画像，(b)〜(e)が(a)を画像生成モデルで変換した画像である．走行の記録を時間で区間に分け，一部の区間の画像を検証用とし，残りを学習用とした．変換した画像を含めた枚数は，学習用144{,}956枚，検証用32{,}355枚である．経路選択地点で左折または右折の経路がある画像は少ないため，学習時には，左折と右折のそれぞれについてその教師が直進の教師から離れる行を含むかどうかで画像を4つの組に分け，各組の画像の数の平方根に反比例する確率で画像を選ぶ．
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{images/ml_teacher_example.png}
-  \caption[Examples of the teacher paths.]{Examples of the teacher paths at the row anchors. (a) Before an intersection, where the teacher of the left path separates from that of the straight path. (b) A curve without a branch, where the three teachers coincide.}
+  \caption{Examples of the teacher paths at the row anchors.}
   \label{fig:teacher}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{images/ml_weather_example.png}
-  \caption[Examples of the images with converted weather.]{Examples of the images with converted weather. (a) Original image. (b)--(e) Images converted from (a) by the image generation model.}
+  \caption{Examples of the images with converted weather.}
   \label{fig:weather}
 \end{figure}
 
-学習の条件をTable~\ref{tab:train}に示す．バッチサイズを16とし，4回分の勾配を累積して重みを更新した．学習率は，最初の3エポックで直線的に上げ，その後直線的に下げた．学習の各エポックの終わりに，検証用のデータに対する横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差を求め，その和が最小となったエポックの重みを採用する．
+学習の条件をTable~\ref{tab:train}に示す．学習の各エポックの終わりに，検証用のデータに対する横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差を求め，その和が最小となったエポックの重みを採用する．検証用のデータに対する誤差の推移と，採用した重みの誤差は付録\ref{app:netval}に示す．
 
 \begin{table}[H]
   \centering
   \caption{Training conditions of the path generation network.}
   \label{tab:train}
   \small
-  \begin{tabular}{ll}
+  \begin{tabular}{L{5.6cm}L{9.6cm}}
     \toprule
-    項目 & 値 \\
+    Item & Value \\
     \midrule
-    入力画像 & 640$\times$384画素，画素値を0から1に変換 \\
-    画像の枚数 & 学習用144{,}956枚，検証用32{,}355枚 \\
-    最適化手法 & 確率的勾配降下法（Nesterovの加速法） \\
-    モーメンタム，重み減衰 & 0.937，$5\times10^{-4}$ \\
-    バッチサイズ & 16（4回分の勾配を累積して更新） \\
-    学習率 & 0.0001から0.01（3エポック）を経て0.0001 \\
-    エポック数 & 200 \\
-    検証に用いる重み & 指数移動平均（減衰率0.9999） \\
-    損失の重み$\lambda_{\mathrm{sm}}$，分岐行の重みの係数$\beta$ & 15，2.0 \\
-    画像の幾何変換と色の変換 & なし \\
+    Input image & 640$\times$384 pixels, pixel values scaled to 0--1 \\
+    Number of images & 144{,}956 for training, 32{,}355 for validation \\
+    Optimizer & Stochastic gradient descent \\
+    Batch size & 16 \\
+    Learning rate & 0.0001 to 0.01 (first 3 epochs), then linearly decreased to 0.0001 \\
+    Number of epochs & 200 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{推論と車両座標系への投影}
 \label{sec:inference}
-学習したネットワークは，TensorRTで半精度浮動小数点（FP16）の推論用の形式に変換し，カメラ画像を受け取るたびに推論する．出力のうち，経路選択の指示で選んだ進行方向について，経路が存在する行の横位置を入力画像の画素の位置に戻し，カメラの校正値と路面が平面であるという仮定のもとで車両座標系に投影する．投影した点は，車両の前方へ順に並ばなくなる位置，または前方15\,mの位置で打ち切り，残った点の列を目標経路とする．
+学習したネットワークは，TensorRTで半精度浮動小数点（FP16）の推論用の形式に変換し，カメラ画像を受け取るたびに推論する．出力のうち，経路選択の指示（\ref{sec:localization}節）で選んだ進行方向について，経路が存在する行の横位置を入力画像の画素の位置に戻し，カメラの校正値と路面が平面であるという仮定のもとで車両座標系に投影する．投影した点を下の行から順にたどり，前方距離が0以下の点は読み飛ばす．前方距離が15\,mを超えた点，前方距離が前の点より増えない点，または前の点との距離が10\,mを超えた点で打ち切り，残った点の列を目標経路とする．
+
+\section{信号と障害物の検出}
+\label{sec:perception}
+信号パネルとコーンは，カメラ画像に対する物体検出ネットワークで検出する．検出には，RF-DETR\cite{rfdetr2025}のLargeモデルを，実車で収集した画像で学習して用いる．入力は640$\times$640画素に拡大縮小した画像であり，検出枠と各クラスのスコアを出力する．推論は，経路生成と同じくTensorRTのFP16の形式で行う．クラスはコーン，動的障害物，赤信号のパネル，青信号のパネルの4つであり，スコアが閾値以上の検出枠を採用する（付録のTable~\ref{tab:params2}）．検出枠は，コーンでは下端の中央を路面に，パネルでは中央をパネルの高さの水平面に，カメラの校正値を用いて投影し，車両座標系の位置と幅を求める．
+
+信号が赤と判定されたときは，パネルの前に置かれたコーンの手前に停止点を発行し，青と判定されるまで毎フレーム発行する．コーンと動的障害物は局所経路計画の障害物として扱い，回避できないときは局所経路計画がその手前に停止点を発行する（\ref{sec:local_planner}節）．
+
+\section{自己位置推定と経路選択の指示}
+\label{sec:localization}
+自己位置は，駆動輪の回転速度から求めた並進速度を，慣性航法装置が出力する方位の向きに積分するオドメトリ（デッドレコニング）で求め，地図との照合は行わない．本論文では，この処理を自己位置推定と呼ぶ．青コースでは，運営が提供するトポロジカルマップと自己位置から，次の経路選択地点での経路選択（直進・左折・右折）の指示を生成し，\ref{sec:vision_planner}節の3本の経路から1本を選ぶ．赤コースでは常に直進を選ぶ．トポロジカルマップは，コースの経路選択地点に置かれたノード（以下，分岐ノード）と区間の端点に置かれたノード（緯度経度）と，ノード間の接続（エッジ）だけからなり，車線の形状や白線の位置は含まない．各分岐ノードでの進行方向は，前後のエッジのなす角から決める．トポロジカルマップ上の位置は，走行開始時の位置に自己位置推定の変位を積算して求め，経路選択地点を曲がり終えるたびに，直近の4か所の分岐ノードの位置とのずれの平均で補正する．トポロジカルマップ上の位置が次の分岐ノードから$d_{\mathrm{br}}$以内に入ると指示をその方向に切り替え，モビリティの向きが指示の向きに$\theta_{\mathrm{br}}$以上変わり，かつ分岐ノードから出る向きとの差が許容範囲（45$^\circ$）に入ると直進に戻す．$d_{\mathrm{br}}$と$\theta_{\mathrm{br}}$は付録のTable~\ref{tab:params2}に示す．
 
 \section{経路の平滑化}
 \label{sec:path_smoother}
@@ -152,32 +141,32 @@ $N_{\mathrm{ex}}$は和をとる進行方向と行アンカーの組の数であ
   y(x) = \sum_{k=0}^{n} c_k x^k
   \label{eq:smooth}
 \end{equation}
-で最小二乗法により当てはめて平滑化する．当てはめに用いる点の範囲（当てはめ範囲）はモビリティの前方に限る．ただし，目標経路の点があるのは最遠の点までの前方距離（以下，認識距離）までであり，当てはめ範囲のうち点があるのはそこまでである．平滑化後の経路は，一定の間隔で前方の出力長まで出力するため，最遠の点より先の部分は多項式を延長した外挿である．平滑化した経路を参照経路として局所経路計画に渡す．処理の概要をFig.~\ref{fig:smooth}に示す．
+でRANSACにより外れ点を除いたうえで最小二乗法により当てはめて平滑化する．当てはめに用いる点の範囲（当てはめ範囲）はモビリティの前方に限る．目標経路の最も遠い点までの前方距離を認識距離と呼ぶ．認識距離が当てはめ範囲より短いときは，当てはめに用いる点は認識距離までとなる．平滑化後の経路は，一定の間隔で前方の出力長まで出力するため，最遠の点より先の部分は多項式を延長した外挿である．平滑化した経路を参照経路として局所経路計画に渡す．処理の概要をFig.~\ref{fig:smooth}に，設定値をTable~\ref{tab:params}に示す．
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
-  \input{images/fig_smooth}
-  \caption[Path smoothing with a time window.]{Path smoothing. The target paths in the time window are aligned to the current vehicle frame by the odometry, a polynomial is fitted to the points, and the polynomial is extrapolated beyond the farthest point up to the output length.}
+  \includegraphics[width=0.9\textwidth]{images/drawio/fig_smooth.pdf}
+  \caption{Path smoothing with a time window.}
   \label{fig:smooth}
 \end{figure}
 
-\section{Frenet座標系に基づく局所経路計画}
+\section{局所経路計画}
 \label{sec:local_planner}
-参照経路に沿ったFrenet座標系\cite{werling2010}で，横変位を5次多項式で変化させる候補経路を生成し（Fig.~\ref{fig:frenet}），曲率，横変位，障害物との距離からなるコストで1本を選ぶ．障害物がないときは，参照経路からの横変位$d_{\mathrm{lat}}$を，合流距離$L_{\mathrm{m}}$の間に0にする経路を生成する．合流距離は車速$v$に比例させ，合流時の横加速度が上限$a_{y,\mathrm{m}}$を超えないように下限を与え，さらに最小値と最大値の範囲に制限する．
+参照経路に沿った弧長$s$と横方向の距離$d$からなるFrenet座標系\cite{werling2010}で，横変位を5次多項式で変化させる候補経路を生成し（Fig.~\ref{fig:frenet}），曲率，横変位，前周期の経路からの変化からなるコストで，障害物との間隔を確保できる候補から1本を選ぶ．障害物がないときは，参照経路からの横変位$d_{\mathrm{lat}}$を，合流距離$L_{\mathrm{m}}$の間に0にする経路を生成する．合流距離は，車輪速から求めた並進速度$v$に比例させ，合流時の横加速度が上限$a_{y,\mathrm{m}}$を超えないように下限を与え，さらに最小値と最大値の範囲に制限する．
 \begin{equation}
   L_{\mathrm{m}} = \mathrm{clip}\left(\max\left(t_{\mathrm{m}} v,\; v\sqrt{\frac{10}{\sqrt{3}}\frac{|d_{\mathrm{lat}}|}{a_{y,\mathrm{m}}}}\right),\; L_{\min},\; L_{\max}\right)
   \label{eq:merge}
 \end{equation}
-ここで$\mathrm{clip}(x,a,b)$は$x$を$a$以上$b$以下に制限する関数，$t_{\mathrm{m}}$は合流時間であり，第2項は，5次多項式で横変位$d_{\mathrm{lat}}$を距離$L_{\mathrm{m}}$の間に動かすときの横加速度の最大値$(10/\sqrt{3})v^2|d_{\mathrm{lat}}|/L_{\mathrm{m}}^2$が$a_{y,\mathrm{m}}$以下となる最小の距離である．障害物があるときは，検出した障害物の左右いずれかを通る経路を生成し，回避する側を通過まで保持する．回避による横変位は車線幅の内側に制限する．経路は毎周期，計測した自己位置から再計算する．局所経路の長さは，一定の長さ（Table~\ref{tab:params}）と参照経路の終端までの長さのうち短い方とする．
+ここで$\mathrm{clip}(x,a,b)$は$x$を$a$以上$b$以下に制限する関数，$t_{\mathrm{m}}$は合流時間であり，第2項は，5次多項式で横変位$d_{\mathrm{lat}}$を距離$L_{\mathrm{m}}$の間に動かすときの横加速度の最大値$(10/\sqrt{3})v^2|d_{\mathrm{lat}}|/L_{\mathrm{m}}^2$が$a_{y,\mathrm{m}}$以下となる最小の距離である．障害物があるときは，検出した障害物の左右いずれかを通る経路を生成し，回避する側を通過まで保持する．回避できないときは，参照経路へ戻る経路とし，先頭の障害物の手前に停止点を発行する．回避による横変位は車線幅の内側に制限する（付録のTable~\ref{tab:params2}）．経路は毎周期，計測した自己位置から再計算する．局所経路の長さは，一定の長さ（Table~\ref{tab:params}）と参照経路の終端までの長さのうち短い方とする．
 
 \begin{figure}[H]
   \centering
-  \input{images/fig_frenet}
-  \caption[Local path planning in the Frenet frame.]{Local path planning in the Frenet frame along the reference path (adapted from \cite{werling2010}). The candidates bring the lateral offset $d_{\mathrm{lat}}$ to zero within the merge length $L_{\mathrm{m}}$ with a quintic profile, and candidates passing either side of an obstacle are generated for avoidance.}
+  \includegraphics[width=0.85\textwidth]{images/drawio/fig_frenet.pdf}
+  \caption[Local path planning in the Frenet frame.]{Local path planning in the Frenet frame (adapted from \cite{werling2010}).}
   \label{fig:frenet}
 \end{figure}
 
-\section{曲率と停止点に基づく速度計画}
+\section{速度計画}
 \label{sec:speed_planner}
 局所経路の各点$i$について，点$i$とその前後の点を通る円の曲率（Menger曲率）$\kappa_i$から横加速度の上限$a_{y,\max}$で決まる速度の上限
 \begin{equation}
@@ -187,36 +176,72 @@ $N_{\mathrm{ex}}$は和をとる進行方向と行アンカーの組の数であ
 と，停止点までの距離から決まる上限
 \begin{align}
   v_{\mathrm{stop},i} &= \sqrt{2 \tilde{a}_{\mathrm{stop}} \max(l_{\mathrm{stop}} - l_i, 0)} \label{eq:vstop}\\
-  \tilde{a}_{\mathrm{stop}} &= \min\left(\max\left(a_{\mathrm{stop}},\ \frac{v^2}{2(l_{\mathrm{stop}} - l_0)}\right),\ a_{\mathrm{stop,max}}\right) \label{eq:astop}
+  \tilde{a}_{\mathrm{stop}} &= \min\left(\max\left(a_{\mathrm{stop}},\ \frac{v^2}{2 l_{\mathrm{stop}}}\right),\ a_{\mathrm{stop,max}}\right) \label{eq:astop}
 \end{align}
-を求める．ここで$\epsilon$は曲率が0のときの除算を避ける小さな正の値，$l_i$は局所経路の始点から点$i$までの弧長，$l_0$は自車位置の弧長，$l_{\mathrm{stop}}$は停止点までの弧長，$v$は自車の速度である．停止点に向けた減速には，走行時の縦加速度の上限$a_{x,\max}$とは別に，停止専用の減速度$a_{\mathrm{stop}}$を用い，その減速度では停止できない場合は必要な減速度$v^2/(2(l_{\mathrm{stop}}-l_0))$まで強め，上限$a_{\mathrm{stop,max}}$で制限する．上限速度$v_{\mathrm{cap}}$との最小値を各点の上限とする．
+を求める．ここで$\epsilon$は曲率が0のときの除算を避ける小さな正の値，$l_i$は局所経路の始点（モビリティの位置）から点$i$までの弧長，$l_{\mathrm{stop}}$は局所経路の始点から停止点までの弧長，$v$は車輪速から求めた並進速度である．停止点に向けた減速には，走行時の縦加速度の上限$a_{x,\max}$とは別に，停止専用の減速度$a_{\mathrm{stop}}$を用い，その減速度では停止できない場合は必要な減速度$v^2/(2l_{\mathrm{stop}})$まで強め，上限$a_{\mathrm{stop,max}}$で制限する．曲率から決まる上限と上限速度$v_{\mathrm{cap}}$の最小値を，各点の上限とする．
 \begin{equation}
-  v^{\max}_i = \min\left(v_{\mathrm{cap}},\ v_{\mathrm{curve},i},\ v_{\mathrm{stop},i}\right)
+  v^{\max}_i = \min\left(v_{\mathrm{cap}},\ v_{\mathrm{curve},i}\right)
   \label{eq:vlimit}
 \end{equation}
-そのうえで，進行方向に沿った加速側の走査と逆方向の減速側の走査（forward--backward pass）\cite{velenis2008,lipp2014}により，縦加速度の上限$a_{x,\max}$を満たす速度の列を得る．
+そのうえで，$v_i\leftarrow v^{\max}_i$から始めて，逆方向の減速側の走査\eqnref{eq:backward}で縦加速度の上限$a_{x,\max}$を満たす列とし，$v_i\leftarrow\min(v_i, v_{\mathrm{stop},i})$とする．最後に，始点の速度を並進速度$v$以下として，進行方向に沿った加速側の走査\eqnref{eq:forward}を行う（forward--backward pass\cite{velenis2008,lipp2014}）．停止点に向けた減速は減速側の走査の後に与えるため，$a_{x,\max}$には制限されない．
 \begin{align}
-  v_{i+1} &\leftarrow \min\left(v_{i+1}, \sqrt{v_i^2 + 2 a_{x,\max}\Delta s_i}\right) \label{eq:forward}\\
-  v_{i} &\leftarrow \min\left(v_{i}, \sqrt{v_{i+1}^2 + 2 a_{x,\max}\Delta s_i}\right) \label{eq:backward}
+  v_{i} &\leftarrow \min\left(v_{i}, \sqrt{v_{i+1}^2 + 2 a_{x,\max}\Delta l_i}\right) \label{eq:backward}\\
+  v_{i+1} &\leftarrow \min\left(v_{i+1}, \sqrt{v_i^2 + 2 a_{x,\max}\Delta l_i}\right) \label{eq:forward}
 \end{align}
-ここで$\Delta s_i$は点$i$と点$i+1$の間の距離である．経路の終端では，次の周期で経路が延びることを前提に，終端の曲率から決まる上限をそのまま用いる．停止点は信号認識と障害物検出から与えられる（\ref{sec:perception}節）．経路選択の指示が直進以外のあいだは上限速度を下げる（分岐での速度抑制）．これは，分岐の経路が指示の切替後に局所経路へ反映されるため，経路選択箇所のカーブに対する減速を間に合わせるためである．速度の列は経路点とともに経路追従制御に渡される．
+ここで$\Delta l_i$は点$i$と点$i+1$の間の距離である．経路の終端では，次の周期で経路が延びることを前提に，終端の曲率から決まる上限をそのまま用いる．停止点は，信号の判定（\ref{sec:perception}節）と，回避できない障害物に対する局所経路計画（\ref{sec:local_planner}節）から与えられる．停止点の発行が一定時間（停止点の失効時間，Table~\ref{tab:params}）途切れると，停止点なしとして扱う．経路選択の指示が直進以外のあいだは，速度計画の上限を抑制値（Table~\ref{tab:params}）以下に制限する（経路選択時の速度抑制）．この制限は，青コースの1周に3回ある経路選択地点（分岐，右カーブ，交差点の3地点，\ref{sec:branch_real}節）のすべてで働く．これは，指示で選んだ側の経路が指示の切替から遅れて局所経路に反映されるので，その間に経路選択地点のカーブに対する減速を間に合わせるために設ける．各点の加速度は，隣り合う点の速度から$(v_{i+1}^2-v_i^2)/(2\Delta l_i)$として求める．速度と加速度の列は経路点とともに経路追従制御に渡される．
+
+\begin{table}[tbp]
+  \centering
+  \caption{Parameters of the system.}
+  \label{tab:params}
+  \footnotesize
+  \begin{tabular}{L{8.4cm}L{6.4cm}}
+    \toprule
+    Item & Value \\
+    \midrule
+    \multicolumn{2}{l}{\textbf{Path smoothing} (Section~\ref{sec:path_smoother})} \\
+    Time window & 0.15\,s \\
+    Polynomial degree $n$ & 3 \\
+    Fitting range & 12\,m ahead \\
+    Output length & 18\,m ahead (0.2\,m spacing) \\
+    \midrule
+    \multicolumn{2}{l}{\textbf{Local path planning} (Section~\ref{sec:local_planner})} \\
+    Merge time $t_{\mathrm{m}}$ & 1.0\,s \\
+    Minimum merge length $L_{\min}$, maximum merge length $L_{\max}$ & 4\,m, 15\,m \\
+    Lateral acceleration limit of the merge $a_{y,\mathrm{m}}$ & 1.0\,m/s$^2$ \\
+    Local path length & 20\,m \\
+    \midrule
+    \multicolumn{2}{l}{\textbf{Velocity planning} (Section~\ref{sec:speed_planner})} \\
+    Lateral acceleration limit $a_{y,\max}$ & Differs by run (Table~\ref{tab:runs}) \\
+    Longitudinal acceleration limit $a_{x,\max}$ & 3.0\,m/s$^2$ \\
+    Stop deceleration $a_{\mathrm{stop}}$ & Differs by run (Table~\ref{tab:runs}) \\
+    Maximum stop deceleration $a_{\mathrm{stop,max}}$ & 4.0\,m/s$^2$ \\
+    Stop point timeout & 0.5\,s \\
+    Route-command speed limit & 4.0\,m/s (blue course) \\
+    Upper speed limit $v_{\mathrm{cap}}$ & Differs by run (Table~\ref{tab:runs}) \\
+    \midrule
+    \multicolumn{2}{l}{\textbf{Path following} (Section~\ref{sec:tracker})} \\
+    Speed reference time & 0.3\,s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \section{経路追従制御}
 \label{sec:tracker}
-経路追従制御は，Pure Pursuit法\cite{coulter1992}と，横方向のモデル予測制御と縦方向のPID制御を組み合わせた制御器（以下，MPCと呼ぶ）を設定で選んで用いる．経路追従制御には，同定に用いた赤コースの1本ではPure Pursuit法を，ほかの走行ではMPCを用いる．走行ごとの設定は\ref{chap:field}章のTable~\ref{tab:runs}に示す．いずれも並進速度の指令値と舵角の指令値を出力し，並進速度は速度計画の列から一定時間先の値を参照する．舵角の指令値は上限と下限で制限する．
+経路追従制御は，Pure Pursuit法\cite{coulter1992}と，横方向のモデル予測制御と縦方向のPID制御を組み合わせた制御器（以下，MPCと呼ぶ）を設定で選んで用いる．走行ごとにどちらを用いたかは，\ref{chap:field}章のTable~\ref{tab:runs}に示す．いずれも並進速度の指令値と舵角の指令値を出力し，並進速度は速度計画の列から一定時間（速度の参照時間，Table~\ref{tab:params}）先の点の速度を参照する．Pure Pursuit法では参照した速度をそのまま並進速度の指令値とし，MPCでは後述の縦方向のPID制御で求める．舵角の指令値は上限と下限で制限する．
 
 Pure Pursuit法は，注視距離$L_{\mathrm{d}}$の先の注視点を通る円弧の舵角
 \begin{equation}
-  \delta = k_{\delta} \arctan\frac{2 L \sin\eta}{L_{\mathrm{d}}},\quad
+  \delta_{\mathrm{cmd}} = k_{\delta} \arctan\frac{2 L \sin\eta}{L_{\mathrm{d}}},\quad
   L_{\mathrm{d}} = \mathrm{clip}\left(k_{\mathrm{d}} v,\ L_{\mathrm{d,min}},\ L_{\mathrm{d,max}}\right)
   \label{eq:pp}
 \end{equation}
-を指令する．ここで$L$はホイールベース，$\eta$は注視点の方向とモビリティの向きの差，$k_{\mathrm{d}}$は比例係数であり，注視距離は速度に比例させて上下限で制限する．$k_{\delta}$は舵角のゲインであり，円弧の舵角に掛ける．MPCの横方向の制御は，経路に対する横偏差$e$，方位誤差$\psi$，舵角$\delta$を状態とし，舵角の指令値$\delta_{\mathrm{cmd}}$を入力とする．内部モデルは，速度$v$を予測区間で一定（0.5\,m/s未満のときは0.5\,m/s）とした運動学モデル
+を指令する．ここで$L$はホイールベース，$\eta$は注視点の方向とモビリティの向きの差，$k_{\mathrm{d}}$は比例係数であり，注視距離は速度に比例させて上下限で制限する．$k_{\delta}$は舵角のゲインであり，円弧の舵角に掛ける．MPCの横方向の制御は，経路に対する横偏差$e$，方位誤差$\psi$，従動輪の舵角$\delta_{\mathrm{c}}$を状態とし，舵角の指令値$\delta_{\mathrm{cmd}}$を入力とする．内部モデルは，速度$v$を予測区間で一定とした運動学モデル
 \begin{equation}
-  \dot{e} = v\psi,\quad \dot{\psi} = \frac{v}{L}\delta - v\kappa,\quad \dot{\delta} = \frac{\delta_{\mathrm{cmd}} - \delta}{\tau_{\mathrm{mpc}}}
+  \dot{e} = v\psi,\quad \dot{\psi} = \frac{v}{L}\delta_{\mathrm{c}} - v\kappa,\quad \dot{\delta}_{\mathrm{c}} = \frac{\delta_{\mathrm{cmd}} - \delta_{\mathrm{c}}}{\tau_{\mathrm{mpc}}}
   \label{eq:mpc}
 \end{equation}
-であり，操舵応答を時定数$\tau_{\mathrm{mpc}}$の一次遅れで表す．$\kappa$は経路の曲率であり，舵角の初期値は従動輪の舵角の計測値とする．これを刻み$\Delta t$で離散化し，$N$ステップの予測区間で評価関数
+であり，操舵応答を時定数$\tau_{\mathrm{mpc}}$の一次遅れで表す．$\kappa$は経路の曲率であり，従動輪の舵角の初期値は計測値とする．これを刻み$\Delta t$で離散化し，$N$ステップの予測区間で評価関数
 \begin{equation}
   J = \sum_{k=1}^{N}\left(w_e e_k^2 + w_\psi \psi_k^2\right) + \sum_{k=0}^{N-1}\left(w_\delta \delta_{\mathrm{cmd},k}^2 + w_{\Delta}\left(\delta_{\mathrm{cmd},k}-\delta_{\mathrm{cmd},k-1}\right)^2\right)
   \label{eq:mpc_cost}
@@ -225,14 +250,14 @@ Pure Pursuit法は，注視距離$L_{\mathrm{d}}$の先の注視点を通る円�
 
 MPCは，舵角の指令値がモビリティに反映されるまでの遅れ（入力遅延$T_{\mathrm{d}}$）を補償する．予測の開始前に，直近の$T_{\mathrm{d}}$の間に出力した指令値を制御周期ごとに\eqnref{eq:mpc}へ入力して状態を前進させ，その状態を予測の初期値とする．曲率$\kappa$には，経路に沿った幅$W_\kappa$の移動平均で平滑化した値を用い，前進させた位置から予測の各ステップで進む距離だけ先の値を参照する．入力遅延の補償と曲率の平滑化の有無は走行によって異なり，その設定値は付録のTable~\ref{tab:params2}に示す．
 
-縦方向は，速度計画の先読み点の速度$v_{\mathrm{tgt}}$と加速度$a_{\mathrm{tgt}}$，車輪速から求めた並進速度$v$を用いる．速度誤差$e_v=v_{\mathrm{tgt}}-v$にローパスフィルタをかけた$\bar{e}_v$に対するPID制御の出力と$a_{\mathrm{tgt}}$の和を，上限と下限，変化率の制限で制限した加速度の指令値$a_{\mathrm{cmd}}$とし，これを積分して並進速度の指令値$v_{\mathrm{cmd}}$を求める．
+縦方向は，参照した点の速度$v_{\mathrm{tgt}}$と加速度$a_{\mathrm{tgt}}$（\ref{sec:speed_planner}節で求めた加速度），車輪速から求めた並進速度$v$を用いる．速度誤差$e_v=v_{\mathrm{tgt}}-v$にローパスフィルタをかけた$\bar{e}_v$に対するPID制御の出力と$a_{\mathrm{tgt}}$の和を，上限と下限，変化率の制限で制限した加速度の指令値$a_{\mathrm{cmd}}$とし，これを積分して並進速度の指令値$v_{\mathrm{cmd}}$を求める．
 \begin{align}
   \bar{e}_v &\leftarrow \alpha_v \bar{e}_v + (1-\alpha_v)\, e_v,\qquad
-  I \leftarrow \mathrm{clip}\left(I + \bar{e}_v \Delta t_{\mathrm{c}},\ \pm \frac{I_{\max}}{k_{\mathrm{I}}}\right) \label{eq:pid_i}\\
+  I \leftarrow \mathrm{clip}\left(I + \bar{e}_v \Delta t_{\mathrm{c}},\ -\frac{I_{\max}}{k_{\mathrm{I}}},\ \frac{I_{\max}}{k_{\mathrm{I}}}\right) \label{eq:pid_i}\\
   a_{\mathrm{cmd}} &= \mathrm{clip}\left(a_{\mathrm{tgt}} + k_{\mathrm{P}}\bar{e}_v + k_{\mathrm{I}} I + k_{\mathrm{D}}\dot{\bar{e}}_v,\ a_{\min},\ a_{\max}\right) \label{eq:pid_a}\\
   v_{\mathrm{cmd}} &\leftarrow \mathrm{clip}\left(v_{\mathrm{cmd}} + a_{\mathrm{cmd}}\Delta t_{\mathrm{c}},\ 0,\ v_{\mathrm{lim}}\right) \label{eq:pid_v}
 \end{align}
-ここで$\Delta t_{\mathrm{c}}$は制御周期，$v_{\mathrm{lim}}$は並進速度の上限である．$a_{\mathrm{cmd}}$の変化率は$j_{\max}$以下に制限する．$v_{\mathrm{cmd}}$が上限または下限にあり，誤差がそれを超える向きのときは，$I$を更新しない．積分項の寄与$k_{\mathrm{I}}I$は$\pm I_{\max}$に制限する．速度計画の速度が0.05\,m/s以下かつ車輪速が0.05\,m/s以下のときは，積分項と並進速度の指令値を0にする．
+ここで$\Delta t_{\mathrm{c}}$は制御周期，$v_{\mathrm{lim}}$は並進速度の上限である．$a_{\mathrm{cmd}}$の変化率は$j_{\max}$以下に制限する．$v_{\mathrm{cmd}}$が上限または下限にあり，誤差がそれを超える向きのときは，$I$を更新しない．次式のとおり，参照した点の速度$v_{\mathrm{tgt}}$と並進速度$v$がともに0.05\,m/s以下のときは，積分項と並進速度の指令値を0にする．
 \begin{equation}
   I \leftarrow 0,\quad v_{\mathrm{cmd}} \leftarrow 0 \qquad (v_{\mathrm{tgt}} \le 0.05\ \text{かつ}\ |v| \le 0.05\ \text{[m/s]})
   \label{eq:pidreset}
@@ -243,76 +268,26 @@ MPCの予測区間と重み，縦方向の制御の係数と制限は付録のTa
 \label{sec:chassis}
 車体制御系は，経路追従制御が出力する並進速度の指令値$v_{\mathrm{cmd}}$と舵角の指令値$\delta_{\mathrm{cmd}}$を受け取り，左右駆動輪の回転速度の指令値を一定周期で生成する．処理の流れをFig.~\ref{fig:chassis}に示す．
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
-  \input{images/fig_chassis}
-  \caption[Processing flow of the chassis control.]{Processing flow of the chassis control. The commands from the path following are converted to the left and right wheel speeds through the rate limit of the speed, the steering limit, and the yaw rate command with the caster angle feedback.}
+  \includegraphics[width=0.7\textwidth]{images/drawio/fig_chassis.pdf}
+  \caption{Processing flow of the chassis control.}
   \label{fig:chassis}
 \end{figure}
 
-並進速度は，指令値$v_{\mathrm{cmd}}$に向けて一定の加速度$a_{\mathrm{ch}}$で変化させた内部の速度$v$として扱う．舵角の目標値$\delta$は，指令値を速度に応じた制限値
+並進速度は，指令値$v_{\mathrm{cmd}}$に向けて一定の加速度$a_{\mathrm{ch}}$で変化させた内部の速度$v_{\mathrm{int}}$として扱う．舵角の目標値$\delta_{\mathrm{tgt}}$は，指令値を速度に応じた制限値
 \begin{equation}
-  \delta_{\mathrm{lim}}(v) = \min\!\left(\arctan\frac{a_{\mathrm{lim}} L}{v^2},\ \delta_{\max}\right)
+  \delta_{\mathrm{lim}}(v_{\mathrm{int}}) = \min\!\left(\arctan\frac{a_{\mathrm{lim}} L}{v_{\mathrm{int}}^2},\ \delta_{\max}\right)
   \label{eq:steerlimit}
 \end{equation}
-で制限した値である．ここで$a_{\mathrm{lim}}$は制限の横加速度，$L$はホイールベース，$\delta_{\max}$は舵角の制限（$15^\circ$，付録のTable~\ref{tab:params2}）である．従動輪は直接は操舵できないため，従動輪の舵角を目標値に合わせる旋回角速度の指令値$\omega$を，運動学による前向き補償と，従動輪の舵角の計測値$\varphi_{\mathrm{f}}$（時定数$\tau_{\mathrm{f}}$の一次のローパスフィルタ後）に対するPID制御で生成する．
+で制限した値である．ここで$a_{\mathrm{lim}}$は制限の横加速度，$L$はホイールベース，$\delta_{\max}$は舵角の制限（付録のTable~\ref{tab:params2}とTable~\ref{tab:params3}）である．従動輪は直接は操舵できないため，従動輪の舵角を目標値に合わせるヨーレートの指令値$r_{\mathrm{cmd}}$を，運動学に基づくフィードフォワード補償と，従動輪の舵角の計測値$\delta_{\mathrm{c}}$を時定数$\tau_{\mathrm{f}}$の一次のローパスフィルタに通した値$\bar{\delta}_{\mathrm{c}}$に対するPID制御で生成する．
 \begin{equation}
-  \omega = \frac{v\tan\delta}{k_{\mathrm{yaw}}L} + v\,u_{\mathrm{PID}}(\delta-\varphi_{\mathrm{f}})
+  r_{\mathrm{cmd}} = \frac{v_{\mathrm{int}}\tan\delta_{\mathrm{tgt}}}{k_{\mathrm{yaw}}L} + v_{\mathrm{int}}\,u_{\mathrm{PID}}(\delta_{\mathrm{tgt}}-\bar{\delta}_{\mathrm{c}})
   \label{eq:yawcmd}
 \end{equation}
-ここで$k_{\mathrm{yaw}}$は旋回角速度の指令値に対する計測した旋回角速度の比（実測に基づく補正係数），$u_{\mathrm{PID}}$はPID制御器の出力である．旋回角速度$\omega$と並進速度$v$から，差動二輪モデルで左右駆動輪の回転速度の指令値
+ここで$k_{\mathrm{yaw}}$はヨーレートの指令値に対する計測したヨーレートの比（実測に基づく補正係数），$u_{\mathrm{PID}}$はPID制御器の出力である．ヨーレートの指令値$r_{\mathrm{cmd}}$と並進速度$v_{\mathrm{int}}$から，差動二輪モデルで左右駆動輪の回転速度の指令値
 \begin{equation}
-  \omega_{\mathrm{L}} = \frac{2v - T\omega}{2R},\quad \omega_{\mathrm{R}} = \frac{2v + T\omega}{2R}
+  \omega_{\mathrm{L}} = \frac{2v_{\mathrm{int}} - Tr_{\mathrm{cmd}}}{2R},\quad \omega_{\mathrm{R}} = \frac{2v_{\mathrm{int}} + Tr_{\mathrm{cmd}}}{2R}
   \label{eq:wheelspeed}
 \end{equation}
-を求め，CANでモータドライバに送る．ここで$T$はトレッド，$R$は駆動輪の半径である．モータドライバから返る左右の回転速度の平均から求めたモビリティの速度$v_{\mathrm{b}}$は，自己位置推定（\ref{sec:localization}節）に渡す．
-
-\section{信号と障害物の検出}
-\label{sec:perception}
-信号パネルとコーンは，カメラ画像に対する物体検出ネットワークで検出する．検出には，RF-DETR\cite{rfdetr2025}のLargeモデルを，実車で収集した画像で学習して用いる．入力は640$\times$640画素に拡大縮小した画像であり，検出枠と各クラスのスコアを出力する．推論は，経路生成と同じくTensorRTのFP16の形式で行う．クラスはコーン，動的障害物，赤信号のパネル，青信号のパネルの4つであり，スコアが閾値以上の検出枠を採用する（付録のTable~\ref{tab:params2}）．検出枠は，コーンでは下端の中央を路面に，パネルでは中央をパネルの高さの水平面に，カメラの校正値を用いて投影し，車両座標系の位置と幅を求める．
-
-信号が赤と判定されたときは，パネルの前に置かれたコーンの手前に停止点を発行し，青と判定されるまで発行を続ける．コーンは局所経路計画の障害物として扱い，回避できないときは手前に停止点を発行する．停止点は毎フレーム発行し，発行が一定時間（停止点の失効時間，Table~\ref{tab:params}）途切れると，速度計画は停止点なしとして扱う．
-
-\section{自己位置推定と経路選択の指示}
-\label{sec:localization}
-自己位置は，駆動輪の回転速度から求めた並進速度と慣性航法装置の姿勢を積分するオドメトリ（デッドレコニング）で求め，地図との照合は行わない．本論文では，この処理を自己位置推定と呼ぶ．青コースでは，運営提供のトポロジカルマップと自己位置から，次の交差点での経路選択（直進・左折・右折）の指示を生成し，\ref{sec:vision_planner}節の3本の経路から1本を選ぶ．赤コースでは常に直進を選ぶ．トポロジカルマップは，コースの交差点と区間の端点に置かれたノード（緯度経度）と，ノード間の接続（エッジ）だけからなり，車線の形状や白線の位置は含まない．各分岐ノードでの進行方向は，前後のエッジのなす角から決める．自己位置が次の分岐ノードから$d_{\mathrm{br}}$以内に入ると指示をその方向に切り替え，モビリティの向きが指示の向きに$\theta_{\mathrm{br}}$以上変わり，かつ分岐ノードから出る向きとの差が許容範囲（45$^\circ$）に入ると直進に戻す．$d_{\mathrm{br}}$と$\theta_{\mathrm{br}}$は付録のTable~\ref{tab:params2}に示す．
-
-%\clearpage
-\section{設定値}
-\label{sec:params}
-各要素の設定値をTable~\ref{tab:params}，\ref{tab:params2}に示す．走行によって異なる設定値には，その値を用いた走行を併記する．表中のR1とB1は，同定とシミュレーションの構成に用いた赤コースと青コースの走行を，「9本」は上限速度を4.0〜6.0\,m/sに変えた9本の走行を表し，いずれも\ref{chap:field}章で述べる．上限速度，経路追従制御，分岐での速度抑制の走行ごとの値は\ref{chap:field}章のTable~\ref{tab:runs}に示し，シミュレーションでは上限速度を条件ごとに指定する．
-
-\begin{table}[H]
-  \centering
-  \caption{Parameters of the system.}
-  \label{tab:params}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.85}\begin{tabular}{L{7.2cm}L{4.6cm}L{2.6cm}}
-    \toprule
-    項目 & 値 & 備考 \\
-    \midrule
-    \multicolumn{3}{l}{\textbf{経路の平滑化}（\ref{sec:path_smoother}節）} \\
-    時間窓 & 0.15\,s & \\
-    多項式の次数$n$ & 3 & \eqnref{eq:smooth} \\
-    当てはめ範囲 & 前方12\,m & \\
-    出力長 & 前方18\,m（0.2\,m間隔） & \\
-    \midrule
-    \multicolumn{3}{l}{\textbf{局所経路計画}（\ref{sec:local_planner}節）} \\
-    合流時間$t_{\mathrm{m}}$ & 1.0\,s & \eqnref{eq:merge} \\
-    合流距離の下限$L_{\min}$，上限$L_{\max}$ & 4\,m，15\,m & \eqnref{eq:merge} \\
-    合流時の横加速度の上限$a_{y,\mathrm{m}}$ & 1.0\,m/s$^2$ & \eqnref{eq:merge} \\
-    局所経路の長さ & 20\,m & \\
-    \midrule
-    \multicolumn{3}{l}{\textbf{速度計画}（\ref{sec:speed_planner}節）} \\
-    横加速度の上限$a_{y,\max}$ & 3.0\,m/s$^2$（R1，B1），2.0\,m/s$^2$（9本） & \eqnref{eq:vcurve} \\
-    縦加速度の上限$a_{x,\max}$ & 3.0\,m/s$^2$ & \eqnref{eq:forward} \\
-    停止専用の減速度$a_{\mathrm{stop}}$ & 1.5\,m/s$^2$（R1，B1），3.0\,m/s$^2$（9本） & \eqnref{eq:astop} \\
-    停止専用の減速度の上限$a_{\mathrm{stop,max}}$ & 4.0\,m/s$^2$ & \eqnref{eq:astop} \\
-    停止点の失効時間 & 0.5\,s & \ref{sec:perception}節 \\
-    分岐での速度抑制 & 4.0\,m/s（青コース） & \\
-    上限速度$v_{\mathrm{cap}}$ & 走行ごとに異なる（Table~\ref{tab:runs}） & \eqnref{eq:vlimit} \\
-    速度の参照時間 & 0.3\,s & \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-\end{table}
-
+を求め，CANでモータドライバに送る．ここで$T$はトレッド，$R$は駆動輪の半径の設定値（0.124\,m）である．計測した左右の回転速度の平均を半径$R$で換算した並進速度$v$は，自己位置推定（\ref{sec:localization}節）と経路追従制御に渡す．

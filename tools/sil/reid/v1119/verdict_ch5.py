@@ -93,13 +93,9 @@ def real_stat(c, v, key):
     rs = runs(c, v)
     v2 = [[d[key] for d in RL[n] if d['lap'] == 2][0] for n in rs]
     pair = abs(v2[0] - v2[1]) if len(v2) == 2 else 0.0
-    if c == 'red':
-        w = post_width('red_6', key); wsrc = 'R60'
-    else:
-        ws = [post_width(n, key) for n in rs]; ws = [x for x in ws if np.isfinite(x)]
-        w = float(np.mean(ws)) if ws else 0.0
+    w = post_width('red_6' if c == 'red' else 'blue_6a', key)
     w = 0.0 if not np.isfinite(w) else w
-    return dict(vals=v2, mean=float(np.mean(v2)), pair=pair, width=w, tol=max(pair, w))
+    return dict(vals=v2[:1], mean=float(v2[0]), pair=pair, width=w, tol=max(pair, w))
 rows = []; res = {}
 for c in ('red', 'blue'):
     for v in SPD:
@@ -139,5 +135,5 @@ for c in ('red', 'blue'):
     for v in SPD:
         d = sel('X', c, v, 2.0)
         extra['change'][c][str(v)] = dict(sim=float(np.nanmean(d['T_lap_2'])), simsd=float(np.nanstd(d['T_lap_2'], ddof=1)),
-            real=float(np.mean(extra['real'][f'{c}_{v}']['T_lap'])), real_ns=float(np.mean(extra['real'][f'{c}_{v}']['lap_ns'])), pair=float(abs(np.diff(extra['real'][f'{c}_{v}']['T_lap'])[0])) if c == 'blue' else None)
+            real=float(extra['real'][f'{c}_{v}']['T_lap'][0]), real_ns=float(extra['real'][f'{c}_{v}']['lap_ns'][0]), pair=float(abs(np.diff(extra['real'][f'{c}_{v}']['T_lap'])[0])) if c == 'blue' else None)
 json.dump(extra, open(os.path.join(HERE, 'ch5_numbers_extra.json'), 'w'), ensure_ascii=False)

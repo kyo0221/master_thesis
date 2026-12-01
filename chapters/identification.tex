@@ -1,0 +1,253 @@
+\chapter[モビリティの応答と認識の同定および処理時間]{モビリティの応答と認識の同定\\および処理時間}
+\label{chap:ident}
+本章の目的は，\ref{chap:contribution}章の閉ループシミュレーションと，\ref{chap:method}章と\ref{chap:field}章のラップタイムの内訳に用いる量を，実車の記録から求めることである．求める量は，モビリティの応答，確認性能，認識から指令までの遅延，信号とコーンの検出，経路生成の揺らぎである．あわせて，経路生成と物体検出の処理時間を示す．各量の求め方と使い道をTable~\ref{tab:ident_use}に示す．
+
+モビリティの応答と確認性能は，コースとは別の舗装路での走行試験から求める．認識に関する量は，周回走行のうちR1とB1の記録から求める．R1は赤コースで上限速度4.0\,m/s，B1は青コースで上限速度4.5\,m/sとした周回走行であり，両走行の設定は\ref{chap:field}章のTable~\ref{tab:runs}に示す．上限速度を変えた6本の走行の名称は，コースの頭文字（R：赤，B：青）に上限速度の10倍の数字を付けたものであり，青の末尾のaは同じ条件の2本の区別である（Table~\ref{tab:runs}）．
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Quantities identified in this chapter, their sources, and where they are used.}
+  \label{tab:ident_use}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.9}\begin{tabular}{L{5.4cm}L{4.0cm}L{5.4cm}}
+    \toprule
+    Quantity & Source & Used in \\
+    \midrule
+    Translational speed response and steering response & Driving tests A and B & Vehicle model of the simulation (Chapter~\ref{chap:contribution}) \\
+    Confirmed performance & Driving tests A and B. Lap runs as reference & $T_{\mathrm{phys}}$ of the lap time breakdown (Chapters~\ref{chap:method} and \ref{chap:field}), acceleration and deceleration limits of the vehicle model (Chapter~\ref{chap:contribution}) \\
+    Latency from perception to command, fluctuation of the path & R1 and B1. Six runs of Chapter~\ref{chap:field} for comparison & Path generation model (Chapter~\ref{chap:contribution}) \\
+    Detection distances, ratio of the reported distance, distance at the first issue of the stop point & R1 (three approaches) & Detection model (Chapter~\ref{chap:contribution}) \\
+    Processing time & R1 and B1 & Basis of the processing period of the path generation in the simulation (Chapter~\ref{chap:contribution}) \\
+    \bottomrule
+  \end{tabular}\end{lrbox}\usebox{\tblbox}
+\end{table}
+
+\section{走行試験}
+\label{sec:ident_cond}
+走行試験は，コースとは別の舗装路で，手動操縦により，日を改めて2回行った．走行の本数は走行試験Aが6本，走行試験Bが7本であり，その一覧を付録のTable~\ref{tab:ident_runs}，\ref{tab:ident_runs_b}に示す．各走行で，設定速度までの加速，設定速度からの制動，左右の旋回を行い，走行試験Aでは一定速度での舵角の段階入力と最大舵角の定常旋回を加えた．停止から設定値の90\,\%以上へ指令値を上げる加速（最大指令での加速）は，設定値が5.0\,m/s以下の走行で行い，それより高い設定値の走行では指令値を段階的に上げて加速した．走行試験Aの6本と，走行試験Bのうち慣性航法装置の記録がある3本の軌跡を，加速，制動，定常旋回の区間を色分けしてFig.~\ref{fig:ident_layout}に示す．走行試験Bの残りの4本は，慣性航法装置の記録がない．Fig.~\ref{fig:ident_layout}の色は，静止からの加速，その他の加速，制動，左右の定常旋回を表し，灰色の線はそれ以外の走行，黒い点はGNSSの記録の開始点である．
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/field_ident_layout.png}
+  \caption[Trajectories of the driving tests.]{GNSS trajectories of the driving tests A and B in local metric coordinates.}
+  \label{fig:ident_layout}
+\end{figure}
+
+\section{モビリティの応答と認識の同定方法}
+\label{sec:identification}
+モビリティのモデルと確認性能は，手動操縦による走行試験（走行試験A，B）から同定する（\ref{sec:ident_test}項）．認識から指令までの遅延，信号とコーンの連続検出の開始距離，停止点の初回発行距離，車輪半径は，R1とB1の周回走行中に記録した指令値と応答（閉ループデータ）から同定する（\ref{sec:ident_lap}項）．
+
+周回走行では，指令値が曲率や停止点に応じて連続的に変化するが，最大指令での加速や最大舵角の旋回のような大きな入力は含まれない．R1とB1では，指令値や横加速度が，加速と減速の上限，確認した最高速度，確認した横加速度に達しない．このため，これらはR1とB1の記録からは同定せず，走行試験の値と，上限速度を変えた6本を含む周回走行で確認した最大値を用いる．上限速度を変えた6本は，モデルの同定には用いず，確認性能の参照（\ref{sec:phys_limits}項）と経路生成の揺らぎの比較（\ref{sec:path_error}節）に用いる．
+
+\subsection{走行試験によるモビリティの応答と確認性能の同定}
+\label{sec:ident_test}
+車体制御系（\ref{sec:chassis}節）は，並進速度の指令値を一定の加速度$a_{\mathrm{ch}}$（5.0\,m/s$^2$）で追従させた速度を内部に持つ．安全のため，走行試験では，舵角の目標値をこの速度$v_{\mathrm{int}}$に応じた\eqnref{eq:steerlimit}の$\delta_{\mathrm{lim}}$以下に制限した．制限の横加速度$a_{\mathrm{lim}}$は，走行試験Aは3.5\,m/s$^2$，走行試験Bは3.0\,m/s$^2$である．制限後の目標舵角が記録されており，操舵の同定の入力にはこの値$\delta_{\mathrm{tgt}}$を用いる．制御器が出力する舵角の指令値は車体制御系の制限の前の値であるため用いない．
+
+\eqnref{eq:steerlimit}の$v_{\mathrm{int}}$（\ref{sec:chassis}節）は，走行試験Aでは記録されていないため並進速度の指令値の記録から再現し，走行試験Bでは記録した値を用いる．記録した目標舵角から$a_{\mathrm{lim}}$を最小二乗で推定して，設定した値と一致することを確かめる．
+
+並進速度の応答は，指令値$v_{\mathrm{cmd}}$に対する車輪速$v$を，むだ時間$T_v$，一次遅れの時定数$\tau_v$，定常ゲイン$K_v$を持つ
+\begin{equation}
+  \tau_v \dot{v}(t) + v(t) = K_v\, \hat{v}_{\mathrm{cmd}}(t - T_v)
+  \label{eq:vmodel}
+\end{equation}
+として当てはめる．本章の車輪速$v$は，駆動輪の回転速度に車輪半径0.1265\,mを掛けた値である．この値は\ref{sec:ident_lap}項で求める．\ref{chap:system}章は車輪半径の設定値0.124\,mで換算した値を$v$とするため，本章の$v$はその1.020倍である．
+
+ここで$\hat{v}_{\mathrm{cmd}}$は，$v_{\mathrm{cmd}}$に向かって，増加を加速の上限$a_{\mathrm{acc}}$，減少を減速の上限$a_{\mathrm{dec}}$以下の勾配に制限して追従する値であり，$-a_{\mathrm{dec}} \le \dot{\hat{v}}_{\mathrm{cmd}} \le a_{\mathrm{acc}}$を満たす．指令値の記録を入力として上式から計算した応答と実測の応答との二乗誤差が最小になるように，$T_v$，$\tau_v$，$K_v$，$a_{\mathrm{acc}}$，$a_{\mathrm{dec}}$を求める．当てはめには，開始時に定常であった加速と制動のうち速度の変化が大きいもの（加速は2.5\,m/s以上，計37回）を用い，勾配制限を持たないモデルとも比べる．
+
+この当てはめで同時に求まる$K_v$は，走行試験Aで0.97である．Table~\ref{tab:ident}に示す$K_v$は，これとは別に，指令値が一定で車輪速が定常となった点の比（定常ゲイン）から求めた値であり，\ref{chap:contribution}章のシミュレーションにもこの値を用いる．
+
+走行試験Bでは，車体制御系の内部の速度$v_{\mathrm{int}}$を入力とした当てはめも行う．$v_{\mathrm{int}}$は，駆動輪の回転速度の指令値の記録を車輪半径の設定値0.124\,mで換算した値であり，$v_{\mathrm{cmd}}$を$a_{\mathrm{ch}}$で勾配制限した値に当たる．この入力ではむだ時間$T_v$が一次遅れと分けて求まる．当てはめの詳細は付録\ref{app:ident}に示す．
+
+操舵の応答は，ヨーレート$r$と速度から等価舵角$\delta_{\mathrm{eq}}=\arctan(L r / v)$を求め，制限後の目標舵角$\delta_{\mathrm{tgt}}$に対する応答を，むだ時間$T_\delta$，時定数$\tau_\delta$，ゲイン$K_\delta$を持つ
+\begin{equation}
+  \tau_\delta \dot{\delta}_{\mathrm{eq}}(t) + \delta_{\mathrm{eq}}(t) = K_\delta\, \delta_{\mathrm{tgt}}(t - T_\delta)
+  \label{eq:steermodel}
+\end{equation}
+として当てはめる．従動輪の舵角$\delta_{\mathrm{c}}$にも，$\delta_{\mathrm{eq}}$を$\delta_{\mathrm{c}}$に置き換えた同じ式を当てはめる．当てはめは並進速度が2.5\,m/s以上の区間で行う．等価舵角の直進時の偏りは，定数の切片として含めた当てはめも行う．
+
+走行試験Bの当てはめに用いる走行は，出力ごとに異なる．並進速度は，7本すべてで得られた$v_{\mathrm{int}}$の6\,sの窓66個（約40{,}000点）を用いる．等価舵角は，慣性航法装置の記録がある3本のうち2本（合計約42\,s）を用いる．残りの1本は，舵角の指令値が小さいのに車体が左へ回る事象を含み，当てはめが外れ値になるため除く．従動輪の舵角は，慣性航法装置の記録がない4本を用いる．これらの4本は，ヨーレートを左右の駆動輪の回転速度の差に比例する値でしか求められず，$\pm 10$\,\%以上の不確かさがあるため，ヨーレートは定常区間の平均だけに用いる．この比例係数は，慣性航法装置のある3本のうち2本の走行（除いた外れ値の走行と，当てはめに用いた1本）に合わせて定める．外れ値の走行は，この係数にだけ用いる．走行試験Aは6本をまとめて当てはめる．
+
+確認した最高速度は車輪速の1\,s平均の最大で表す．確認した横加速度は，定常旋回の区間のヨーレートからの$vr$と従動輪の舵角からの$v^2\tan\delta_{\mathrm{c}}/L$の，1\,s窓の平均の最大で表す．滑りは，等価舵角と従動輪の舵角の差で表す．
+
+走行試験Aの定常旋回の区間は，並進速度が設定値の$\pm 10$\,\%以内で目標舵角がほぼ一定の1.5\,s以上の区間とする．この区間の1\,s窓のうち，滑りが$3^\circ$以内，ロールの振れが$2^\circ$以内の窓だけを用いる．走行試験Bは，目標舵角が$2^\circ$を超えて一定，速度2\,m/s以上，速度の幅20\,\%以内の1.0\,s以上の区間とし，区間内の速度の変化とロールの振れを調べる．
+
+\subsection{周回走行からの同定}
+\label{sec:ident_lap}
+次の量は，R1とB1の周回走行中に記録した指令値と応答（閉ループデータ）から同定する．
+\begin{enumerate}
+  \item 認識から指令までの遅延：画像の撮影時刻と，その画像に基づく最初の指令値が出力された時刻の差を，周回走行中の全フレームについて求め，平均と95パーセント点で表す．
+  \item 信号とコーンの連続検出の開始距離：記録した検出結果から，接近ごとに距離を求める．報告距離は検出結果が報告する距離である．実距離は，停止直前（6\,m未満）の近距離の検出から求めた物体の位置と自己位置から求めた前方距離である．連続検出の開始距離は，停止点の初回発行のフレームまで，欠落が2フレーム（0.13\,s）以内で続く検出の開始時点の距離である．コーンは報告距離と実距離，信号パネルは実距離で求め，報告距離が実距離とどの程度異なるかを調べる．
+  \item 停止点の初回発行距離：停止点が最初に発行された時点での停止点までの距離（初回発行距離$d_0$）と，停止点の発行から停止した位置までの走行距離（車輪速の積算）を求める．
+  \item 車輪半径：自律走行区間のGNSS軌跡の距離と，車輪速の積算距離の比から，走行ごとに求める．周回の距離がGNSS経路長にほぼ一致する値を採用する．
+\end{enumerate}
+また，周回走行の閉ループデータにも並進速度と操舵の応答を当てはめる．周回走行中の指令値は曲率や停止点に応じて連続的に変化するため，この変化を励起として用いる．並進速度は勾配制限を持たない\eqnref{eq:vmodel}を，操舵は走行試験と同じく制限後の目標舵角$\delta_{\mathrm{tgt}}$を入力とした\eqnref{eq:steermodel}を等価舵角に当てはめる．周回走行では指令値の変化が小さく，制御器がモビリティの状態から指令値を出すため，ゲインと遅れは偏りうる．この当てはめは走行試験の値との整合の確認に用い，シミュレーションには用いない．
+
+\section{経路生成の揺らぎの計測方法}
+\label{sec:path_error}
+経路生成の揺らぎは，閉ループシミュレーションで経路生成を置き換えるモデルに用いる．周回走行（R1，B1，および比較のため\ref{chap:field}章の上限速度を変えた6本）で記録した画像に対する推論結果について，次の量を求める．
+\begin{enumerate}
+  \item 前方距離ごとの横位置の揺らぎ：前後1\,sの推論結果を自己位置推定の変位で現在の車両座標系に揃えた中央値を参照値とし，各フレームの横位置との差を，前方距離ごとに集計する．大きさはラプラス分布の尺度（中央値からの絶対偏差の平均）と95パーセント点で表す．時間方向の性質は，連続するフレーム間の相関係数$\rho$と，1次の自己回帰成分を除いた残りの白色成分の標準偏差で表す．経路の先端（各フレームの最後の行）は揺らぎが大きいため，先端以外の行と分けて集計する．
+  \item 認識距離（\ref{sec:path_smoother}節）の分布と，認識距離が6\,m未満の状態が続く長さ．
+\end{enumerate}
+これらは目標経路の時間方向の揺らぎであり，路面に対する偏りは含まない．
+
+\section{モビリティの応答と認識の同定結果}
+\label{sec:ident_result}
+\ref{sec:ident_test}項の方法を走行試験の記録に適用して求めたモビリティの応答をTable~\ref{tab:ident}と付録のTable~\ref{tab:ident2}に，\ref{sec:ident_lap}項の方法をR1とB1の自律走行区間の記録に適用して求めた認識から指令までの遅延などを付録のTable~\ref{tab:ident_lap}に示す．両表は，走行試験AとBの値を並べ，どちらの値を何に用いるかは表の注に示す．付録のTable~\ref{tab:ident_lap}の遅延は，R1とB1をまとめた値を示し，Remarksの列に各走行の値を示す．並進速度と操舵の応答は，走行試験Aは6本をまとめた値である．走行試験Bは，出力ごとに用いた走行が異なる（\ref{sec:ident_test}項と付録のTable~\ref{tab:ident_runs_b}）．
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Speed response identified from the driving tests A and B.}
+  \label{tab:ident}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.9}\begin{tabular}{L{3.8cm}rrL{5.8cm}}
+    \toprule
+    Item & Driving test A & Driving test B & Remarks  \\
+    \midrule
+    Acceleration limit (command input) $a_{\mathrm{acc}}$ [m/s$^2$] & 3.95 & --- & Mean peak 4.7, sustained 3.0  \\
+    Acceleration limit (from $v_{\mathrm{int}}$) [m/s$^2$] & --- & 4.32 & B: peak 2.3--4.8  \\
+    Deceleration limit $a_{\mathrm{dec}}$ [m/s$^2$] & 4.06 & --- & Mean peak 4.2, sustained 3.6. B: sustained 3.3--3.8  \\
+    Time constant $\tau_v$ [s] & 0.21 & 0.30 & B: separated from the dead time with the $v_{\mathrm{int}}$ input. With the command input and a fixed $v_{\mathrm{int}}$ slope: A~0.34, B~0.37  \\
+    Time constant in the linear range [s] & 0.19 & 0.20 & Gain fixed. Free gain: A~0.27, B~0.22  \\
+    Dead time $T_v$ [s] & 0 & $\le 0.02$ & A: lower bound of the search, not separable from $\tau_v$ (sum $T_v+\tau_v$ 0.21). B: from $v_{\mathrm{int}}$ to the wheel speed, sum 0.30--0.33  \\
+    Steady-state gain $K_v$ & 0.98 & 0.99 & Ratio at steady speed. Fitted gain: A~0.97, B~0.99. B depends on the wheel radius (Appendix~\ref{app:ident})  \\
+    Fitting error (RMSE) [m/s] & 0.135 & 0.111 & Inputs differ  \\
+    \bottomrule
+  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \tblnote{$v_{\mathrm{int}}$ is the internal speed of the chassis control (Section~\ref{sec:ident_test}). The confirmed performance of $T_{\mathrm{phys}}$ uses an acceleration limit and a deceleration limit of 4.0\,m/s$^2$ (the fitted value of A, rounded) and a maximum speed of 6.0\,m/s (the largest upper speed limit). The simulation vehicle model uses the column of driving test A, and the column of driving test B is used for the comparison of the identified values (Chapter~\ref{chap:contribution}). Values of the lap runs (R1, B1): $\tau_v$ 0.24\,s (R1 0.21, B1 0.29), $K_v$ 0.992, sum $T_v+\tau_v$ 0.21--0.29\,s.}
+\end{table}
+
+\subsection{並進速度と操舵の応答}
+Fig.~\ref{fig:ident_step_speed}に，走行試験Aの上限速度5.0\,m/sの走行の一部について，並進速度の指令値，車輪速，当てはめたモデルの出力を示す．車輪速は，指令値の変化に対して一定の勾配で上昇または低下したのち，一次遅れで指令値に収束する．むだ時間と一次遅れだけのモデル（図の点線）は，この勾配を表せず，制動と再加速で実測から大きく外れる．指令値を加速の上限と減速の上限で勾配制限した後に一次遅れに入れるモデル（図の破線）は実測と重なり，大きなステップをまとめた二乗平均平方根誤差（RMSE）は前者の4分の1以下になった．
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/ident_step_speed.png}
+  \caption[Speed response in the driving test and the fitted models.]{Speed command, wheel speed, and fitted models in the driving test with the upper speed limit of 5.0\,m/s.}
+  \label{fig:ident_step_speed}
+\end{figure}
+
+指令値を入力とする当てはめ（走行試験A）では，むだ時間は探索範囲の下限の0となり，時定数と分離できない．そのため，和$T_v+\tau_v$の0.21\,sで扱う．走行試験Bでは，$v_{\mathrm{int}}$を入力とすることでむだ時間が求まり，0.02\,s以下であった．これは$v_{\mathrm{int}}$から車輪速までの区間の値であり，指令から$v_{\mathrm{int}}$までの遅れを含まない．
+
+走行試験Bの和$T_v+\tau_v$は0.30〜0.33\,sである．走行試験Aの0.21\,sとの差は，主に入力の違いによる．走行試験Aの値は指令値を入力として加速の上限を自由に求めた値であり，走行試験Bの値は$v_{\mathrm{int}}$を入力とした値である．指令値を入力とし$v_{\mathrm{int}}$の勾配を$a_{\mathrm{ch}}$に固定した同じ条件で当てはめると，むだ時間は両走行とも0となり，和は走行試験Aが0.34\,s，走行試験Bが0.37\,sで，差は0.03\,sである．
+
+加速と減速の大きさは事象によって異なり，持続はピークより小さい（定義は付録\ref{app:ident}）．加速度は速度が上がるほど小さくなり，走行試験Bの5〜5.5\,m/sでの中央値は2.1\,m/s$^2$である（付録\ref{app:ident}）．指令値を0にする制動の持続は，走行試験Bの3.3〜3.8\,m/s$^2$に対して，走行試験Aは3.6\,m/s$^2$である．
+
+指令値の変化が小さなステップ（線形域）では，むだ時間と時定数の和は，ゲインを定常ゲインに固定するか自由にするかで異なる．ゲインと時定数は強く相関し，分離できない．定常ゲイン$K_v$は，走行試験Aで0.98，走行試験Bで0.99であった．走行試験Bでは，2〜6.1\,m/sのどの速度帯でも0.986〜0.990であり，速度によらなかった．走行試験Aは，設定値6.0\,m/sの定常区間（約4\,s，1つ）で0.96に下がったが，この1区間だけの値である．
+
+走行試験Aの各走行の車輪速は，設定値の97\,\%以上に達した．走行試験Bでは，指令6.0\,m/sに対して飽和の兆候はなかった．確認した最高速度は\ref{sec:phys_limits}項に示す．上限速度より高い指令は与えていないため，6.0\,m/sは確認した範囲の上限であり，モビリティの限界ではない．
+
+操舵の応答の当てはめ値を付録のTable~\ref{tab:ident2}に，走行試験Aの同じ走行の一部の波形を付録のFig.~\ref{fig:ident_step_steer}に示す．目標舵角は，\eqnref{eq:steerlimit}の制限により，速度が上がるにつれて下がる．走行試験Aの等価舵角の当てはめの決定係数は0.97である．むだ時間は，誤差が最小値の5\,\%以内に収まる範囲（許容範囲）が広く，精度よくは定まらない．この当てはめは，直進でも右へ回る偏りを，等価舵角の切片（$-1.5^\circ$）として含めている．切片を含めない場合も，時定数は0.02\,s，ゲインは0.02小さくなるだけである．Fig.~\ref{fig:ident_step_steer}は，制限後の目標舵角，従動輪の舵角，等価舵角，当てはめたモデルの出力を示す．
+
+従動輪の舵角の時定数は，速度とともに増える．走行試験Aでは3\,m/s設定で0.21\,s，5.5\,m/s設定で0.36\,s，走行試験Bでは4.0\,m/s設定で0.26\,s，6.0\,m/s設定で0.37\,sである．定常旋回での目標舵角に対する比は，左右で差がある．この差と，直進の偏りの詳細は付録\ref{app:ident}に示す．
+
+周回走行（R1，B1）の閉ループのデータにも同じモデルを当てはめ，走行試験の値との整合を確認した（Table~\ref{tab:ident}と付録のTable~\ref{tab:ident2}の注）．並進速度の時定数とゲインは，走行試験Aの値との差がそれぞれ0.03\,s，0.01であった．等価舵角の決定係数は，R1が0.49，B1が0.79，2本をまとめて0.70であり，R1は指令値の振幅が小さく当てはまりが悪い．時定数は，R1が0.11\,s，B1が0.25\,s，2本で0.21\,sであり，走行試験Aの0.23\,sに対してR1は小さく，B1は大きい．ゲインは，R1が1.04，B1が1.10，2本で1.08であり，走行試験Aの0.96より0.12大きい．この当てはめは整合の参照であり，同定値には走行試験の値を用いる．
+
+\subsection{認識から指令までの遅延と車輪半径}
+認識から指令までの遅延は，平均0.069\,sで，R1は0.056\,s，B1は0.086\,sであった（付録のTable~\ref{tab:ident_lap}）．撮影から目標経路までは約0.01\,sであり，遅延の大部分はその後の平滑化から指令値の出力までの段で生じる．R1とB1の差0.03\,sは，局所経路から最初の指令値までの段で生じ，R1の0.008\,sに対してB1は0.037\,sである．この段は制御器の処理である．
+
+車輪半径は，自律走行区間のGNSS軌跡の距離と車輪速の積算距離の比から求めると，走行ごとにわずかに異なる（付録のTable~\ref{tab:ident_lap}）．本論文では，周回の距離がGNSS経路長にほぼ一致する0.1265\,mを採用した．車輪速の積算による周長とGNSS経路長の差は，R1で0.1\,\%，B1で0.3\,\%である．採用値と距離比による値との差（最大約1\,\%）は，並進のゲインに最大$\pm 0.01$の不確かさを与える．
+
+\subsection{信号とコーンの検出と停止}
+コーンの連続検出の開始距離の中央値（R1の3回の接近）は，報告距離で9.5\,m，実距離で17.7\,mであった（付録のTable~\ref{tab:ident_lap}）．報告距離は遠方ほど実距離より小さく出る．付録のFig.~\ref{fig:detection_distance}とTable~\ref{tab:range}に，コーンの実距離に対する報告距離を示す．実距離は6\,m未満の検出から求めているため，6\,m未満では両者は定義により一致する．報告距離は，実距離20\,m以遠では実距離の約0.5倍である．この比は，シミュレーションの検出モデル（\ref{sec:sil_detect}項）に用いる．
+
+信号パネルの報告距離は，パネルの高さを1.0\,mと仮定した面への投影で求められる．実距離が8\,mより遠いと報告距離は大きく外れ，報告距離と実距離の比の中央値は，8〜10\,m（19点）で1.3，17〜22\,m（37点）で5.4であった．このため，パネルの連続検出の開始距離は，実距離のみを示す．中央値は22.9\,mである．
+
+停止点の初回発行距離$d_0$の中央値（3回の接近）は6.98\,mであった（付録のTable~\ref{tab:ident_lap}）．初回の発行から停止までの走行距離は，$d_0$より6〜10\,m長かった．これは，報告距離が遠方で小さく出るため，初回の停止点が真の位置より手前に出たことによる．停止線を越えた量を正とした行き過ぎは，3回とも$\pm 0.7$\,m以内に収まった．以上はR1の値であり，上限速度を変えた赤の3本の信号停止は\ref{sec:stop_real}節に示す．
+
+\subsection{経路生成の揺らぎ}
+\label{sec:patherr_result}
+目標経路の揺らぎを付録のTable~\ref{tab:patherr}とFig.~\ref{fig:path_error}に示す．揺らぎは，各行の横位置から，前後1\,sの他のフレームの出力を現在の車両座標系に揃えた中央値を引いた値である．R1とB1では，先端以外の行の揺らぎはラプラス尺度で0.045\,mと小さく，先端（各フレームの最後の行）では0.276\,mと大きい．付録のFig.~\ref{fig:path_error}では，前方約6\,mより遠方で揺らぎが大きくなる．揺らぎは，先端とそれ以外の行のいずれも，連続するフレーム間で正の相関を持つ．Fig.~\ref{fig:path_error}の実線は中央値，破線は5パーセント点と95パーセント点である．
+
+認識距離（目標経路の最遠点の前方距離）の中央値は約8.9\,mで，6\,m未満のフレームが23.0\,\%あった．これらは近傍のフレームから作った参照値との差であるため，1\,sより遅い成分は含まれず，大きさと相関は過小に出る．\ref{chap:contribution}章のシミュレーションの経路生成のモデル（\ref{sec:sil_path}項）は，R1とB1の値（付録のTable~\ref{tab:patherr}のR1+B1）で構成した．
+
+上限速度を変えた6本に同じ方法を適用すると，先端以外の行のラプラス尺度は，赤で0.048，0.064，0.067\,m，青で0.056，0.062，0.070\,m（上限速度4.0，5.0，6.0\,m/s）と，上限速度とともに増える．認識距離が6\,m未満のフレームの割合は，赤で0.0〜0.2\,\%，青で4.2〜5.4\,\%である（付録のTable~\ref{tab:patherr_1119}）．上限速度ごとの揺らぎの分布とラプラス分布，走行別の尺度，95パーセント点，認識距離が6\,m未満の割合をFig.~\ref{fig:jitter}に示す．Fig.~\ref{fig:jitter}の(a)〜(c)は，上限速度ごとの揺らぎの分布（赤と青のコースをまとめた値）と，当てはめたラプラス分布である．(d)〜(f)は，上限速度に対する，各走行の先端以外の行のラプラス分布の尺度，揺らぎの絶対値の95パーセント点，認識距離が6\,m未満のフレームの割合である．(d)〜(f)の色は(a)〜(c)と同じ上限速度，マーカの形はコース（丸が赤，四角が青）を表す．
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/field_jitter.png}
+  \caption[Fluctuation of the path generation output.]{Fluctuation of the lateral position of the path generation output in the six runs.}
+  \label{fig:jitter}
+\end{figure}
+
+\subsection{確認性能}
+\label{sec:phys_limits}
+確認した最高速度，加速と減速の上限，横加速度は，R1とB1の記録からは同定できない（\ref{sec:identification}節）．そこで，走行試験で同定または確認した値を，Table~\ref{tab:phys}に示す確認性能として用いる．確認性能は，モビリティの限界を表さず，試験と周回走行で確認した範囲から決めた値である．最高速度は上限速度の最大，加速と減速の上限は当てはめ値を丸めた値，横加速度は定常旋回で確認した最大である．
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Confirmed performance used for the lap time breakdown.}
+  \label{tab:phys}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{3.2cm}L{1.8cm}L{9.7cm}}
+    \toprule
+    Item & Value & Confirmed range \\
+    \midrule
+    Confirmed maximum speed $v_{\max}$ & 6.0\,m/s & 1\,s mean of the wheel speed:\newline Driving test A: 5.82\,m/s (instantaneous maximum 6.0)\newline Driving test B: 5.96\,m/s (instantaneous maximum 6.13)\newline Lap runs with an upper speed limit of 6.0\,m/s: 5.99\,m/s (R60 and B60a. Instantaneous maximum 6.07 and 6.10) \\
+    Confirmed acceleration limit $a_{x,\mathrm{acc}}$ & 4.0\,m/s$^2$ & Driving test A: mean peak 4.7\,m/s$^2$ (maximum 4.9), sustained 3.0\,m/s$^2$\newline Driving test B: peak 2.3--4.8\,m/s$^2$\newline Lap run R1: 2.8\,m/s$^2$ (0.5\,s difference) \\
+    Confirmed deceleration limit $a_{x,\mathrm{dec}}$ & 4.0\,m/s$^2$ & Driving test A: mean peak 4.2\,m/s$^2$ (maximum 5.0), sustained 3.6\,m/s$^2$\newline Driving test B: sustained 3.3--3.8\,m/s$^2$, peak 3.8--4.1\,m/s$^2$\newline Lap run R1: 3.3\,m/s$^2$ (0.5\,s difference), 4.0\,m/s$^2$ (instantaneous, 0.1\,s smoothing) \\
+    Confirmed lateral acceleration $a_{y,\mathrm{conf}}$ & 4.8\,m/s$^2$ & Driving test A (1\,s window of $vr$ under the slip and roll conditions): right turn 4.8\,m/s$^2$ (5.2 from the caster angle), left turn 2.7--3.5\,m/s$^2$\newline Driving test B: 3.1\,m/s$^2$ (maximum of the section means, from the caster angle. Within the limit of $a_{\mathrm{lim}}=3.0$)\newline Lap runs (0.5\,s mean of $vr$): 3.7\,m/s$^2$ in the left turn of B1, 3.4\,m/s$^2$ in the six runs (maximum)\newline Lap runs (1\,s window of $vr$): 2.8\,m/s$^2$ in the six runs (R60 and B60a) \\
+    \bottomrule
+  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \tblnote{Peaks are the 0.2\,s slopes of the wheel speed and sustained values are the mean slopes between 10 and 90\,\% of the change. The maximum speed is the wheel speed converted with a wheel radius of 0.1265\,m, and 6.0\,m/s is the largest upper speed limit. For the runs with $v_{\mathrm{cap}}=6.0$\,m/s, $\Delta T_{\mathrm{cap}}$ is zero by definition.}
+\end{table}
+
+最高速度は，車輪速の1\,s平均の最大で比べる．走行試験Aは5.82\,m/s，走行試験Bは5.96\,m/sである．上限速度6.0\,m/sの周回走行は，R60とB60aのいずれも5.99\,m/sである．Table~\ref{tab:phys}の6.0\,m/sは上限速度の最大であり，この3つの値はいずれも6.0\,m/s以下である．瞬時値の最大は，走行試験Aで6.0\,m/s，走行試験Bで6.13\,m/s，周回走行でR60が6.07\,m/s，B60aが6.10\,m/sである．
+
+加速と減速の上限は，勾配制限を持つモデルの当てはめ値（Table~\ref{tab:ident}）を丸めた4.0\,m/s$^2$であり，事象ごとのピークと持続の間にある．加速は速度とともに下がり，6\,m/sへの外挿は1.9〜2.0\,m/s$^2$である（付録\ref{app:ident}）．周回走行のR1の加速度は，0.5\,s差分で最大2.8\,m/s$^2$であり，減速度は，0.5\,s差分で最大3.3\,m/s$^2$，0.1\,s平滑化の微分で最大4.0\,m/s$^2$である．R1は指令値が限界に達する入力を含まないため，これらは参考値である．$T_{\mathrm{phys}}$は加速度の上限を速度によらず4.0\,m/s$^2$とするため，高速側では加速をモビリティの加速度より大きく見積もる．その分，$T_{\mathrm{phys}}$は短く，時間差の合計は大きく出る方向に働く．
+
+確認した横加速度は，走行試験Aの定常旋回で，滑りとロールの条件（\ref{sec:ident_test}項）を満たす1\,s窓の$vr$の最大で比べる．右旋回は，設定5.5\,m/sと6.0\,m/sの走行で4.8\,m/s$^2$に達した．左旋回は2.7〜3.5\,m/s$^2$であり，設定5.0\,m/sの走行の3.48\,m/s$^2$が最大である．左旋回は，滑りの条件を満たす窓が少なく，529窓のうち78窓であった．設定4.0\,m/sの走行は，309窓のすべてが条件を満たさなかった．左旋回の値は，右旋回の値と同じ水準の条件では比べられない．
+
+$v^2\tan\delta_{\mathrm{c}}/L$による値は，高速の旋回で従動輪の舵角が等価舵角より大きいために，$vr$による値より大きく出る．そのため，確認できた範囲には$vr$の値をとる．
+
+走行試験Bの旋回は，目標舵角が$a_{\mathrm{lim}}=3.0$\,m/s$^2$で制限されている．定常旋回の区間平均の最大は，従動輪の舵角から3.1，左右の駆動輪の回転速度の差から求めたヨーレートから2.9\,m/s$^2$である．区間内の並進速度の低下は$-0.2$〜$+0.35$\,m/s，ロールの振れは$2^\circ$未満であった．周回走行では，0.5\,s平均の$vr$が，B1の左旋回で3.7，上限速度を変えた6本で最大3.4\,m/s$^2$に達した．同じ6本の1\,s窓の最大は2.8\,m/s$^2$（R60とB60a）である．
+
+$T_{\mathrm{phys}}$の横加速度には，走行試験Aで確認した最大の4.8\,m/s$^2$（右旋回）を用いる．横加速度の値を3.0〜6.0\,m/s$^2$の範囲で変えても内訳の結論が変わらないことは，\ref{sec:decomp_result}節に示す．定常旋回の区間ごとの値は付録のFig.~\ref{fig:ident_lateral}に示す．Fig.~\ref{fig:ident_lateral}の各点は定常旋回区間の平均であり，従動輪の舵角から求めた値（$v^2\tan\delta_{\mathrm{c}}/L$）とヨーレートから求めた値（$vr$）を，左右の旋回について示す．ヨーレートは，走行試験Aでは慣性航法装置の値，走行試験Bでは左右の車輪速の差から求めた値であり，不確かさは$\pm 10$\,\%以上である．×印は，走行試験Aのうち滑りまたはロールの条件（滑り$>3^\circ$またはロール$>2^\circ$）の外にある区間である．線は，目標舵角の制限（\eqnref{eq:steerlimit}）での横加速度であり，$a_{\mathrm{lim}}=3.5$と3.0\,m/s$^2$である．
+
+\FloatBarrier
+\section{処理時間}
+\label{sec:proc_time}
+経路生成と物体検出は，カメラの画像1枚ごとに処理する．処理時間がカメラの周期（66.7\,ms）より短ければ，\ref{chap:contribution}章のシミュレーションで，経路生成を実車と同じ15\,Hzの処理周期で動かしてよい．処理時間は，画像のタイムスタンプと，その画像に対する出力が記録された時刻の差を，R1とB1の自律走行区間の全フレームについて求め，平均，標準偏差，最大値で表す．この時間は，画像の受け渡し，前処理，推論，後処理を含む．
+
+Fig.~\ref{fig:proc_time}に，R1とB1の自律走行区間（3{,}276フレームと2{,}683フレーム）における経路生成と物体検出の処理時間の分布を示す．経路生成の処理時間は平均9.7〜10.0\,ms（標準偏差3.1〜3.6\,ms），経路の平滑化までを含めた時間は平均13.6〜13.9\,ms，物体検出の処理時間は平均29.0〜30.2\,ms（標準偏差2.4〜2.6\,ms）であった．最大値は経路生成で35.7\,ms，物体検出で50.2\,msであり，いずれもカメラの周期（66.7\,ms）より短い．カメラ画像に対する出力の欠落は，経路生成と物体検出のいずれも0.04\,\%以下であった．上限速度を変えた6本でも，経路生成の処理時間の平均は約10\,msであり，走行による差は小さい．Fig.~\ref{fig:proc_time}は，画像のタイムスタンプから各出力の記録までの時間の分布である．(a)は経路生成，(b)は経路生成と経路の平滑化，(c)は信号と障害物の検出であり，破線はカメラの周期を表す．
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/ml_proc_time.png}
+  \caption[Distribution of the processing time on the onboard computer.]{Distribution of the processing time on the onboard computer in R1 and B1.}
+  \label{fig:proc_time}
+\end{figure}
+
+経路生成のネットワークの推論だけに要する時間を，同じ計算機でTensorRTの計測機能を用いて測ると，FP16の形式で平均1.32\,ms，単精度浮動小数点（FP32）の形式で平均2.04\,msであった．FP16の形式にすることで，推論の時間は約35\,\%短くなる．経路生成の処理時間約10\,msのうち推論が占めるのは1割強であり，残りは画像の受け渡しと前後の処理の時間である．以上より，経路生成と物体検出は，カメラの周期の中で画像1枚ごとの処理を終えている．経路生成のネットワークの検証用の画像に対する誤差は，付録\ref{app:netval}に示す．
+
+\section{まとめ}
+本章では，走行試験から，モビリティの並進速度と操舵の応答，確認性能を同定した．R1とB1の周回走行から，認識から指令までの遅延，信号とコーンの検出，経路生成の揺らぎを求めた．並進速度と操舵の応答は，走行試験Aの値をシミュレーションのモデルに用い，確認性能は$T_{\mathrm{phys}}$に用いる．経路生成と物体検出の処理時間はカメラの周期より短く，シミュレーションの処理周期の根拠になる．以降の章で用いる値をTable~\ref{tab:ident_summary}にまとめる．
+
+\begin{table}[H]
+  \centering
+  \caption{Identified values used in the following chapters.}
+  \label{tab:ident_summary}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.9}\begin{tabular}{L{6.0cm}L{3.2cm}L{5.6cm}}
+    \toprule
+    Item & Value & Source and table \\
+    \midrule
+    \multicolumn{3}{l}{\textbf{Vehicle response (driving test A)}}\\*
+    Speed: $\tau_v$ ($T_v=0$), $K_v$ & 0.21\,s, 0.98 & Table~\ref{tab:ident} \\
+    Steering: $T_\delta$, $\tau_\delta$, $K_\delta$ & 0\,s, 0.23\,s, 0.96 & Table~\ref{tab:ident2} \\
+    \midrule
+    \multicolumn{3}{l}{\textbf{Confirmed performance}}\\*
+    $v_{\max}$, $a_{x,\mathrm{acc}}$, $a_{x,\mathrm{dec}}$, $a_{y,\mathrm{conf}}$ & 6.0\,m/s, 4.0, 4.0, 4.8\,m/s$^2$ & Table~\ref{tab:phys} \\
+    \midrule
+    \multicolumn{3}{l}{\textbf{Perception (R1 and B1, detection from three approaches of R1)}}\\*
+    Latency from perception to command & 0.069\,s (mean) & Table~\ref{tab:ident_lap} \\
+    Distance at the start of continuous detection: cone (true), panel (true) & 17.7\,m, 22.9\,m & Table~\ref{tab:ident_lap} \\
+    Reported distance of the cone at a true distance of 20\,m or more & About 0.5 times & Table~\ref{tab:range} \\
+    Fluctuation of the path (Laplace scale): non-tip rows, tip & 0.045\,m, 0.276\,m & Table~\ref{tab:patherr} \\
+    \midrule
+    \multicolumn{3}{l}{\textbf{Processing time (mean)}}\\*
+    Path generation, signal and obstacle detection & 10\,ms, 30\,ms & Section~\ref{sec:proc_time} \\
+    \bottomrule
+  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \tblnote{The simulation of Chapter~\ref{chap:contribution} uses assumed dead times $T_v=T_\delta=0.05$\,s instead of the identified values of 0\,s (Table~\ref{tab:params_sim}), and uses the confirmed acceleration and deceleration limits (4.0\,m/s$^2$) as the limits of the vehicle model.}
+\end{table}

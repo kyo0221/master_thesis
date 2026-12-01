@@ -1,39 +1,44 @@
-"""3 章の図: 内訳の考え方 (英語ラベル)。上: 速度列, 下: 距離あたりの時間 1/v (網掛けの面積が各項の時間差。符号付き)。
-PYTHONPATH 不要。実行: python3 tools/figs/decomp_concept.py (リポジトリのルートで) -> images/decomp_concept.png"""
+"""3 章の模式図: 内訳の考え方 (英語ラベル)。上: 速度列, 下: 距離あたりの時間 1/v。
+灰色の曲線の下の面積が T_phys、隣り合う曲線のあいだの面積が各項の時間差 (順序が逆の区間は負)、黒の曲線の下の面積がラップタイム。
+実行: python3 tools/figs/decomp_concept.py (リポジトリのルートで) -> images/decomp_concept.png"""
 import numpy as np, matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-s = np.linspace(0, 100, 1001)
-def dip(c, w, d): return d * np.exp(-((s - c) / w) ** 2)
-vphys = 6.0 - dip(45, 7, 1.0)
+s = np.linspace(0, 100, 2001)
+def g(c, w): return np.exp(-((s - c) / w) ** 2)
+vphys = 6.0 - 1.0 * g(50, 8)
 vref = np.minimum(vphys, 4.5)
-vplan = np.minimum(vref, 4.5 - dip(45, 8, 1.6))
-vrec = np.minimum(vplan - 0.3 * np.exp(-((s - 38) / 6) ** 2) * 1.0, 4.5)
-vrec = vrec + 0.9 * np.exp(-((s - 56) / 4) ** 2)            # 経路が曲率を小さく見積もる区間 (v_rec > v_plan: ΔT_path < 0)
-vmeas = vrec - 0.15 + 0.5 * np.exp(-((s - 47) / 3.5) ** 2)    # 減速しきれない区間 (v_meas > v_rec: ΔT_track < 0)
-vmeas = np.minimum(vmeas, vphys)
-C = {'phys': '#b9b8b2', 'ref': '#2a78d6', 'plan': '#1baf7a', 'rec': '#eb6834', 'meas': '#0b0b0b'}
-fig, ax = plt.subplots(2, 1, figsize=(8.2, 6.0), sharex=True, gridspec_kw={'height_ratios': [1.15, 1]})
+vplan = 4.5 - 1.6 * g(50, 9)
+vrec = vplan - 0.7 * g(32, 5) + 0.8 * g(70, 5)
+vmeas = vrec - 0.3 + 0.75 * g(50, 3.5)
+C = {'phys': '#9a9a94', 'ref': '#2a78d6', 'plan': '#1baf7a', 'rec': '#eb6834', 'meas': '#0b0b0b'}
+V = [vphys, vref, vplan, vrec, vmeas]
+K = ['phys', 'ref', 'plan', 'rec', 'meas']
+lab = [r'$v_{\mathrm{phys}}$', r'$v_{\mathrm{ref}}$', r'$v_{\mathrm{plan}}$', r'$v_{\mathrm{rec}}$', r'$v_{\mathrm{meas}}$']
+fig, ax = plt.subplots(2, 1, figsize=(8.0, 6.4), sharex=True, gridspec_kw={'height_ratios': [1, 1.25]})
 a = ax[0]
-for v, k, lab, ls in ((vphys, 'phys', r'$v_{\mathrm{phys}}$ (confirmed performance)', '-'), (vref, 'ref', r'$v_{\mathrm{ref}}$ (+ upper speed limit)', '-'),
-                      (vplan, 'plan', r'$v_{\mathrm{plan}}$ (+ planner settings)', '--'), (vrec, 'rec', r'$v_{\mathrm{rec}}$ (planned on the generated path)', '-'),
-                      (vmeas, 'meas', r'$v_{\mathrm{meas}}$ (measured)', '-')):
-    a.plot(s, v, color=C[k], lw=1.7, ls=ls, label=lab)
-a.set_ylabel('Speed [m/s]'); a.set_ylim(2.0, 6.6)
-a.legend(fontsize=8, loc='lower right', framealpha=0.95)
-a.text(2, 6.3, 'terms from planned speeds (no measured speed):\n$T_{\\mathrm{phys}}$, $\\Delta T_{\\mathrm{cap}}$, $\\Delta T_{\\mathrm{plan}}$, $\\Delta T_{\\mathrm{path}}$ (curves 1-4)\nterms from the measurement: $\\Delta T_{\\mathrm{track}}$, $\\Delta T_{\\mathrm{stop}}$ ($v_{\\mathrm{meas}}$)', fontsize=7.5, va='top')
+for v, k, l in zip(V, K, lab):
+    a.plot(s, v, color=C[k], lw=1.8, ls='--' if k == 'plan' else '-', label=l)
+a.set_ylabel('Speed $v$ [m/s]'); a.set_ylim(2.5, 6.5)
+a.legend(fontsize=9, loc='lower left', ncol=5, framealpha=0.95)
 b = ax[1]
-inv = [1 / vphys, 1 / vref, 1 / vplan, 1 / vrec, 1 / vmeas]
-cols = [C['phys'], C['ref'], C['plan'], C['rec'], C['meas']]
+inv = [1 / v for v in V]
+b.fill_between(s, 0, inv[0], color='#d9d9d4', lw=0)
+names = [r'$\Delta T_{\mathrm{cap}}$', r'$\Delta T_{\mathrm{plan}}$', r'$\Delta T_{\mathrm{path}}$', r'$\Delta T_{\mathrm{track}}$']
 for i in range(4):
-    b.fill_between(s, inv[i], inv[i + 1], color=cols[i + 1], alpha=0.45, lw=0)
-for v, c in zip(inv, cols):
-    b.plot(s, v, color=c, lw=1.2)
-b.text(15, 0.205, r'$\Delta T_{\mathrm{cap}}$', ha='center', fontsize=11, color=C['ref'])
-b.text(48, 0.275, r'$\Delta T_{\mathrm{plan}}$', ha='center', fontsize=11, color=C['plan'])
-b.annotate(r'$\Delta T_{\mathrm{path}}>0$', (37, 0.32), (12, 0.38), fontsize=10, color=C['rec'], arrowprops=dict(arrowstyle='->', color=C['rec']))
-b.annotate(r'$\Delta T_{\mathrm{path}}<0$', (56, 0.30), (70, 0.43), fontsize=10, color=C['rec'], arrowprops=dict(arrowstyle='->', color=C['rec']))
-b.annotate(r'$\Delta T_{\mathrm{track}}<0$', (47, 0.33), (78, 0.30), fontsize=10, arrowprops=dict(arrowstyle='->'))
-b.set_ylabel('Time per distance $1/v$ [s/m]'); b.set_xlabel('Traveled distance $s$'); b.set_xticks([]); b.set_xlim(0, 100)
-b.set_ylim(0.15, 0.52)
+    lo, hi = inv[i], inv[i + 1]
+    col = C[K[i + 1]]
+    b.fill_between(s, lo, hi, where=hi >= lo, color=col, alpha=0.45, lw=0, interpolate=True)
+    b.fill_between(s, lo, hi, where=hi < lo, facecolor='white', edgecolor=col, hatch='////', lw=0, interpolate=True)
+for v, k in zip(inv, K):
+    b.plot(s, v, color=C[k], lw=1.3, ls='--' if k == 'plan' else '-')
+b.text(50, 0.08, r'$T_{\mathrm{phys}}$', ha='center', fontsize=12)
+b.text(12, 0.195, names[0], ha='center', fontsize=11, color=C['ref'])
+b.text(50, 0.26, names[1], ha='center', fontsize=11, color=C['plan'])
+b.annotate(names[2] + r'$>0$', (32, 0.255), (12, 0.38), fontsize=10, color=C['rec'], arrowprops=dict(arrowstyle='->', color=C['rec']))
+b.annotate(names[2] + r'$<0$', (70, 0.21), (80, 0.33), fontsize=10, color=C['rec'], arrowprops=dict(arrowstyle='->', color=C['rec']))
+b.annotate(names[3] + r'$<0$', (50, 0.33), (56, 0.42), fontsize=10, arrowprops=dict(arrowstyle='->'))
+b.annotate(names[3] + r'$>0$', (90, 0.229), (90, 0.30), fontsize=10, ha='center', arrowprops=dict(arrowstyle='->'))
+b.set_ylabel('Time per distance $1/v$ [s/m]'); b.set_xlabel('Traveled distance $s$')
+b.set_xticks([]); b.set_xlim(0, 100); b.set_ylim(0, 0.46)
 fig.tight_layout(); fig.savefig('images/decomp_concept.png', dpi=200)

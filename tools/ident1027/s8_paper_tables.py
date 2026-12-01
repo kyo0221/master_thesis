@@ -7,6 +7,8 @@ import csv
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import sys; sys.path.insert(0, '/home/kyo/master_thesis/tools'); import figstyle
+figstyle.apply()
 from lib import *
 from s6_path_error import frames, errors, NROW
 
@@ -257,7 +259,7 @@ def main():
     # ======================================================= 図
     xt = np.array([x['x_true'] for x in ser])
     xr = np.array([x['x_reported'] for x in ser])
-    fig, ax = plt.subplots(figsize=(5.2, 5.2))
+    fig, ax = plt.subplots(figsize=(figstyle.width(0.55), figstyle.width(0.55)))
     ax.scatter(xt, xr, s=10, color='#1f77b4', alpha=0.6, edgecolors='none')
     lim = 40
     ax.plot([0, lim], [0, lim], color='k', ls='--', lw=1.0)

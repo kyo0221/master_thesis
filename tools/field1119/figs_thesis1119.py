@@ -12,6 +12,8 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+sys.path.insert(0, '/home/kyo/master_thesis/tools')
+import figstyle
 from matplotlib.patches import Patch
 import core1119 as C
 import lib1119 as F
@@ -28,6 +30,7 @@ ORDER = ['phys', 'cap', 'plan', 'path', 'track', 'stop']
 COL = {4: '#2a78d6', 5: '#eda100', 6: '#d03a3a'}
 plt.rcParams.update({'font.size': 10, 'axes.edgecolor': INK2, 'axes.labelcolor': INK, 'xtick.color': INK2, 'ytick.color': INK2,
                      'text.color': INK, 'axes.spines.top': False, 'axes.spines.right': False})
+figstyle.apply()
 NAME = {'red_4': 'R40', 'red_5': 'R50', 'red_6': 'R60', 'blue_4a': 'B40a', 'blue_4b': 'B40b', 'blue_5a': 'B50a', 'blue_5b': 'B50b',
         'blue_6a': 'B60a', 'blue_6b': 'B60b'}
 
@@ -38,12 +41,12 @@ def segs(x, y, brk=50):
 
 
 def speed_fig(runs):
-    fig, ax = plt.subplots(2, 1, figsize=(11, 7), sharex=True)
+    fig, ax = plt.subplots(2, 1, figsize=(figstyle.width(0.95), 4.2), sharex=True)
     for k, course in enumerate(('red', 'blue')):
         P, sref = RT.ref_route(course)
         tree = cKDTree(P)
         for n, (r, o) in runs.items():
-            if r.course != course:
+            if r.course != course or n.endswith('b'):
                 continue
             t0, t1 = o['laps_t'][1], o['laps_t'][2]
             m = (r.tv >= t0) & (r.tv <= t1)
@@ -52,20 +55,18 @@ def speed_fig(runs):
             s = sref[i]
             v = r.vs[m][::5]
             sp = int(r.vcap)
-            second = n.endswith('b')
             for xs, ys in zip(*segs(s, v)):
-                ax[k].plot(xs, ys, color=COL[sp], lw=1.0 if not second else 0.9, ls='-' if not second else (0, (4, 2)), alpha=1 if not second else 0.8)
+                ax[k].plot(xs, ys, color=COL[sp], lw=1.0)
         ax[k].set_ylabel('Wheel speed [m/s]')
-        ax[k].set_title(('(a) Red course' if course == 'red' else '(b) Blue course') + ', lap 2', loc='left', fontsize=10)
+        ax[k].set_title(('(a) Red course' if course == 'red' else '(b) Blue course') + ', lap 2', loc='left')
         ax[k].yaxis.grid(True, color=GRID, lw=0.6)
         ax[k].set_axisbelow(True)
     for lo, hi in ((136.8, 142.9), (166.5, 169.7), (189.0, 194.3)):
         ax[1].axvspan(lo, hi, color='k', alpha=0.07, lw=0)
     h = [plt.Line2D([], [], color=COL[s], lw=1.6, label=f'{s}.0 m/s') for s in (4, 5, 6)]
-    ax[1].legend(handles=h + [plt.Line2D([], [], color=INK2, lw=1, ls='-', label='run a / single run'), plt.Line2D([], [], color=INK2, lw=1, ls=(0, (4, 2)), label='run b')],
-                 loc='lower left', ncol=5, frameon=False, fontsize=8.5)
+    fig.legend(handles=h, loc='lower center', ncol=3, frameon=False)
     ax[1].set_xlabel('Position along the lap [m]')
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(f'{IMG}/field_speed_vs_s.png', dpi=200, facecolor='white')
     plt.close(fig)
 
@@ -84,12 +85,12 @@ def lap2_rows():
 def bars_fig():
     R = lap2_rows()
     B = {x['run']: float(x['dT_branch']) for x in csv.DictReader(open(os.path.join(HERE, 'branch_lap1119.csv'))) if x['lap'] == '2'}
-    names = ['R40', 'R50', 'R60', 'B40a', 'B40b', 'B50a', 'B50b', 'B60a', 'B60b']
+    names = ['R40', 'R50', 'R60', 'B40a', 'B50a', 'B60a']
     inv = {v: k for k, v in NAME.items()}
-    xs = [0, 1, 2, 3.8, 4.8, 5.8, 6.8, 7.8, 8.8]
+    xs = [0, 1, 2, 3.8, 4.8, 5.8]
     cols = [('phys', r'$T_{\mathrm{phys}}$', '#b9b8b2', None), ('cap', r'$\Delta T_{\mathrm{cap}}$', '#2a78d6', None), ('plan', r'$\Delta T_{\mathrm{plan}}$', '#1baf7a', None), ('branch', r'$\Delta T_{\mathrm{branch}}$', '#7b5ea7', None),
             ('rest', r'$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}$', '#eb6834', None), ('track', r'$\Delta T_{\mathrm{track}}$', '#eda100', '//'), ('stop', r'$\Delta T_{\mathrm{stop}}$', '#e87ba4', '//')]
-    fig, a = plt.subplots(figsize=(11, 5.2))
+    fig, a = plt.subplots(figsize=(figstyle.width(0.98), 3.8))
     for x, n in zip(xs, names):
         d = dict(R[n]); k = inv[n]
         d['branch'] = B[k]; d['rest'] = d['path'] - B[k]
@@ -101,27 +102,26 @@ def bars_fig():
             if v >= 0:
                 a.bar(x, v, 0.7, bottom=pos, color=c, edgecolor='white', linewidth=0.8, hatch=h)
                 if v >= 4.5:
-                    a.text(x, pos + v / 2, f'{v:.1f}', ha='center', va='center', fontsize=8)
+                    a.text(x, pos + v / 2, f'{v:.1f}', ha='center', va='center', fontsize=7.5)
                 pos += v
             else:
                 a.bar(x, v, 0.7, bottom=neg, color=c, edgecolor='white', linewidth=0.8, hatch=h)
                 neg += v
         a.plot([x - 0.42, x + 0.42], [d['T_lap']] * 2, color='k', lw=2.0, zorder=5)
-        a.text(x, max(pos, d['T_lap']) + 1.2, f"{d['T_lap']:.1f}", ha='center', va='bottom', fontsize=8.5, fontweight='bold')
-    cap = {'R40': 4.0, 'R50': 5.0, 'R60': 6.0, 'B40a': 4.0, 'B40b': 4.0, 'B50a': 5.0, 'B50b': 5.0, 'B60a': 6.0, 'B60b': 6.0}
+        a.text(x, max(pos, d['T_lap']) + 1.2, f"{d['T_lap']:.1f}", ha='center', va='bottom', fontsize=8, fontweight='bold')
+    cap = {'R40': 4.0, 'R50': 5.0, 'R60': 6.0, 'B40a': 4.0, 'B50a': 5.0, 'B60a': 6.0}
     a.set_xticks(xs)
-    a.set_xticklabels([f'{n}\n{cap[n]:.1f}' for n in names], fontsize=9)
-    a.text(-0.75, -16, 'v_cap [m/s]', ha='right', va='top', fontsize=8, color=INK2)
-    a.text(1.0, -27, 'Red course', ha='center', fontsize=10)
-    a.text(6.3, -27, 'Blue course', ha='center', fontsize=10)
-    a.set_ylabel('Time per lap [s] (lap 2)')
+    a.set_xticklabels([f'{n}\n{cap[n]:.1f}' for n in names], fontsize=8)
+    a.text(-0.55, -9.3, r'$v_{\mathrm{cap}}$ [m/s]', ha='right', va='top', fontsize=8, color=INK2)
+    a.text(1.0, -27, 'Red course', ha='center')
+    a.text(4.8, -27, 'Blue course', ha='center')
+    a.set_ylabel('Time per lap [s]')
     a.set_ylim(-9, 92)
     a.yaxis.grid(True, color=GRID, lw=0.6)
     a.set_axisbelow(True)
     a.axhline(0, color=INK2, lw=0.8)
     h = [Patch(facecolor=c, edgecolor='white', hatch=hh, label=lab) for _, lab, c, hh in cols] + [plt.Line2D([], [], color='k', lw=2, label=r'$T_{\mathrm{lap}}$')]
-    fig.legend(handles=h, loc='lower center', ncol=8, frameon=False, fontsize=8.5)
-    fig.text(0.5, 0.075, 'solid: computed from the planned speeds (no measured speed);  hatched: depend on the measured speed', ha='center', fontsize=8.5, color=INK2)
+    fig.legend(handles=h, loc='lower center', ncol=4, frameon=False, columnspacing=1.0, handlelength=1.4)
     fig.tight_layout(rect=(0, 0.11, 1, 1))
     fig.savefig(f'{IMG}/field_decomp_bars.png', dpi=200, facecolor='white')
     plt.close(fig)
@@ -136,26 +136,26 @@ def ts_fig(runs):
     vsm = uniform_filter1d(r.vs, 10, mode='nearest')
     mk = (r.s20 >= s0) & (r.s20 <= s1) if hasattr(r, 's20') else None
     g = o['grid']; gm = (g >= s0) & (g <= s1)
-    fig, a = plt.subplots(figsize=(11, 4.2))
-    a.plot(g[gm] - s0, o['v_phys'][gm], color=PAL['phys'], lw=1.6, label=r'$v_{\mathrm{phys}}$')
+    fig, a = plt.subplots(figsize=(figstyle.width(0.98), 2.6))
+    a.plot(g[gm] - s0, o['v_phys'][gm], color=PAL['phys'], lw=1.4, label=r'$v_{\mathrm{phys}}$')
     a.plot(g[gm] - s0, o['v_pd'][gm], color=PAL['plan'], lw=1.4, ls='--', label=r'$v_{\mathrm{plan}}$')
     if mk is not None:
         a.plot(r.s20[mk] - s0, r.vprev[mk], color=PAL['path'], lw=1.0, label=r'$v_{\mathrm{rec}}$')
     a.plot(S[m] - s0, vsm[m], color=INK, lw=1.0, label=r'$v_{\mathrm{meas}}$')
     a.set_xlim(0, s1 - s0); a.set_ylim(0, 6.6)
-    a.set_xlabel('Distance in lap 2 [m]'); a.set_ylabel('Speed [m/s]')
+    a.set_xlabel('Position along the lap [m]'); a.set_ylabel('Speed [m/s]')
     a.yaxis.grid(True, color=GRID, lw=0.6); a.set_axisbelow(True)
-    a.legend(ncol=4, frameon=False, loc='lower left', fontsize=9)
+    a.legend(ncol=4, frameon=False, loc='lower left')
     fig.tight_layout()
     fig.savefig(f'{IMG}/field_ts_B60a.png', dpi=200, facecolor='white')
     plt.close(fig)
 
 
 def ay_fig(runs):
-    fig, ax = plt.subplots(3, 2, figsize=(11, 7.6), sharex='col')
+    fig, ax = plt.subplots(3, 2, figsize=(figstyle.width(0.98), 5.2), sharex='col')
     for k, course in enumerate(('red', 'blue')):
         for j, sp in enumerate((4, 5, 6)):
-            names = [f'red_{sp}'] if course == 'red' else [f'blue_{sp}a', f'blue_{sp}b']
+            names = [f'red_{sp}'] if course == 'red' else [f'blue_{sp}a']
             a = ax[j, k]
             for q, n in enumerate(names):
                 r, o = runs[n]
@@ -168,15 +168,15 @@ def ay_fig(runs):
                 a.axhline(yv, color='#d03a3a', ls='--', lw=0.9)
             a.set_ylim(-4, 4)
             a.set_ylabel(r'$a_y$ [m/s$^2$]')
-            a.set_title(f"({'abc'[j] if k == 0 else 'def'[j]}) {'Red' if course == 'red' else 'Blue'}, {sp}.0 m/s", loc='left', fontsize=9.5)
+            a.set_title(f"({'abc'[j] if k == 0 else 'def'[j]}) {'Red' if course == 'red' else 'Blue'}, {sp}.0 m/s", loc='left')
             a.yaxis.grid(True, color=GRID, lw=0.6)
             a.set_axisbelow(True)
     for k in range(2):
         ax[2, k].set_xlabel('Position along the lap [m]')
-    h = [plt.Line2D([], [], color=INK, lw=1.2, label=r'$v\omega$ (0.5 s mean), run a / single run'), plt.Line2D([], [], color='#e07b39', lw=1.2, label='run b (blue)'),
+    h = [plt.Line2D([], [], color=INK, lw=1.2, label=r'$vr$ (0.5 s mean)'),
          plt.Line2D([], [], color='#d03a3a', lw=1.0, ls='--', label=r'$\pm a_{y,\max}$ of the speed planning (2.0 m/s$^2$)')]
-    fig.legend(handles=h, loc='lower center', ncol=3, frameon=False, fontsize=9)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.legend(handles=h, loc='lower center', ncol=1, frameon=False)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(f'{IMG}/field_ay_vs_s.png', dpi=200, facecolor='white')
     plt.close(fig)
 
@@ -184,7 +184,7 @@ def ay_fig(runs):
 def lateral_fig():
     A = list(csv.DictReader(open(os.path.join(F.TOOLS, 'ident1031', 'out', 's4_sections.csv'))))
     B = list(csv.DictReader(open(os.path.join(F.TOOLS, 'ident1119', 'out', 's4_sections.csv'))))
-    fig, ax = plt.subplots(figsize=(7.2, 5.2))
+    fig, ax = plt.subplots(figsize=(figstyle.width(0.75), 5.6))
     G = '#9a9993'
     def okA(x):
         return abs(float(x['slip_deg'])) <= 3.0 and float(x['roll_veh_max_deg']) <= 2.0
@@ -209,8 +209,8 @@ def lateral_fig():
     ax.set_ylim(0.5, 6.0)
     ax.yaxis.grid(True, color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.17), fontsize=7, ncol=2, frameon=False)
-    fig.tight_layout()
+    fig.legend(*ax.get_legend_handles_labels(), loc='lower left', ncol=1, frameon=False, bbox_to_anchor=(0.0, 0.0))
+    fig.tight_layout(rect=(0, 0.36, 1, 1))
     fig.savefig(f'{IMG}/ident_lateral_ab.png', dpi=200, facecolor='white')
     plt.close(fig)
 

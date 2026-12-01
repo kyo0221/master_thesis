@@ -1,37 +1,39 @@
 % 車体制御系の処理の流れ（dell_ws chassis_driver の実装に基づく）
 \begin{tikzpicture}[
-  font=\fontspec{TeX Gyre Heros Cn}\fontsize{8}{8.8}\selectfont,
+  font=\fontspec{TeX Gyre Heros Cn}\fontsize{9}{9.9}\selectfont,
   >={Stealth[length=1.6mm,width=1.2mm]},
   blk/.style={draw=black!85, line width=0.5pt, fill=white, align=center, inner xsep=5pt, inner ysep=4pt, minimum height=0.95cm},
-  sig/.style={font=\fontspec{TeX Gyre Heros Cn}\fontsize{8}{8.8}\selectfont, inner sep=1.5pt},
+  sig/.style={font=\fontspec{TeX Gyre Heros Cn}\fontsize{9}{9.9}\selectfont, inner sep=1.5pt},
   arr/.style={->, line width=0.5pt},
   grp/.style={draw=black!55, line width=0.5pt, fill=black!4, inner sep=6pt}
 ]
   % ---------- 入力 ----------
-  \node[sig] (in) at (0,0) {Commands from the path following: $v_{\mathrm{cmd}}$ (speed), $\delta_{\mathrm{cmd}}$ (steering angle)};
-  \node[blk, minimum width=5.6cm] (vp) at (0,-1.25) {Velocity planning\\(constant acceleration $a_{\mathrm{ch}}$ toward $v_{\mathrm{cmd}}$)};
+  \node[sig, align=center] (in) at (0,0) {$v_{\mathrm{cmd}}$ (speed)\\from the path following};
+  \node[sig, align=center] (din) at (7.2,0) {$\delta_{\mathrm{cmd}}$ (steering angle)\\from the path following};
+  \node[blk, minimum width=5.6cm] (vp) at (0,-1.25) {Speed rate limit\\(constant acceleration $a_{\mathrm{ch}}$ toward $v_{\mathrm{cmd}}$)};
   \draw[arr] (in) -- (vp);
 
   % ---------- 分岐 ----------
   \coordinate (j) at (0,-2.2);
   \draw (vp) -- (j);
-  \node[blk, minimum width=4.6cm] (sl) at (3.9,-3.1) {Steering limit\\$\delta=\mathrm{clip}\bigl(\delta_{\mathrm{cmd}},\ \pm\delta_{\mathrm{lim}}(v)\bigr)$};
-  \node[blk, minimum width=4.6cm] (ws) at (-3.9,-5.0) {Wheel speed calculation\\$\omega_{\mathrm{L}}=\dfrac{2v-T\omega}{2R},\quad \omega_{\mathrm{R}}=\dfrac{2v+T\omega}{2R}$};
-  \node[blk, minimum width=4.6cm] (yc) at (3.9,-5.0) {Yaw rate command\\$\omega=\dfrac{v\tan\delta}{k_{\mathrm{yaw}}L}+v\,u_{\mathrm{PID}}(\delta-\varphi_{\mathrm{f}})$};
-  \draw[arr] (j) -| (sl.north) node[sig, pos=0.25, above] {$v$};
-  \draw[arr] (j) -| (ws.north) node[sig, pos=0.25, above] {$v$};
-  \draw[arr] (j) -| ($(yc.north)+(-1.2,0)$);
-  \draw[arr] (sl) -- (yc) node[sig, midway, right] {$\delta$};
-  \draw[arr] (yc) -- (ws) node[sig, midway, above] {$\omega$};
+  \node[blk, minimum width=4.6cm] (sl) at (4.6,-3.1) {Steering limit\\$\delta_{\mathrm{tgt}}=\mathrm{clip}\bigl(\delta_{\mathrm{cmd}},$\\$-\delta_{\mathrm{lim}}(v_{\mathrm{int}}),\ \delta_{\mathrm{lim}}(v_{\mathrm{int}})\bigr)$};
+  \node[blk, minimum width=4.6cm] (ws) at (-3.9,-5.0) {Wheel speed calculation\\$\omega_{\mathrm{L}}=\dfrac{2v_{\mathrm{int}}-Tr_{\mathrm{cmd}}}{2R},\quad \omega_{\mathrm{R}}=\dfrac{2v_{\mathrm{int}}+Tr_{\mathrm{cmd}}}{2R}$};
+  \node[blk, minimum width=4.6cm] (yc) at (3.9,-5.0) {Yaw rate command\\$r_{\mathrm{cmd}}=\dfrac{v_{\mathrm{int}}\tan\delta_{\mathrm{tgt}}}{k_{\mathrm{yaw}}L}+v_{\mathrm{int}}\,u_{\mathrm{PID}}(\delta_{\mathrm{tgt}}-\bar{\delta}_{\mathrm{c}})$};
+  \draw[arr] (j) -| (sl.north) node[sig, pos=0.25, above] {$v_{\mathrm{int}}$};
+  \draw[arr] (j) -| (ws.north) node[sig, pos=0.25, above] {$v_{\mathrm{int}}$};
+  \draw[arr] (j) -| ($(yc.north)+(-1.9,0)$);
+  \draw[arr] (din.south) -- (7.2,-3.1) -- (sl.east);
+  \draw[arr] (sl.south) -- (sl.south |- yc.north) node[sig, midway, right] {$\delta_{\mathrm{tgt}}$};
+  \draw[arr] (yc) -- (ws) node[sig, midway, above] {$r_{\mathrm{cmd}}$};
 
   % ---------- 従動輪の舵角 ----------
   \node[blk, minimum width=4.6cm] (enc) at (3.9,-6.9) {Caster angle encoder\\(low-pass filter, $\tau_{\mathrm{f}}=30$\,ms)};
-  \draw[arr] (enc) -- (yc) node[sig, midway, right] {$\varphi_{\mathrm{f}}$};
+  \draw[arr] (enc) -- (yc) node[sig, midway, right] {$\bar{\delta}_{\mathrm{c}}$};
 
   % ---------- モータ ----------
   \node[blk, minimum width=4.6cm] (md) at (-3.9,-6.9) {In-wheel motor drivers\\(left and right wheel speed commands)};
   \draw[arr] (ws) -- (md) node[sig, midway, right] {$\omega_{\mathrm{L}},\ \omega_{\mathrm{R}}$};
-  \node[blk, minimum width=4.6cm] (fb) at (-3.9,-8.7) {Measured wheel speeds\\$\rightarrow$ body speed $v_{\mathrm{b}}$ (to the localization)};
+  \node[blk, minimum width=4.6cm] (fb) at (-3.9,-8.7) {Measured wheel speeds\\$\rightarrow$ translational speed $v$\\(to the localization and the path following)};
   \draw[arr] (md) -- (fb);
 
   % ---------- 記号 ----------
