@@ -13,7 +13,7 @@
   \label{fig:decomp_concept}
 \end{figure}
 
-確認性能は，走行試験と周回走行で確認した範囲から決めた値であり，モビリティの限界ではない．確認性能は，最高速度$v_{\max}$，加速の上限$a_{x,\mathrm{acc}}$，減速の上限$a_{x,\mathrm{dec}}$，横加速度$a_{y,\mathrm{conf}}$からなる．値と決め方は\ref{sec:phys_limits}項に示す．
+確認性能は，走行試験と周回走行で確認した範囲から決めた値であり，モビリティの限界ではない．確認性能は，最高速度$v_{\max}$，加速の上限$a_{x,\mathrm{acc}}$，減速の上限$a_{x,\mathrm{dec}}$，横加速度$a_{y,\mathrm{conf}}$からなる．値と決め方は\ref{sec:phys_limits}項に示す．加速の上限4.0\,m/s$^2$は低速で確認した値であり，高速では大きすぎる．6\,m/sへの外挿は1.9〜2.0\,m/s$^2$であり，その分$T_{\mathrm{phys}}$は短く，時間差の合計は大きく出る．
 
 走行記録から得られるラップタイム$T_{\mathrm{lap}}$を，走行した軌跡の上で速度列を順に置き換えたときの時間差の和として表す．
 \begin{equation}
@@ -44,7 +44,7 @@
 \end{align}
 各項の内容は次のとおりである．
 \begin{description}[leftmargin=2\zw]
-  \item[$T_{\mathrm{phys}}$] 確認性能による基準時間であり，確認性能だけを与えた速度列$v_{\mathrm{phys}}(s)$による時間$T[v_{\mathrm{phys}}]$とする．速度列は，各点の上限$\min(v_{\max},\sqrt{a_{y,\mathrm{conf}}/|\kappa|})$に対して，\eqnref{eq:backward}の$a_{x,\max}$を$a_{x,\mathrm{dec}}$に，\eqnref{eq:forward}の$a_{x,\max}$を$a_{x,\mathrm{acc}}$に置き換えて，この順に走査して求める．始点の速度の上限は，自律走行の開始時の実測速度とする．$v_{\mathrm{ref}}$と$v_{\mathrm{plan}}$の始点も同じである．
+  \item[$T_{\mathrm{phys}}$] 確認性能による基準時間であり，確認性能だけを与えた速度列$v_{\mathrm{phys}}(s)$による時間$T[v_{\mathrm{phys}}]$とする．速度列は，各点の上限$\min(v_{\max},\sqrt{a_{y,\mathrm{conf}}/|\kappa|})$に対して，\eqnref{eq:backward}の$a_{x,\max}$を$a_{x,\mathrm{dec}}$に，\eqnref{eq:forward}の$a_{x,\max}$を$a_{x,\mathrm{acc}}$に置き換えて，この順に走査して求める．速度列は，解析範囲の全体（自律走行の開始から3周目の計時線の通過まで）に対して一度求める．始点は自律走行の開始点であり，始点の速度の上限は，その時刻の実測速度とする．$v_{\mathrm{ref}}$と$v_{\mathrm{plan}}$の始点も同じである．2周目の値は，この速度列のうち2周目の区間から求めるため，2周目の始点の速度は，直前の周からの続きであり，静止発進にはならない．
   \item[$\Delta T_{\mathrm{cap}}$] 上限速度による時間差であり，$v_{\mathrm{phys}}$に上限速度$v_{\mathrm{cap}}$を加えた速度列$v_{\mathrm{ref}}(s)$による時間$T[v_{\mathrm{ref}}]$と$T_{\mathrm{phys}}$の差とする．$v_{\mathrm{cap}}=v_{\max}$では，定義により0になる．
   \item[$\Delta T_{\mathrm{plan}}$] 速度計画の設定値による時間差であり，同じ軌跡に速度計画の設定値を与えた速度列$v_{\mathrm{plan}}(s)$による時間と$T[v_{\mathrm{ref}}]$の差とする．速度計画の設定値は，横加速度の上限$a_{y,\max}$，縦加速度の上限$a_{x,\max}$，$v_{\mathrm{cap}}$である（Table~\ref{tab:params}とTable~\ref{tab:runs}）．設定値が確認性能より小さい場合は正，大きい場合は負になる．経路選択時の速度抑制も速度計画の設定値であるが，抑制する区間が経路選択の指示の時刻で決まるため$v_{\mathrm{plan}}$には含めず，$\Delta T_{\mathrm{path}}$のうち$\Delta T_{\mathrm{branch}}$として取り出す．
   \item[$\Delta T_{\mathrm{path}}$] 局所経路による時間差であり，$v_{\mathrm{rec}}(s)$による時間$T[v_{\mathrm{rec}}]$と$T[v_{\mathrm{plan}}]$の差とする．参照点は，モビリティの位置に最も近い局所経路上の点から，局所経路に沿って前方に，実測速度に速度の参照時間（\ref{sec:tracker}節，Table~\ref{tab:params}）を掛けた距離と0.5\,mの大きい方だけ進んだ点とする．移動区間では$v_{\mathrm{rec}}$に0.1\,m/sの下限を設ける．速度計画の設定値が同じであるから，両者の差は，局所経路と走行軌跡の違いによる．局所経路は，目標経路を平滑化した参照経路から局所経路計画で作られる．この差は，曲率の誤差と認識距離の不足を含む．このほか，平滑化と局所経路計画，経路選択時の速度抑制，参照点の取り方の影響も含む．局所経路が曲率を過小に評価すると計画速度は走行軌跡上の値より高くなるため，この項は負になりうる．
@@ -53,7 +53,7 @@
   \item[$\Delta T_{\mathrm{stop}}$] 停止による時間差であり，停止窓について，実測の経過時間$t_W$と，窓内の走行距離$d_W$を$v_b$で通過した場合の時間$d_W/v_b$との差の和とする．窓は，信号以外で停止点が発行された区間も含む．
 \end{description}
 
-窓の内側では$v_{\mathrm{rec}}$を$v_b$で置き換えるため，窓の内側の$T[v_{\mathrm{rec}}]$は$d_W/v_b$の和に等しい．したがって，\eqnref{eq:decomp_terms}の和は$T[v_{\mathrm{meas}}]$になる．$T[v_{\mathrm{meas}}]$は，\ref{sec:field_method}項の計時線の通過のあいだの経過時間に等しく，$T_{\mathrm{lap}}$に一致する．
+窓の内側では$v_{\mathrm{rec}}$を$v_b$で置き換えるため，窓の内側の$T[v_{\mathrm{rec}}]$は$d_W/v_b$の和に等しい．したがって，\eqnref{eq:decomp_terms}の和は$T[v_{\mathrm{meas}}]$になる．$T[v_{\mathrm{meas}}]$は，計時線（\ref{sec:field_method}項で定義する）の通過のあいだの経過時間に等しく，$T_{\mathrm{lap}}$に一致する．
 
 \section{内訳の集計と適用範囲}
 \label{sec:decomp_aggregation}

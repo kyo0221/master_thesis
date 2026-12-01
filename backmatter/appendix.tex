@@ -11,9 +11,9 @@
 \FloatBarrier
 \section{システムの設定値}
 \label{app:params}
-\ref{chap:system}章の本文に示していない設定値を，Table~\ref{tab:params2}と\ref{tab:params3}に示す．
+\ref{chap:system}章の本文に示していない設定値を，Table~\ref{tab:params2}と\ref{tab:params3}に示す．上限速度を変えた6本の，MPCの操舵の時定数，入力遅延，曲率の平滑化幅は，それらの走行の設定値である．
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering
   \caption{Parameters of the system (continued)}
   \label{tab:params2}
@@ -50,14 +50,13 @@
     Steering angle limit $\delta_{\max}$ & $\pm 15^\circ$ (six runs), $\pm 10^\circ$ (R1, B1) &  \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The steering time constant, input delay, and smoothing width of the six runs are the setting values of those runs.}
 \end{table}
 
 \begin{table}[!htbp]
   \centering
   \caption{Parameters of the system (continued, chassis control and processing rate)}
   \label{tab:params3}
-  \footnotesize
+  \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.8}\begin{tabular}{L{7.7cm}L{4.5cm}L{2.2cm}}
     \toprule
     Item & Value & Remarks \\
@@ -83,7 +82,7 @@
 \label{app:netval}
 経路生成のネットワークは，学習に用いていない検証用の実画像（\ref{sec:training}項）に対する横位置の誤差で検証する．誤差は，直進の経路について，出力と教師の横位置の差の絶対値を入力画像の画素で表し，教師の経路が存在する行アンカーについて平均した値である．
 
-採用した重みは，横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差の和が最小となった29エポックのものである．この重みについて，検証用の実画像に対する横位置の誤差を，収集した時期の異なる3組の画像で求めた結果をTable~\ref{tab:val_error}に示す．入力画像の幅640画素に対して，平均で1.8〜4.4\,\%である．
+採用した重みは，200エポックの学習のうち，検証用の画像に対する横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差の和が最小となった29エポックのものである．この重みについて，検証用の実画像に対する横位置の誤差を，収集した時期の異なる3組の画像で求めた結果をTable~\ref{tab:val_error}に示す．入力画像の幅640画素に対して，平均で1.8〜4.4\,\%である．
 
 \begin{table}[!htbp]
   \centering
@@ -99,20 +98,19 @@
     3 & 794 & 28.0 & 13.9 & 4.4 \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The error is the mean absolute difference of the lateral position of the straight path over the row anchors with a teacher path. The image width is 640\,px.}
 \end{table}
 
 \FloatBarrier
 \section{内訳の定義と確認性能の影響}
 \label{app:decomp_sens}
-Table~\ref{tab:decomp_sens}に，内訳の定義と確認性能の値を変えたときの各項の変化を示す．
+Table~\ref{tab:decomp_sens}に，内訳の定義と確認性能の値を変えたときの各項の変化を示す．値は秒であり，特記のないものは解析した周の合計である．速度の参照点と平滑化の幅を変えたときは，隣り合う2項の和はほとんど変わらない．参照点を変えるときは，$v_b$と停止窓を標準の参照点の値のままとする．停止窓の終端は既定値との差，加速の上限は変化の範囲で示す．確認した最高速度を変えると，$\Delta T_{\mathrm{cap}}$が同じ大きさで逆向きに変わる．確認した横加速度を変えたときの$T_{\mathrm{phys}}$の変化は，$\Delta T_{\mathrm{cap}}$と$\Delta T_{\mathrm{plan}}$で打ち消され，$v_{\mathrm{cap}}=v_{\max}$の走行では$\Delta T_{\mathrm{plan}}$だけで打ち消される．B60aでは$T_{\mathrm{phys}}$が$+3.15$\,s，$\Delta T_{\mathrm{plan}}$が$-3.15$\,s変わり，B1では$T_{\mathrm{phys}}$が$+2.86$\,s，$\Delta T_{\mathrm{cap}}$が$-2.28$\,s，$\Delta T_{\mathrm{plan}}$が$-0.58$\,s変わる．確認した横加速度の行は，ほかの行と同じ解析範囲での$T_{\mathrm{phys}}$の変化である．R1とB1は同定に用いた走行である．
 
 \begin{table}[!htbp]
   \centering
   \caption[Effect of the definition and the confirmed performance on the lap time breakdown]{Effect of the definition and the confirmed performance on the lap time breakdown}
   \label{tab:decomp_sens}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2pt}\begin{tabular}{L{4.4cm}L{1.8cm}rrrr}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{1.5pt}\begin{tabular}{L{3.9cm}L{1.6cm}rrrr}
     \toprule
     Changed setting (default) & Term & R1 & B1 & R60 & B60a \\
     \midrule
@@ -127,7 +125,6 @@ Table~\ref{tab:decomp_sens}に，内訳の定義と確認性能の値を変え�
     Confirmed acceleration limit: 3.0--5.0\,m/s$^2$ & Range of $T_{\mathrm{phys}}$ & approx. 0.3 & approx. 0.4 & approx. 0.4 & approx. 0.4 \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{When the speed reference point and the smoothing width are changed, the sum of the two adjacent terms is almost unchanged. When the reference point is changed, $v_b$ and the stop windows are kept at those of the standard reference point. The end of the stop window is given as the difference from the default value, and the acceleration limit as the range of change. Changing the maximum speed changes $\Delta T_{\mathrm{cap}}$ by the same amount in the opposite direction. For the lateral acceleration, the change of $T_{\mathrm{phys}}$ is offset by $\Delta T_{\mathrm{cap}}$ and $\Delta T_{\mathrm{plan}}$, and only by $\Delta T_{\mathrm{plan}}$ in runs with $v_{\mathrm{cap}}=v_{\max}$ (B60a: $T_{\mathrm{phys}}$ $+3.15$, $\Delta T_{\mathrm{plan}}$ $-3.15$; B1: $T_{\mathrm{phys}}$ $+2.86$, $\Delta T_{\mathrm{cap}}$ $-2.28$, $\Delta T_{\mathrm{plan}}$ $-0.58$). The change of the confirmed lateral acceleration is the change of $T_{\mathrm{phys}}$ over the same analyzed range as the other rows. R1 and B1 are the runs used for the identification. The values are in seconds, and totals over the analyzed laps unless noted.}
 \end{table}
 
 \begin{table}[!htbp]
@@ -144,7 +141,6 @@ Table~\ref{tab:decomp_sens}に，内訳の定義と確認性能の値を変え�
     6.0 & 5.81 & 6.32 \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The shortfall is the decrease of $\Delta T_{\mathrm{cap}}$ minus the decrease of the lap time. The increase is the change of $\Delta T_{\mathrm{plan}}$ plus that of $\Delta T_{\mathrm{branch}}$. The values are for the second lap, in seconds, and for the confirmed lateral acceleration $a_{y,\mathrm{conf}}$.}
 \end{table}
 
 \FloatBarrier
@@ -171,7 +167,6 @@ R1とB1の周回走行から同定した遅延などをTable~\ref{tab:ident_lap}
     Lateral acceleration of the steering limit $a_{\mathrm{lim}}$ [m/s$^2$] & 3.50 & 3.00 & Matches the setting. For the six runs, see Section~\ref{sec:ay_result}  \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The simulation uses the column of driving test A. The ratio of the equivalent steering angle in driving test B is the value obtained from the difference of the rotational speeds of the left and right drive wheels. Values of the lap runs (R1, B1): $T_\delta$ 0.05\,s, $\tau_\delta$ 0.21\,s (R1 0.11, B1 0.25), $K_\delta$ 1.08 (R1 1.04, B1 1.10), $R^2$ 0.70 (R1 0.49, B1 0.79). These are a reference for the consistency with driving test A.}
 \end{table}
 
 \begin{table}[!htbp]
@@ -188,7 +183,7 @@ R1とB1の周回走行から同定した遅延などをTable~\ref{tab:ident_lap}
     95th percentile & 0.104\,s & R1 0.076\,s, B1 0.104\,s \\
     \midrule
     \multicolumn{3}{l}{\textbf{Wheel radius}}\\*
-    Adopted value & 0.1265\,m & R1 0.1259--0.1262, B1 0.1251--0.1258\,m \\
+    Adopted value & 0.1265\,m & Per run from the smoothed GNSS trajectory: R1 0.1259--0.1262, B1 0.1251--0.1258\,m \\
     \midrule
     \multicolumn{3}{L{14.6cm}}{\textbf{Distance at the start of continuous detection, and stop} (median of the three approaches in R1)}\\*
     Cone (reported distance) & 9.5\,m & 8.0--10.4\,m \\
@@ -220,7 +215,6 @@ R1とB1の周回走行から同定した遅延などをTable~\ref{tab:ident_lap}
     30--40 & 4 & 34.3 & 18.2 & 0.52 & 0.51--0.59 \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The data are the cones detected within $\pm 2^\circ$ of the true bearing from 25\,s before the first stop point until the stop. The samples come from the same object over the three approaches, and the frames are not independent.}
 \end{table}
 
 \begin{table}[!htbp]
@@ -250,11 +244,11 @@ R1とB1の周回走行から同定した遅延などをTable~\ref{tab:ident_lap}
     Duration below 6\,m (mean/max) [frames] & 16.7/64 & 9.8/56 & 12.2/64 \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The data are the frames with a wheel speed of 1.5\,m/s or more in the autonomous driving sections (R1 2983, B1 2672). The numbers of samples are R1 58{,}670 and B1 52{,}450 for the non-tip rows, and R1 2867 and B1 2552 for the tip. $\rho$ is the correlation of consecutive frames (66.7\,ms). R1+B1 is computed from the two runs together.}
+  \tblnote{$\rho$: correlation between consecutive frames.}
 \end{table}
 
 \paragraph{走行試験Bの当てはめに用いた走行．}
-走行試験Aは，上限速度の設定が3.0〜6.0\,m/sの6本である．走行試験Bの7本のうち，並進速度は7本すべて，等価舵角は慣性航法装置の記録がある3本のうち2本，従動輪の舵角は慣性航法装置の記録がない4本を用いた．除いた1本（上限速度5.5\,m/s，30.6\,s）は，9〜11.5\,sに，舵角の指令値が5$^\circ$以下であるにもかかわらず車体が左へ回る事象を含み，従動輪の舵角の当てはめは時定数1.6\,s，決定係数0.61の外れ値になる．この走行は，駆動輪の回転速度の指令値の記録が25.8\,s欠けており，並進速度の当てはめには1窓だけを用いた．残りの慣性航法装置のある2本の従動輪の舵角の当てはめ値は，時定数が0.25\,sと0.21\,s，ゲインが0.95と0.90であり，4本の値（時定数0.27\,s，ゲイン0.86）に近い．
+走行試験Aは，設定速度が3.0〜6.0\,m/sの6本である．走行試験Bの7本のうち，並進速度は7本すべて，等価舵角は慣性航法装置の記録がある3本のうち2本，従動輪の舵角は慣性航法装置の記録がない4本を用いた．除いた1本（設定速度5.5\,m/s，30.6\,s）は，9〜11.5\,sに，舵角の指令値が5$^\circ$以下であるにもかかわらず車体が左へ回る事象を含み，従動輪の舵角の当てはめは時定数1.6\,s，決定係数0.61の外れ値になる．この走行は，駆動輪の回転速度の指令値の記録が25.8\,s欠けており，並進速度の当てはめには1窓だけを用いた．残りの慣性航法装置のある2本の従動輪の舵角の当てはめ値は，時定数が0.25\,sと0.21\,s，ゲインが0.95と0.90であり，4本の値（時定数0.27\,s，ゲイン0.86）に近い．
 
 \paragraph{$v_{\mathrm{int}}$を入力とした当てはめ．}
 走行試験Bでは，駆動輪の回転速度の指令値の記録（周期約2\,ms）を，車輪半径の設定値0.124\,mで速度に換算した値$v_{\mathrm{int}}$が得られる（\ref{sec:chassis}節）．$v_{\mathrm{int}}$は$v_{\mathrm{cmd}}$を加速度$a_{\mathrm{ch}}$で勾配制限した値であり，\eqnref{eq:vmodel}の$\hat{v}_{\mathrm{cmd}}$に当たる．$v_{\mathrm{int}}$を入力として，一次遅れだけの場合と，さらに加速と減速の上限を持つ場合を，6\,sの窓66個（39{,}600点）に当てはめる．この入力は$v_{\mathrm{cmd}}$から$v_{\mathrm{int}}$までの遅れ（停止からのステップ状の指令1件で約0.06\,s）を含まず，$v_{\mathrm{int}}$から車輪速までのむだ時間と一次遅れが求まる．むだ時間は0〜0.2\,sを0.01\,s刻みで探索し，誤差が最小値の5\,\%以内に収まる範囲（許容範囲）も求める．最良は0で，許容範囲は0〜0.02\,s（勾配制限を持つモデルでは0）であり，0.05\,sにするとRMSEが12\,\%大きくなる．
@@ -271,13 +265,13 @@ R1とB1の周回走行から同定した遅延などをTable~\ref{tab:ident_lap}
 \FloatBarrier
 \section{同定に用いた2走行の内訳}
 \label{app:r1b1}
-R1とB1は，同定に用いた走行である．Table~\ref{tab:decomp}に，2周目の内訳を，6本と同じ定義（Table~\ref{tab:decomp_all}）で示す．確認性能は\ref{chap:ident}章のTable~\ref{tab:phys}の値，速度計画の設定値はTable~\ref{tab:params}と\ref{chap:field}章のTable~\ref{tab:runs}の値（$a_{y,\max}=3.0$\,m/s$^2$）とした．R1は赤コースの上限速度4.0\,m/sの走行（Pure Pursuit法）で，上限速度による時間差を除くと，信号停止による時間差が大半を占める．B1は青コースの上限速度4.5\,m/sの走行（MPC）で，$\Delta T_{\mathrm{path}}$の2.2\,sのうち1.1\,sが経路選択時の速度抑制である．
+R1とB1は，同定に用いた走行である．Table~\ref{tab:decomp}に，2周目の内訳を，6本と同じ定義（Table~\ref{tab:decomp_all}）で示す．各項の和は，\eqnref{eq:decomp}により$T_{\mathrm{lap}}$になる．R1の1周あたりの平均は，$T_{\mathrm{lap}}$が73.0\,s，$\Delta T_{\mathrm{stop}}$が7.4\,sであり，周ごとの値は信号の表示時間によって変わる．確認性能は\ref{chap:ident}章のTable~\ref{tab:phys}の値，速度計画の設定値はTable~\ref{tab:params}と\ref{chap:field}章のTable~\ref{tab:runs}の値（$a_{y,\max}=3.0$\,m/s$^2$）とした．R1は赤コースの上限速度4.0\,m/sの走行（Pure Pursuit法）で，上限速度による時間差を除くと，信号停止による時間差が大半を占める．B1は青コースの上限速度4.5\,m/sの走行（MPC）で，$\Delta T_{\mathrm{path}}$の2.2\,sのうち1.1\,sが経路選択時の速度抑制である．
 
 \begin{table}[!htbp]
   \centering
   \caption{Breakdown of the lap time of the second lap in R1 and B1 (signed, in seconds)}
   \label{tab:decomp}
-  \footnotesize
+  \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2pt}\begin{tabular}{lrrrrrrrrrr}
     \toprule
     & & & \multicolumn{5}{c}{Not using the measured speed} & \multicolumn{2}{c}{\shortstack{Using the measured\\speed}} & \\
@@ -288,20 +282,19 @@ R1とB1は，同定に用いた走行である．Table~\ref{tab:decomp}に，2�
     B1 & 4.5 & 59.7 & 43.3 & $+14.0$ & $+0.2$ & $+1.1$ & $+1.2$ & 0.0 & 0.0 & $+1.2$ \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The terms sum to $T_{\mathrm{lap}}$ by \eqnrefen{eq:decomp}. The averages per lap of R1 are $T_{\mathrm{lap}}$ 73.0\,s and $\Delta T_{\mathrm{stop}}$ 7.4\,s; the values of each lap vary with the signal display time.}
 \end{table}
 
 \FloatBarrier
 \section{同じ条件でもう1本ずつ行った走行}
 \label{app:repeat}
-青コースでは，上限速度4.0，5.0，6.0\,m/sのそれぞれについて，本文の走行（B40a，B50a，B60a）と同じ設定で，もう1本ずつ走行した（B40b，B50b，B60b）．Table~\ref{tab:repeat}に，この3本の2周目の内訳と，本文の走行との差を示す．2周目のラップタイムの差は0.6，0.3，1.5\,s，経路と速度の追従による時間差の差は0.7，0.0，1.0\,sであった．上限速度を4.0から6.0\,m/sに上げたときの変化は，この3本では，ラップタイムの短縮が13.6\,s，速度計画の設定値に関わる時間差（$\Delta T_{\mathrm{plan}}+\Delta T_{\mathrm{branch}}$）の増加が6.1\,s，経路と速度の追従による時間差の変化が$+1.0$\,sであり，本文の3本ではそれぞれ15.7\,s，6.2\,s，$-0.7$\,sである．本文の走行距離$s$の位置合わせには，3周とも完全な周であるB50bの2周目のGNSS軌跡を用いた．
+青コースでは，上限速度4.0，5.0，6.0\,m/sのそれぞれについて，本文の走行（B40a，B50a，B60a）と同じ設定で，もう1本ずつ走行した（B40b，B50b，B60b）．Table~\ref{tab:repeat}に，この3本の2周目の内訳と，本文の走行との差を示す．差は丸める前の値から計算した．値は秒で符号付きである．B40bとB60bの$\Delta T_{\mathrm{stop}}$は，信号のない青コースで停止点が短時間発行され，速度が2.2〜3.4\,m/sに下がったことによる．2周目のラップタイムの差は0.6，0.3，1.5\,s，経路と速度の追従による時間差の差は0.7，0.0，1.0\,sであった．上限速度を4.0から6.0\,m/sに上げたときの変化は，この3本では，ラップタイムの短縮が13.6\,s，速度計画の設定値に関わる時間差（$\Delta T_{\mathrm{plan}}+\Delta T_{\mathrm{branch}}$）の増加が6.1\,s，経路と速度の追従による時間差の変化が$+1.0$\,sであり，本文の3本ではそれぞれ15.7\,s，6.2\,s，$-0.7$\,sである．本文の走行距離$s$の位置合わせには，3周とも完全な周であるB50bの2周目のGNSS軌跡を用いた．
 
 \begin{table}[!htbp]
   \centering
   \caption[Breakdown of the second lap in the repeated runs on the blue course]{Breakdown of the second lap in the repeated runs on the blue course}
   \label{tab:repeat}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{lrrrrrrrrrr}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2pt}\begin{tabular}{lrrrrrrrrrr}
     \toprule
     Run & \shortstack[r]{$v_{\mathrm{cap}}$\\{[m/s]}} & $T_{\mathrm{lap}}$ & $T_{\mathrm{phys}}$ & $\Delta T_{\mathrm{cap}}$ & $\Delta T_{\mathrm{plan}}$ & $\Delta T_{\mathrm{branch}}$ & \shortstack[r]{$\Delta T_{\mathrm{path}}$\\$-\Delta T_{\mathrm{branch}}$} & $\Delta T_{\mathrm{track}}$ & $\Delta T_{\mathrm{stop}}$ & \shortstack[r]{Path and\\speed\\tracking} \\
     \midrule
@@ -315,7 +308,6 @@ R1とB1は，同定に用いた走行である．Table~\ref{tab:decomp}に，2�
     B60b$-$B60a & & $+1.5$ & $+0.4$ & 0.0 & $-0.5$ & $+0.2$ & $+1.6$ & $-0.6$ & $+0.4$ & $+1.0$ \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The differences were computed from the values before rounding. $\Delta T_{\mathrm{stop}}$ of B40b and B60b is due to a stop point issued for a short time on the blue course, which has no signal, with the speed dropping to 2.2--3.4\,m/s. The values are in seconds and signed, and the difference from the runs in the main text is also shown.}
 \end{table}
 
 \FloatBarrier
@@ -357,19 +349,18 @@ R1とB1は，同定に用いた走行である．Table~\ref{tab:decomp}に，2�
     Completion criterion & Specified number of laps, maximum lateral deviation within 1.5\,m & \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The lap lengths of the simulation courses are 258.6\,m for the red course and 255.4\,m for the blue course.}
 \end{table}
 
 \FloatBarrier
 \section{シミュレーションと実車の比較の補足}
 \label{app:sim_compare}
-Table~\ref{tab:sim_verdict}に，シミュレーションと実車の一致を項目ごとに示す．
+Table~\ref{tab:sim_verdict}に，シミュレーションと実車の一致を項目ごとに示す．差の範囲は，シミュレーションの平均から実車の値を引いた値の，条件にわたる最小と最大である．一致した条件数は，赤3条件と青3条件の計6条件のうち，差が許容幅の内側にあった条件の数である．信号停止の時間を除いたラップタイムは赤の3条件，$\Delta T_{\mathrm{branch}}$と青のカーブは青の3条件が対象である．許容幅は，2周目以降の周ごとの幅（赤はR60，青はB60aの幅）と，青コースで各条件にもう1本行った走行との差（付録\ref{app:repeat}）の大きい方である．付録\ref{app:repeat}の走行の値は，比較の相手となる実車の値や判定幅には用いず，許容幅の設定にだけ用いる．青の6.0\,m/sのラップタイムの差（$+1.42$\,s）は，B60aの周ごとの幅（0.59\,s）の外にあり，付録\ref{app:repeat}に基づく許容幅（1.51\,s）の内側にある．赤の$\Delta T_{\mathrm{cap}}$の許容幅は0.1\,s以下と小さく，周長の違いだけで不一致になる．
 
 \begin{table}[!htbp]
   \centering
   \caption{Agreement between the simulation and the real runs by item}
   \label{tab:sim_verdict}
-  \footnotesize
+  \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{6.4cm}cL{3.0cm}L{2.6cm}}
     \toprule
     Item & \shortstack{Conditions in\\agreement} & \shortstack[l]{Range of\\difference} & \shortstack[l]{Range of\\tolerance} \\
@@ -394,19 +385,19 @@ Table~\ref{tab:sim_verdict}に，シミュレーションと実車の一致を�
     Minimum speed in the intersection curve (blue) [m/s] & 3/3 & $-$0.84 to +0.31 & 0.44--0.96 \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The range of difference is the minimum and maximum over the conditions of the value obtained by subtracting the real value from the simulation mean. Conditions in agreement is the number of the six conditions in total (three red and three blue) in which the difference was within the tolerance. The lap time excluding the signal stop time covers the three red conditions, and $\Delta T_{\mathrm{branch}}$ and the blue curves cover the three blue conditions. The tolerance is the larger of the lap-to-lap range from the second lap on (the range of R60 for red and of B60a for blue) and the difference when one more run was made for each condition on the blue course (Appendix~\ref{app:repeat}). The values of the runs in Appendix~\ref{app:repeat} are not used for the real values compared or for the judgment width, and are used only to set the tolerance. For the lap time of the blue 6.0\,m/s condition, the difference (+1.42\,s) is outside the lap-to-lap range of B60a (0.59\,s) and inside the tolerance based on Appendix~\ref{app:repeat} (1.51\,s). The tolerance of $\Delta T_{\mathrm{cap}}$ for red is as small as 0.1\,s or less, and a difference in the lap length alone makes it disagree.}
+  \tblnote{Difference: simulation mean minus real value.}
 \end{table}
 
 \FloatBarrier
 \section{シミュレーションによる条件の比較の補足}
 \label{app:sim_cond}
-Table~\ref{tab:sens_cond}に，仮定値と同定値を変えた条件を示す．
+Table~\ref{tab:sens_cond}に，仮定値と同定値を変えた条件を示す．揺らぎの大きさを1.5倍にした条件は，上限速度とともに増える\ref{chap:ident}章の揺らぎ（R1とB1の1.1〜1.5倍）に対応し，\ref{sec:sil_validity}節の$\Delta T_{\mathrm{track}}$の符号の違いを調べる条件でもある．
 
 \begin{table}[!htbp]
   \centering
   \caption{Parameters varied in the analysis of the assumed and identified values}
   \label{tab:sens_cond}
-  \footnotesize
+  \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{5.6cm}L{4.0cm}L{4.8cm}}
     \toprule
     Item & Standard setting & Changed value \\
@@ -422,7 +413,6 @@ Table~\ref{tab:sens_cond}に，仮定値と同定値を変えた条件を示す�
     Lateral acceleration at the friction limit $a_\mu$ & 6.0\,m/s$^2$ & 4.8\,m/s$^2$ \\
     \bottomrule
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The condition of 1.5 times the fluctuation magnitude corresponds to the fluctuation that increases with the upper speed limit in Chapter~\ref{chap:ident} (1.1--1.5 times that of R1 and B1), and is also the condition for examining the difference in the sign of $\Delta T_{\mathrm{track}}$ in Section~\ref{sec:sil_validity}.}
 \end{table}
 
 
