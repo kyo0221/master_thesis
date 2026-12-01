@@ -4,11 +4,21 @@
 
 \section{内訳の考え方}
 \label{sec:decomp_concept}
-内訳の考え方を，模式図としてFig.~\ref{fig:decomp_concept}に示す．走行した軌跡の上で，モビリティで確認した性能だけを与えた速度列から実測の速度まで，速度列を順に置き換え，置き換えの前後の所要時間の差を各項の時間差とする．上段は置き換える速度列，下段は同じ速度列の距離あたりの時間$1/v$である．$1/v$の曲線の下の面積は，その速度列で走ったときの所要時間である．灰色の曲線の下の面積が基準時間$T_{\mathrm{phys}}$，隣り合う曲線のあいだの面積が各項の時間差であり，これらを積み上げた黒の曲線の下の面積がラップタイムになる．曲線の順序が逆になる区間では，時間差は負になり，図では斜線で示す．停止による時間差と経路選択時の速度抑制による時間差は，この図には含めない．
+内訳の考え方を，模式図としてFig.~\ref{fig:decomp_concept}に示す．走行した軌跡の上で，モビリティで確認した性能だけを与えた速度列から実測の速度まで，速度列を順に置き換え，置き換えの前後の所要時間の差を各項の時間差とする．(a)は置き換える速度列，(b)は同じ速度列の距離あたりの時間$1/v$である．(b)の$1/v$の曲線の下の面積は，その速度列で走ったときの所要時間である．最も下の薄い灰色の曲線の下の面積が基準時間$T_{\mathrm{phys}}$，隣り合う曲線のあいだの面積が各項の時間差であり，これらを積み上げた黒の曲線の下の面積がラップタイムになる．曲線の順序が逆になる区間では，時間差は負になり，図では斜線で示す．停止による時間差と経路選択時の速度抑制による時間差は，この図には含めない．
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
   \centering
-  \includegraphics[width=0.75\textwidth]{images/drawio/decomp_concept.pdf}
+  \begin{subfigure}[t]{0.75\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/drawio/decomp_concept_a.pdf}
+    \subcaption{Speed}
+  \end{subfigure}
+  \\[6pt]
+  \begin{subfigure}[t]{0.75\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/drawio/decomp_concept_b.pdf}
+    \subcaption{Time per distance}
+  \end{subfigure}
   \caption{Schematic of the lap time breakdown}
   \label{fig:decomp_concept}
 \end{figure}
@@ -74,6 +84,6 @@ $\Delta T_{\mathrm{track}}$は，横加速度$v^2|\kappa|$で2つの区間に分
 
 置き換えの順序は，確認性能，上限速度，速度計画の設定値，速度計画の出力，実測の速度の順に，システムの上流から置き換える．本論文ではこの順序に固定する．参照点の取り方を変えると，$\Delta T_{\mathrm{path}}$と$\Delta T_{\mathrm{track}}$のあいだで時間が移る．移動区間では，この2項の和は$T_{\mathrm{M}}[v_{\mathrm{meas}}]-T_{\mathrm{M}}[v_{\mathrm{plan}}]$に等しく，参照点によらない．そのため，この2項は和で評価する．$v_b$と窓の終わりも参照点に依存するが，$\Delta T_{\mathrm{path}}$，$\Delta T_{\mathrm{track}}$，$\Delta T_{\mathrm{stop}}$の和は$T[v_{\mathrm{meas}}]-T[v_{\mathrm{plan}}]$であり，参照点によらない．
 
-参照点，曲率の平滑化，窓の終端の判定，確認性能の値を変えたときの各項の変化は，付録のTable~\ref{tab:decomp_sens}に示す．参照点を変える場合，$v_b$と停止窓は標準の参照点の値のままとする．
+参照点，曲率の平滑化，窓の終端の判定，確認性能の値を変えたときの各項の変化は，付録のTable~\ref{tab:decomp_sens}と\ref{tab:decomp_sens2}に示す．参照点を変える場合，$v_b$と停止窓は標準の参照点の値のままとする．
 
 上限速度$v_{\mathrm{cap}}$が確認した最高速度$v_{\max}$を超える条件では，$T_{\mathrm{lap}}$が$T_{\mathrm{phys}}$を下回りうるため，内訳は$v_{\mathrm{cap}}\le v_{\max}$の範囲で用いる．基準時間は走行した軌跡の上で定義するため，経路への追従のずれによる経路長と曲率の増加が$T_{\mathrm{phys}}$に含まれる．

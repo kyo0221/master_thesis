@@ -12,7 +12,7 @@ PK = {'R1': '4ms_blue', 'B1': '4_ms_blue'}
 TOPIC = {'Path generation': '/planner/vision_path', 'Path generation + smoothing': '/planner/global_path', 'Object detection': '/perception/objects'}
 INK, INK2, GRID = '#0b0b0b', '#52514e', '#e3e2de'
 COL = {'R1': '#d62728', 'B1': '#2a78d6'}
-plt.rcParams.update({'font.size': 10, 'axes.edgecolor': INK2, 'axes.labelcolor': INK, 'xtick.color': INK2, 'ytick.color': INK2,
+plt.rcParams.update({'axes.edgecolor': INK2, 'axes.labelcolor': INK, 'xtick.color': INK2, 'ytick.color': INK2,
                      'text.color': INK, 'axes.spines.top': False, 'axes.spines.right': False})
 figstyle.apply()
 
@@ -30,20 +30,20 @@ def load(run):
 
 
 data = {r: load(r) for r in AUTO}
-fig, axs = plt.subplots(1, 3, figsize=(figstyle.width(1.0), 2.4), sharey=False)
 bins = np.arange(0, 70.01, 1.0)
-for ax, (name, t) in zip(axs, zip(TOPIC, 'abc')):
+for name, t in zip(TOPIC, 'abc'):
+    fig, ax = plt.subplots(figsize=(figstyle.width(0.48), 2.3))
     for r in ('R1', 'B1'):
         ax.hist(data[r][name], bins=bins, weights=np.full(len(data[r][name]), 100.0 / len(data[r][name])),
                 color=COL[r], alpha=0.55, label=r, edgecolor='white', linewidth=0.3)
-    ax.axvline(1000 / 15, color=INK, ls='--', lw=1.0)
-    ax.set_xlim(0, 70); ax.set_xlabel('Time [ms]'); ax.grid(True, axis='y', color=GRID, lw=0.8); ax.set_axisbelow(True)
-    ax.set_title(f'({t}) ' + name.replace(' + ', '\n+ '), loc='left')
-    ax.text(1000 / 15 - 1, 0.97, 'camera period', transform=ax.get_xaxis_transform(), rotation=90, ha='right', va='top', fontsize=8)
-axs[0].set_ylabel('Frequency [%]')
-axs[0].legend(frameon=False, loc='upper left', bbox_to_anchor=(0.45, 1.0))
-fig.tight_layout()
-fig.savefig('/home/kyo/master_thesis/images/ml_proc_time.png', dpi=200, facecolor='white')
+    ax.axvline(1000 / 15, color=INK, ls='--', lw=1.2, label='Camera period')
+    ax.set_xlim(0, 70); ax.set_xlabel('Processing time [ms]'); ax.grid(True, axis='y', color=GRID, lw=0.8); ax.set_axisbelow(True)
+    ax.set_ylabel('Frequency [%]')
+    if t == 'a':
+        ax.legend(loc='upper center', bbox_to_anchor=(0.55, 1.0))
+    fig.tight_layout()
+    fig.savefig(f'/home/kyo/master_thesis/images/ml_proc_time_{t}.png', dpi=200, facecolor='white')
+    plt.close(fig)
 for r in AUTO:
     for n in TOPIC:
         v = data[r][n]

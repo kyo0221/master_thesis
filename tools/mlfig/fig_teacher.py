@@ -29,9 +29,9 @@ def labels(split, stem):
 
 
 def main():
-    fig, axs = plt.subplots(1, 2, figsize=(figstyle.width(1.0), 2.05))
     rows_y = np.arange(NR) * (H_IN // NR) + (H_IN // NR - 1) / 2
-    for ax, (split, stem), tag in zip(axs, SAMPLES, 'ab'):
+    for (split, stem), tag in zip(SAMPLES, 'ab'):
+        fig, ax = plt.subplots(figsize=(figstyle.width(0.48), 2.0))
         ax.imshow(mpimg.imread(f'{ROOT}/images/{split}/{stem}.png'))
         lab = labels(split, stem)
         for c in ('right', 'left', 'straight'):
@@ -41,12 +41,11 @@ def main():
             ax.plot(xp[m] * 639, rows_y[m], s['ls'], color=s['c'], lw=1.2, zorder=2)
             ax.plot(xp[m] * 639, rows_y[m], s['m'], color=s['c'], ms=s['ms'], mec='white', mew=0.5, ls='none', zorder=3, label=c)
         ax.set_xlim(0, 640); ax.set_ylim(H_IN - PAD, PAD); ax.axis('off')
-        ax.set_title(f'({tag})', loc='left')
-    hl = dict(zip(*axs[0].get_legend_handles_labels()[::-1]))
-    h = [hl[c] for c in ('straight', 'left', 'right')]; l = ['straight', 'left', 'right']
-    fig.legend(h, l, loc='lower center', ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.02))
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.93, bottom=0.12, wspace=0.03)
-    fig.savefig(OUT, dpi=200, facecolor='white')
+        hl = dict(zip(*ax.get_legend_handles_labels()[::-1]))
+        fig.legend([hl[c] for c in ('straight', 'left', 'right')], ['straight', 'left', 'right'], loc='lower center', ncol=3, frameon=False, columnspacing=1.2, handletextpad=0.4)
+        fig.subplots_adjust(left=0.0, right=1.0, top=1.0, bottom=0.15)
+        fig.savefig(OUT.replace('example', f'example_{tag}'), dpi=200, facecolor='white')
+        plt.close(fig)
 
 
 main()

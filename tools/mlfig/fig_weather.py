@@ -15,11 +15,10 @@ W = [('morning_sunny', 'Morning, sunny'), ('noon_rain', 'Noon, rainy'), ('evenin
 items = [('(a) Original', B + f'base_261027_annotation/images/val/{STEM}.png')]
 for k, (key, name) in zip('bcde', W):
     items.append((f'({k}) {name}', B + f'base_261027_annotation_cosmos_gen/images/val/{STEM}__aug_{key}.png'))
-fig, axs = plt.subplots(2, 3, figsize=(figstyle.width(1.0), 2.8))
-for ax in axs.flat:
-    ax.axis('off')
-for ax, (t, p) in zip(axs.flat, items):
-    ax.imshow(mpimg.imread(p)[12:372])
-    ax.set_title(t, loc='left')
-fig.subplots_adjust(left=0.01, right=0.99, top=0.95, bottom=0.01, wspace=0.03, hspace=0.25)
-fig.savefig(OUT, dpi=200, facecolor='white')
+for k, (t, p) in zip('abcde', items):
+    im = mpimg.imread(p)[12:372]
+    fig = plt.figure(figsize=(figstyle.width(0.32), figstyle.width(0.32) * im.shape[0] / im.shape[1]))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.imshow(im); ax.axis('off')
+    fig.savefig(OUT.replace('example', f'example_{k}'), dpi=200, facecolor='white')
+    plt.close(fig)

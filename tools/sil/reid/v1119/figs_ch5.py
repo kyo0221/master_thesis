@@ -498,24 +498,9 @@ P()
 # ================================================================== 図
 INK, INK2, GRID = '#0b0b0b', '#52514e', '#e3e2de'
 PAL = {'phys': '#b9b8b2', 'cap': '#2a78d6', 'plan': '#1baf7a', 'branch': '#9b59b6', 'pmb': '#eb6834', 'track': '#eda100', 'stop': '#e87ba4'}
-plt.rcParams.update({'font.size': 10, 'axes.edgecolor': INK2, 'axes.labelcolor': INK, 'xtick.color': INK2, 'ytick.color': INK2, 'text.color': INK, 'axes.spines.top': False, 'axes.spines.right': False, 'savefig.dpi': 200})
 figstyle.apply()
 IMGD = '/home/kyo/master_thesis/images'
-CC = {'real': '#d03a3a', 'sim': '#2a78d6'}
-
-# (a) ラップタイム
-fig, ax = plt.subplots(1, 2, figsize=(figstyle.width(0.95), 2.9), sharey=False)
-for i, c in enumerate(('red', 'blue')):
-    for v in SPD:
-        d = sel('V', c, v); x = sim_stat(d, 'T_lap')
-        ax[i].errorbar(v - 0.06, x.mean(), yerr=[[x.mean() - x.min()], [x.max() - x.mean()]], fmt='o', color=CC['sim'], capsize=3, ms=4.5, label='Simulation (mean; thin: range, thick: SD)' if v == 4.0 else None)
-        ax[i].errorbar(v - 0.06, x.mean(), yerr=x.std(ddof=1), fmt='none', color=CC['sim'], capsize=0, lw=2.4)
-        rv = [real_stat(c, v, 'T_lap')['vals']][0]
-        ax[i].plot([v + 0.06] * len(rv), rv, 's', color=CC['real'], ms=4.5, label='Real runs' if v == 4.0 else None)
-    ax[i].set_xlabel('Upper speed limit [m/s]'); ax[i].set_ylabel('Lap time of lap 2 [s]'); ax[i].set_xticks(SPD)
-    ax[i].set_title(('(a) Red course (with signal stop)' if c == 'red' else '(b) Blue course'), loc='left'); ax[i].yaxis.grid(True, color=GRID, lw=0.6)
-fig.legend(*ax[0].get_legend_handles_labels(), frameon=False, loc='lower center', ncol=2)
-fig.tight_layout(rect=(0, 0.1, 1, 1)); fig.savefig(os.path.join(FIGD, 'fig_a_laptime.png')); fig.savefig(os.path.join(IMGD, 'sim_laptime.png')); plt.close(fig)
+RED, BLUE = '#ED7D31', '#4472C4'
 
 # (b) 積み上げ棒
 ORDER = ['phys', 'cap', 'plan', 'branch', 'pmb', 'track', 'stop']
@@ -545,47 +530,24 @@ for i, c in enumerate(('red', 'blue')):
 ax[0].set_ylabel('Lap time breakdown [s]'); ax[0].legend(frameon=False, fontsize=8, ncol=2, loc='upper right')
 fig.tight_layout(); fig.savefig(os.path.join(FIGD, 'fig_b_breakdown.png')); plt.close(fig)
 
-# (c) a_y,max と分岐抑制
-fig, ax = plt.subplots(1, 2, figsize=(figstyle.width(0.95), 3.1))
-for i, c in enumerate(('red', 'blue')):
-    for label, grp, ay, col, mk, dx in (('$a_{y,\\max}=2.0$ (standard)', 'X', 2.0, '#2a78d6', 'o', -0.08), ('$a_{y,\\max}=3.0$', 'X', 3.0, '#1baf7a', '^', 0.0), ('No route-command speed limit ($a_{y,\\max}=2.0$)', 'Y', None, '#9b59b6', 's', 0.08)):
-        if grp == 'Y' and c == 'red':
-            continue
-        vs = [v for v in SPD if len(sel(grp, c, v, ay))]
-        if grp == 'Y':
-            vs = [5.0, 6.0]
-        ms_ = [sim_stat(sel(grp, c, v, ay), 'T_lap') for v in vs]
-        ax[i].errorbar([v + dx for v in vs], [m.mean() for m in ms_], yerr=[[m.mean() - m.min() for m in ms_], [m.max() - m.mean() for m in ms_]], fmt=mk + '-', color=col, capsize=2, ms=4, lw=1, label=label)
-    for v in SPD:
-        rv = real_stat(c, v, 'lap_ns')['vals']
-        ax[i].plot([v + 0.16] * len(rv), rv, 'x', color=CC['real'], ms=5, label='Real runs (without signal stop)' if v == 4.0 else None)
-    ax[i].set_xlabel('Upper speed limit [m/s]'); ax[i].set_ylabel('Lap time of lap 2 [s]'); ax[i].set_xticks(SPD)
-    ax[i].set_title(('(a) Red course (no signal stop)' if c == 'red' else '(b) Blue course'), loc='left'); ax[i].yaxis.grid(True, color=GRID, lw=0.6)
-h_, l_ = [], []
-for a_ in ax:
-    for hh, ll in zip(*a_.get_legend_handles_labels()):
-        if ll not in l_: h_.append(hh); l_.append(ll)
-fig.legend(h_, l_, frameon=False, loc='lower center', ncol=2)
-fig.tight_layout(rect=(0, 0.2, 1, 1)); fig.savefig(os.path.join(FIGD, 'fig_c_settings.png')); fig.savefig(os.path.join(IMGD, 'sim_settings.png')); plt.close(fig)
-
-# (d) 信号停止の速度波形
+# (d) 信号停止の車輪速（赤コース 4.0 m/s の 1 枚。低速接近の差が最も大きい条件）
 W = np.load(os.path.join(F1119, 'stops_wave.npz'))
-fig, ax = plt.subplots(1, 3, figsize=(figstyle.width(0.98), 2.5), sharey=True)
 gi = np.arange(-2, 24, 0.05)
-for i, v in enumerate(SPD):
-    d = sel('V', 'red', v, done=False)
-    n_ = 0
-    for x in d.itertuples():
-        L, A = loadsil(x.tag)
-        for e in EV[(EV.tag == x.tag) & EV.zero_read.fillna(False).astype(bool)].itertuples():
-            ax[i].plot(gi, np.interp(gi + e.t0, L[:, 0], L[:, 3]), color='#2a78d6', lw=0.5, alpha=0.18, label='Simulation (each stop)' if n_ == 0 else None); n_ += 1
-    for j, key in enumerate([k for k in W.files if k.startswith(f'red_{int(v)}_')]):
-        ax[i].plot(W[key][:, 0], W[key][:, 1], color='#d03a3a', lw=1.2, label='Real (each stop)' if j == 0 else None)
-    ax[i].set_title(f'({"abc"[i]}) {v:.1f} m/s', loc='left'); ax[i].yaxis.grid(True, color=GRID, lw=0.6)
-ax[0].set_ylabel('Wheel speed [m/s]')
 from matplotlib.lines import Line2D
-ax[0].legend(handles=[Line2D([], [], color='#2a78d6', lw=1.2, label='Simulation (each stop)'), Line2D([], [], color='#d03a3a', lw=1.4, label='Real (each stop)')], frameon=False, loc='upper right')
-fig.supxlabel('Time from the first issue of the stop point [s]', fontsize=9); fig.tight_layout(); fig.savefig(os.path.join(FIGD, 'fig_d_stop_waveform.png')); fig.savefig(os.path.join(IMGD, 'sim_stop_wave.png')); plt.close(fig)
+v = 4.0
+fig, a_ = plt.subplots(figsize=(figstyle.width(0.75), 2.7))
+d = sel('V', 'red', v, done=False)
+for x in d.itertuples():
+    L, A = loadsil(x.tag)
+    for e in EV[(EV.tag == x.tag) & EV.zero_read.fillna(False).astype(bool)].itertuples():
+        a_.plot(gi, np.interp(gi + e.t0, L[:, 0], L[:, 3]), color=RED, lw=0.6, alpha=0.2)
+for j, key in enumerate([k for k in W.files if k.startswith(f'red_{int(v)}_')]):
+    a_.plot(W[key][:, 0], W[key][:, 1], color=RED, lw=1.3, marker='s', ms=3, markevery=30, mec=RED, mfc=RED)
+a_.annotate('Low-speed approach\nReal: 3.1 s\nSimulation: 0.3 s', xy=(6.6, 0.33), xytext=(6.0, 1.2), color=RED, fontsize=9, ha='left', arrowprops=dict(arrowstyle='->', color=RED, lw=0.9))
+a_.set_ylim(-0.2, 4.7); a_.set_xlim(-2, 20); a_.set_xticks(range(0, 21, 5))
+a_.set_xlabel('Time from the first issue of the stop point [s]'); a_.set_ylabel('Wheel speed [m/s]')
+a_.legend(handles=[Line2D([], [], color=RED, lw=0.8, alpha=0.5, label='Simulation (each stop)'), Line2D([], [], color=RED, lw=1.3, marker='s', ms=3, label='Real runs (3 stops)')], loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=2)
+fig.tight_layout(); figstyle.fill_bottom(fig); fig.savefig(os.path.join(IMGD, 'sim_stop_wave.png')); plt.close(fig)
 
 P('## 6. 図')
 P()

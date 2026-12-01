@@ -7,7 +7,7 @@ usage: python3 ext1119.py     （先に agg_sim1119.py。単独でも実行で�
 import os, sys, csv, json
 import numpy as np, pandas as pd
 from scipy import stats
-import matplotlib; matplotlib.use('Agg')
+import matplotlib; matplotlib.use('Agg'); import matplotlib.ticker
 import matplotlib.pyplot as plt
 sys.path.insert(0, '/home/kyo/master_thesis/tools'); import figstyle
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -115,31 +115,43 @@ table('ext_E_failures', ['要素', '条件', '失敗/試行', '|e|>1.5 m に達�
       '横偏差の符号はシミュレーションのログのまま（負 = 経路の右）。青コースの分岐カーブは s=116〜134 m，交差点カーブは s=167〜186 m。標準 X は全 360 試行が完走。赤は全要素で失敗 0。完走数が少ない EM・EQM の青のラップ差は完走した試行だけの平均で，生存者の偏りを含む（失敗は分岐カーブ直後 s=130〜140 m に集中）。')
 
 # ---------------------------------------------------------------- 図: 要素の置換
+plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False})
 JW = 1.7   # 判定幅 [s]（本文 6.3 節。上限速度を変えたときのラップタイムの変化のシミュレーションと実車の差の最大 1.65 s の切り上げ）
 figstyle.apply()
-fig, ax = plt.subplots(2, 2, figsize=(figstyle.width(0.98), 5.4), sharex='col')
+from matplotlib.lines import Line2D; from matplotlib.patches import Patch
+IMGD = '/home/kyo/master_thesis/images'
+EFS = dict(EPP='Pure Pursuit', EQUAD='Quadratic smoothing', EM='Fixed 15 m merge', EQM='Quadratic + fixed merge', EIDEAL='True lane center', EN='No fluctuation')
 cols = ['#2a78d6', '#1baf7a', '#eda100', '#9b59b6', '#d03a3a', '#52514e']
+figs = {}
 for j, c in enumerate(('red', 'blue')):
+    fa, aa = plt.subplots(figsize=(figstyle.width(0.48), 2.5)); fb, ab = plt.subplots(figsize=(figstyle.width(0.48), 2.5))
+    figs[c] = ((fa, aa), (fb, ab))
     for i, g in enumerate(('EPP', 'EQUAD', 'EM', 'EQM', 'EIDEAL', 'EN')):
         x = np.array(SPD) + (i - 2.5) * 0.07
         dl, em, ew, few = [], [], [], []
         for v in SPD:
             r = comp_row(sel(g, c, v), sel('X', c, v, 2.0)); dl.append(r.get('diff', np.nan)); em.append(r['emax_mean']); ew.append(r['emax_worst']); few.append(r['nd'] < 0.6 * r['n'])
-        ax[0, j].plot(x, dl, 'o-', color=cols[i], lw=0.9, ms=3.5, label=EFE[g])
+        aa.plot(x, dl, 'o-', color=cols[i], lw=0.9, ms=3.5)
         for xk, dk, fk in zip(x, dl, few):
-            if fk: ax[0, j].plot([xk], [dk], 'o', ms=3.5, mfc='white', mec=cols[i], mew=1.0, zorder=5)
-        ax[1, j].plot(x, ew, 'v', color=cols[i], ms=3.5, alpha=0.5); ax[1, j].plot(x, em, 'o-', color=cols[i], lw=0.9, ms=3.5)
+            if fk: aa.plot([xk], [dk], 'o', ms=3.5, mfc='white', mec=cols[i], mew=1.0, zorder=5)
+        ab.plot(x, ew, 'v', color=cols[i], ms=3.5, alpha=0.5); ab.plot(x, em, 'o-', color=cols[i], lw=0.9, ms=3.5)
     for v in SPD:
-        ax[0, j].fill_between([v - 0.3, v + 0.3], -JW, JW, color='#e3e2de', alpha=0.7, lw=0)
-    ax[0, j].axhline(0, color='#0b0b0b', lw=0.6); ax[1, j].axhline(1.5, color='#8a8984', lw=0.8, ls='--')
-    ax[0, j].set_title(('(a) Red course' if c == 'red' else '(b) Blue course'), loc='left'); ax[0, j].set_ylabel('Lap time\ndifference [s]')
-    ax[1, j].set_ylabel('Maximum lateral\ndeviation [m]'); ax[1, j].set_xlabel('Upper speed limit [m/s]'); ax[1, j].set_xticks(SPD)
-    for a_ in ax[:, j]: a_.yaxis.grid(True, color='#e3e2de', lw=0.6)
-from matplotlib.lines import Line2D; from matplotlib.patches import Patch
-h_, l_ = ax[0, 1].get_legend_handles_labels()
-h_ += [Patch(color='#e3e2de', label='Judgment width (±1.7 s)'), Line2D([0], [0], color='#8a8984', lw=0.8, ls='--', label='Completion threshold (1.5 m)'), Line2D([0], [0], marker='o', ls='', mfc='white', mec='#52514e', label='Few completed trials')]
-fig.legend(handles=h_, frameon=False, loc='lower center', ncol=2, columnspacing=1.2, handlelength=1.5)
-fig.tight_layout(rect=(0, 0.2, 1, 1), h_pad=0.8, w_pad=1.5); fig.savefig(os.path.join(FIG, 'sim_elements.png'), dpi=200); fig.savefig('/home/kyo/master_thesis/images/sim_elements.png', dpi=200); plt.close(fig)
+        aa.fill_between([v - 0.3, v + 0.3], -JW, JW, color='#e3e2de', alpha=0.7, lw=0)
+    aa.axhline(0, color='#0b0b0b', lw=0.6); ab.axhline(1.5, color='#8a8984', lw=0.8, ls='--')
+    aa.set_ylabel('Lap time difference [s]'); ab.set_ylabel('Max. lateral deviation [m]')
+    for a_ in (aa, ab): a_.set_xlabel('Upper speed limit [m/s]'); a_.set_xticks(SPD); a_.set_xticklabels([f'{v:.1f}' for v in SPD]); a_.yaxis.grid(True, color='#e3e2de', lw=0.6)
+    aa.text(0.03, 0.04, 'gray band: $\\pm$1.7 s', transform=aa.transAxes, fontsize=9, color='#52514e')
+for k in (0, 1):
+    lo = min(figs[c][k][1].get_ylim()[0] for c in figs); hi = max(figs[c][k][1].get_ylim()[1] for c in figs)
+    for c in figs: figs[c][k][1].set_ylim(lo, 2.3 if k == 1 else hi)
+for c, tag in (('red', 'a'), ('blue', 'b')):
+    figs[c][0][0].tight_layout(); figs[c][0][0].savefig(f'{IMGD}/sim_elements_lap_{tag}.png', dpi=200); plt.close(figs[c][0][0])
+    figs[c][1][0].tight_layout(); figs[c][1][0].savefig(f'{IMGD}/sim_elements_dev_{tag}.png', dpi=200); plt.close(figs[c][1][0])
+fl = plt.figure(figsize=(figstyle.width(0.95), 0.95))
+hh = [Line2D([0], [0], marker='o', color=cols[i], lw=0.9, ms=4, label=EFS[g]) for i, g in enumerate(('EPP', 'EQUAD', 'EM', 'EQM', 'EIDEAL', 'EN'))]
+hh += [Line2D([0], [0], marker='v', color='#8a8984', ls='', ms=4, alpha=0.7, label='Worst trial'), Line2D([0], [0], marker='o', mfc='white', mec='#8a8984', ls='', ms=4, label='Few completions'), Line2D([0], [0], color='#8a8984', lw=0.8, ls='--', label='1.5 m threshold')]
+fl.legend(handles=hh, loc='center', ncol=3, frameon=False, columnspacing=1.5)
+fl.savefig(f'{IMGD}/sim_elements_legend.png', dpi=200, bbox_inches='tight'); plt.close(fl)
 
 # ---------------------------------------------------------------- P
 P('## 7.2 感度（P）: 上限 6.0 m/s・信号停止なし 2 周・seed 1〜10。標準 = X（a_y,max=2.0）の seed 1〜10')
@@ -179,24 +191,29 @@ table('ext_P6_vs_real', ['', '2 周目 ΔT_track [s]', 'ΔT_track<0 の試行', 
       '実車は 2 周目の値。SIL の最大 a_y も 2 周目（ay5_max_2）。')
 
 # ---------------------------------------------------------------- 図: 感度
-fig, ax = plt.subplots(1, 3, figsize=(figstyle.width(0.98), 4.5), sharey=True, gridspec_kw=dict(width_ratios=[1.0, 0.8, 0.8]))
 keys = list(PL)
-for j, (c, nm) in enumerate((('blue', 'Blue course, 6.0 m/s'), ('red', 'Red course, 6.0 m/s'))):
-    pass
+PFS = dict(P1='Speed model (test B)', P2a='Speed dead time 0 s', P2b='Speed dead time 0.10 s', P3a='Steering dead time 0 s', P3b='Steering dead time 0.10 s', P4='Image-to-path latency 0.14 s', P5a='Frame correlation 0.3', P5b='Frame correlation 0.9',
+           P6='Fluctuation x1.5', P7='Tip dropout 5 %', P8='Friction limit 4.8 m/s$^2$', P10='Recognition dist. 8.3 m')
 ypos = np.arange(len(keys))
+res = {}
 for c, off, col in (('blue', -0.18, '#2a78d6'), ('red', 0.18, '#d03a3a')):
     b = sel('X', c, 6.0, 2.0, 10); bd = b[b.done]
     dl = []; ex_ = []; tr = []
     for k in keys:
         d = sel(k, c, 6.0); dd = d[d.done]
         dl.append(dd.T_lap_2.mean() - bd.T_lap_2.mean()); ex_.append(dd.ay_exc2_t_2.mean() - bd.ay_exc2_t_2.mean()); tr.append(dd.dT_track_2.mean() - bd.dT_track_2.mean())
-    lab = 'Blue course' if c == 'blue' else 'Red course'
-    ax[0].barh(ypos + off, dl, 0.34, color=col, label=lab); ax[1].barh(ypos + off, ex_, 0.34, color=col); ax[2].barh(ypos + off, tr, 0.34, color=col)
-ax[0].set_yticks(ypos); ax[0].set_yticklabels([PFE[k] for k in keys]); ax[0].invert_yaxis()
-ax[0].set_xlabel('Lap time\ndifference [s]'); ax[1].set_xlabel('Time with\n$a_y$ > 2.0 m/s$^2$\ndifference [s]'); ax[2].set_xlabel('$\\Delta T_{\\mathrm{track}}$\ndifference [s]')
-for a_ in ax: a_.axvline(0, color='#0b0b0b', lw=0.6); a_.xaxis.grid(True, color='#e3e2de', lw=0.6)
-fig.legend(*ax[0].get_legend_handles_labels(), frameon=False, loc='upper right', ncol=2, bbox_to_anchor=(0.99, 1.0))
-fig.tight_layout(rect=(0, 0, 1, 0.95)); fig.savefig(os.path.join(FIG, 'sim_sens.png'), dpi=200); fig.savefig('/home/kyo/master_thesis/images/sim_sens.png', dpi=200); plt.close(fig)
+    res[c] = (off, col, dl, ex_, tr)
+xl = ['Lap time\ndifference [s]', 'Time with $a_y$>2.0\nm/s$^2$ diff. [s]', '$\\Delta T_{\\mathrm{track}}$\ndifference [s]']
+fg, ax = plt.subplots(1, 3, figsize=(figstyle.width(1.0), 3.6), sharey=True, gridspec_kw=dict(width_ratios=[1.6, 1, 1]))
+for n, a_ in enumerate(ax):
+    for c in ('blue', 'red'):
+        off, col, *v3 = res[c]
+        a_.barh(ypos + off, v3[n], 0.34, color=col, label='Blue course' if c == 'blue' else 'Red course')
+    a_.set_xlabel(xl[n]); a_.axvline(0, color='#0b0b0b', lw=0.6); a_.xaxis.grid(True, color='#e3e2de', lw=0.6)
+    a_.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(3))
+ax[0].set_yticks(ypos); ax[0].set_yticklabels([PFS[k] for k in keys]); ax[0].invert_yaxis()
+fg.legend(*ax[0].get_legend_handles_labels(), loc='upper center', ncol=2, fontsize=9)
+fg.tight_layout(w_pad=0.6, rect=(0, 0, 1, 0.93)); fg.savefig('/home/kyo/master_thesis/images/sim_sens.png', dpi=200); plt.close(fg)
 
 # ---------------------------------------------------------------- B1
 P('## 7.3 B1 構成（BAN: 舵角制限なし, BAL: a_lim=3.5）と実車 B1')

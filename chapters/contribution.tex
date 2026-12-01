@@ -1,16 +1,18 @@
 \chapter[閉ループシミュレーションによる設定値と要素の評価]{閉ループシミュレーションによる\\設定値と要素の評価}
 \label{chap:contribution}
 \newcommand{\sscell}[2]{{\renewcommand{\arraystretch}{1}\begin{tabular}[c]{@{}c@{}}#1\\[1pt]#2\end{tabular}}}
+\definecolor{shadeA}{RGB}{252,228,214}
+\definecolor{shadeB}{RGB}{242,242,242}
 \ref{chap:field}章の実車の結果を受けて，本章では，実車では走らせていない条件として，設定値を変えたときと要素を置き換えたときのラップタイムと完走の変化を，閉ループシミュレーションで求める．まず，シミュレーションの構成と設定値を述べ，上限速度を変えた実車6本との比較から，シミュレーションを用いる範囲を定める．次に，仮定値と同定値の影響を調べ，比較の妥当性を補う．続いて，速度計画の設定値の効果と要素の置換の結果を示し，考察する．
 
 \section{閉ループシミュレーションの構成}
 \label{sec:sil}
-経路の平滑化，局所経路計画，速度計画，経路追従制御，停止点の発行の各ノードは，上限速度を変えた6本の走行と同じ実装をそのまま実行し，モビリティ，経路生成，信号とコーンの検出をモデルで置き換える（Fig.~\ref{fig:sil}）．この実装は，MPCの入力遅延補償と曲率の平滑化を含む．Fig.~\ref{fig:sil}は，実装したソフトウェアに，経路生成，検出，モビリティのモデルと，真の姿勢から求めるオドメトリを接続した閉ループを示す．点線の枠内がソフトウェアであり，灰色がオドメトリである．各ノードは実車と同じ処理周期（付録のTable~\ref{tab:params3}）で動作する．シミュレーションはROS~2上で動かし，シミュレーション時刻を10\,ms刻みで実時間と同じ速さで進める．
+経路の平滑化，局所経路計画，速度計画，経路追従制御，停止点の発行の各ノードは，上限速度を変えた6本の走行と同じ実装をそのまま実行し，モビリティ，経路生成，信号とコーンの検出をモデルで置き換える（Fig.~\ref{fig:sil}）．この実装は，MPCの入力遅延補償と曲率の平滑化を含む．Fig.~\ref{fig:sil}は，実装したソフトウェアに，経路生成，検出，モビリティのモデルと，真の姿勢から求めるオドメトリを接続した閉ループを示す．実線の枠内が実装したソフトウェアであり，灰色の塗りと破線の枠は，モデルで置き換えた経路生成，検出，オドメトリ，モビリティである．各ノードは実車と同じ処理周期（付録のTable~\ref{tab:params3}）で動作する．シミュレーションはROS~2上で動かし，シミュレーション時刻を10\,ms刻みで実時間と同じ速さで進める．
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
   \centering
   \includegraphics[width=\textwidth]{images/drawio/fig_sil.pdf}
-  \caption[Configuration of the closed-loop simulation]{Configuration of the closed-loop simulation}
+  \caption[Configuration of the closed-loop simulation]{Configuration of the closed-loop simulation (solid frames: implemented software, gray boxes with dashed frames: simulated models)}
   \label{fig:sil}
 \end{figure}
 
@@ -27,14 +29,23 @@
 \label{sec:sil_path}
 経路生成は，モビリティの位置と姿勢の真値に対して，コースの車線中心からモビリティ前方の認識距離までを切り出し，\ref{sec:path_error}節で計測した揺らぎの分布に従う雑音を加えて目標経路とする．目標経路は前方距離ごとの点（行）の列であり，各行の横位置に雑音を加える．先端以外の行には，行に共通のラプラス分布の雑音と，行ごとの白色雑音を加える．行に共通の雑音には，フレーム間に自己相関を持たせる．先端の行には，これらに加えて，さらに大きなラプラス分布の雑音を加える．この雑音も自己相関を持つ．認識距離は9.0\,m一定とし，一定の割合のフレームで先端を欠落させて認識距離を5.8\,mにする．欠落はフレームごとに独立に与える．モデルで加える量は「雑音」と呼び，その大きさは\ref{sec:patherr_result}項の「揺らぎ」の計測値に対応する．揺らぎの値はR1とB1の計測値であり，上限速度によらない．上限速度を変えた6本で計測した先端以外の行の揺らぎは，R1とB1の1.1〜1.5倍であり，認識距離の中央値は9.0\,mではなく8.3\,mである（\ref{sec:patherr_result}項）．先端の欠落の割合はR1とB1の計測値23\,\%であり，上限速度を変えた6本の0.0〜5.4\,\%とは異なる．欠落の割合を5\,\%にした影響を含め，これらの違いの影響は\ref{sec:sil_sens}節で示す（付録のTable~\ref{tab:sens_cond}）．青コースの経路選択地点では，経路生成のモデルは，経路選択の指示と同時に分岐側の車線中心を出力する．局所経路計画は実装のまま動く．経路選択の指示は，分岐ノードから20\,m以内で出し，旋回が60$^\circ$に達すると直進に戻す．雑音を加えない理想的な経路生成は，比較の条件として設定でき，\ref{sec:ablation}節で用いる．
 
-シミュレーションのコースは，車線中心の点列（間隔約0.2\,m）で与え，周長は赤258.6\,m，青255.4\,mである．Fig.~\ref{fig:sim_course}に，コースを実車の2周目のGNSS軌跡と重ねて示す．この軌跡は，赤はR40，青は付録\ref{app:repeat}に示す位置合わせ用の青コースの走行のものである．Fig.~\ref{fig:sim_course}の色の線は点列で与えた車線中心，灰色の線は実車の2周目のGNSS軌跡を回転と並進だけで位置合わせしたもの，目盛りは50\,mごとの走行距離である．(a)に信号停止線，(b)にカーブの比較に用いるカーブ区間と経路選択の指示の位置を示す．
+シミュレーションのコースは，車線中心の点列（間隔約0.2\,m）で与え，周長は赤258.6\,m，青255.4\,mである．Fig.~\ref{fig:sim_course}に，コースを実車の2周目のGNSS軌跡と重ねて示す．この軌跡は，赤はR40，青は付録\ref{app:repeat}に示す位置合わせ用の青コースの走行のものである．Fig.~\ref{fig:sim_course}の色の線は点列で与えた車線中心，灰色の線は実車の2周目のGNSS軌跡を回転と並進だけで位置合わせしたもの，目盛りは50\,mごとの走行距離である．(a)に信号停止線，(b)にカーブの比較に用いるカーブ区間（灰色の帯）と経路選択の指示の位置を示す．
 
 GNSS軌跡の各点からコースの点列までの最近点距離の二乗平均平方根（RMS）は，赤で0.51\,m，青で0.98\,mである．シミュレーションの走行距離$s$は車線中心の点列に沿った距離であり，始点が実車と異なるため，同じ地点でも実車の$s$（Fig.~\ref{fig:course_s}）と値が異なる．青コースの分岐カーブと交差点カーブは，実車の位置合わせに用いた周の$s=131$〜149\,m，182〜201\,mに対し，シミュレーションでは$s=116$〜134\,m，167〜186\,mである．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/sim_course.pdf}
-  \caption[Courses of the simulation]{Courses of the simulation (a: red course, b: blue course)}
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/sim_course_a.pdf}
+    \subcaption{Red course}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/sim_course_b.pdf}
+    \subcaption{Blue course}
+  \end{subfigure}
+  \caption{Simulation courses overlaid with real GNSS trajectories}
   \label{fig:sim_course}
 \end{figure}
 
@@ -52,42 +63,62 @@ GNSS軌跡の各点からコースの点列までの最近点距離の二乗平�
 
 \section{シミュレーションの設定値}
 \label{sec:params_sim}
-シミュレーションの設定値をTable~\ref{tab:params_sim}と付録のTable~\ref{tab:params_sim2}に示す．標準構成は，上限速度を変えた6本の走行の構成である．標準構成のその他の項目は，Table~\ref{tab:params}と付録のTable~\ref{tab:params2}，\ref{tab:params3}に示す実車の値と同じである．モビリティのモデルの値は走行試験Aの同定値であり，経路生成と検出のモデルの値はR1とB1から同定した値である．Remarksの列に，同定値の出典と，同定できなかった値（仮定値）を示す．仮定値と，走行試験Bの同定値は，\ref{sec:sil_sens}節で変えて影響を示す．
+シミュレーションの設定値をTable~\ref{tab:params_sim}と付録のTable~\ref{tab:params_sim2}と\ref{tab:params_sim3}に示す．標準構成は，上限速度を変えた6本の走行の構成である．標準構成のその他の項目は，Table~\ref{tab:params}と付録のTable~\ref{tab:params2}，\ref{tab:params3}に示す実車の値と同じである．モビリティのモデルの値は走行試験Aの同定値であり，経路生成と検出のモデルの値はR1とB1から同定した値である．Sourceの列に，同定値（Identified）の出典と，同定できなかった値（Assumed）を示す．仮定値と，走行試験Bの同定値は，\ref{sec:sil_sens}節で変えて影響を示す．
 
 \begin{table}[!htbp]
   \centering
   \caption{Parameters of the simulation}
   \label{tab:params_sim}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.85}\begin{tabular}{L{6.2cm}L{3.6cm}L{4.8cm}}
-    \toprule
-    Item & Value & Remarks \\
-    \midrule
-    \multicolumn{3}{l}{\textbf{Standard setting} (the six runs with different upper speed limits)} \\
-    Path following & MPC (with longitudinal PID control) & Table~\ref{tab:params2} in the appendix \\
-    Lateral acceleration limit $a_{y,\max}$ & 2.0\,m/s$^2$ & Table~\ref{tab:params}, \ref{tab:runs} \\
-    Longitudinal acceleration limit $a_{x,\max}$ & 3.0\,m/s$^2$ & Table~\ref{tab:params} \\
-    Route-command speed limit & 4.0\,m/s (blue course) & Table~\ref{tab:params} \\
-    Stop deceleration $a_{\mathrm{stop}}$ and its maximum & 3.0\,m/s$^2$, 4.0\,m/s$^2$ & Table~\ref{tab:params}, \ref{tab:runs} \\
-    Lateral acceleration of the steering limit $a_{\mathrm{lim}}$ & 3.0\,m/s$^2$ & Table~\ref{tab:params3} in the appendix \\
-    Upper speed limit $v_{\mathrm{cap}}$ & 4.0, 5.0, 6.0\,m/s & \\
-    \midrule
-    \multicolumn{3}{l}{\textbf{Vehicle model} (Section~\ref{sec:sil_vehicle})} \\
-    Speed time constant $\tau_v$ & 0.21\,s & Identified value (driving test A, Table~\ref{tab:ident}) \\
-    Speed steady-state gain $K_v$ & 0.98 & Identified value (driving test A, Table~\ref{tab:ident}) \\
-    Speed dead time $T_v$ & 0.05\,s & Assumed value. The sum $T_v+\tau_v$ is 0.26\,s (identified value: A 0.21\,s, B 0.30--0.33\,s) \\
-    Acceleration limit, deceleration limit & 4.0\,m/s$^2$, 4.0\,m/s$^2$ & Confirmed performance (Table~\ref{tab:phys}) \\
-    Steering time constant $\tau_\delta$ & 0.23\,s & Identified value (driving test A, Table~\ref{tab:ident2} in the appendix) \\
-    Steering gain $K_\delta$ & 0.96 & Identified value (driving test A, Table~\ref{tab:ident2} in the appendix) \\
-    Steering dead time $T_\delta$ & 0.05\,s & Assumed value (acceptable range of the identification 0--0.06\,s) \\
-    Lateral acceleration at the friction limit $a_\mu$ & 6.0\,m/s$^2$ & Assumed value (confirmed performance 4.8\,m/s$^2$) \\
-    Speed below which the wheel speed reads zero & Below 0.25\,m/s & Below 19\,rpm per wheel on the real vehicle \\
-    Wheelbase $L$, update rate & 0.733\,m, 100\,Hz & Vehicle dimension \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|L{5.6cm}|C{4.8cm}|L{4.0cm}|}
+    \hline
+    Item & Value & Source \\
+    \hline
+    \multicolumn{3}{|l|}{\textbf{Standard setting} (the six runs with different upper speed limits)} \\
+    \hline
+    Path following & MPC (with longitudinal PID control) & Table~\ref{tab:params2b} \\
+    \hline
+    Lateral acceleration limit $a_{y,\max}$ [m/s$^2$] & 2.0 & Table~\ref{tab:params}, \ref{tab:runs} \\
+    \hline
+    Longitudinal acceleration limit $a_{x,\max}$ [m/s$^2$] & 3.0 & Table~\ref{tab:params} \\
+    \hline
+    Route-command speed limit [m/s] & 4.0 (blue course) & Table~\ref{tab:params} \\
+    \hline
+    Stop deceleration $a_{\mathrm{stop}}$ and its maximum [m/s$^2$] & 3.0, 4.0 & Table~\ref{tab:params}, \ref{tab:runs} \\
+    \hline
+    Lateral acceleration of the steering limit $a_{\mathrm{lim}}$ [m/s$^2$] & 3.0 & Table~\ref{tab:params3} \\
+    \hline
+    Upper speed limit $v_{\mathrm{cap}}$ [m/s] & 4.0, 5.0, 6.0 & --- \\
+    \hline
+    \multicolumn{3}{|l|}{\textbf{Vehicle model} (Section~\ref{sec:sil_vehicle})} \\
+    \hline
+    Speed time constant $\tau_v$ [s] & 0.21 & Identified, Table~\ref{tab:ident} \\
+    \hline
+    Speed steady-state gain $K_v$ & 0.98 & Identified, Table~\ref{tab:ident} \\
+    \hline
+    Speed dead time $T_v$ [s] & 0.05 & Assumed \\
+    \hline
+    Acceleration limit, deceleration limit [m/s$^2$] & 4.0, 4.0 & Confirmed, Table~\ref{tab:phys} \\
+    \hline
+    Steering time constant $\tau_\delta$ [s] & 0.23 & Identified, Table~\ref{tab:ident2} \\
+    \hline
+    Steering gain $K_\delta$ & 0.96 & Identified, Table~\ref{tab:ident2} \\
+    \hline
+    Steering dead time $T_\delta$ [s] & 0.05 & Assumed \\
+    \hline
+    Lateral acceleration at the friction limit $a_\mu$ [m/s$^2$] & 6.0 & Assumed \\
+    \hline
+    Speed below which the wheel speed reads zero [m/s] & 0.25 & Real vehicle, Table~\ref{tab:sensors} \\
+    \hline
+    Wheelbase $L$ [m] & 0.733 & Vehicle dimension \\
+    \hline
+    Update rate of the vehicle model [Hz] & 100 & Assumed \\
+    \hline
+  \end{tabular}
 \end{table}
 
-並進速度と操舵の値は，Table~\ref{tab:ident}と付録のTable~\ref{tab:ident2}のDriving test Aの列の値である．シミュレーションの並進速度のモデルは，指令値を入力として加速と減速の上限を持つ構造であり，この構造で上限を同時に同定したのは走行試験Aだけである．走行試験Bの値の一部を用いた結果は\ref{sec:sil_sens}節に示す．並進速度のむだ時間は，同定では和$T_v+\tau_v$のみが確定する（Table~\ref{tab:ident}）ため，小ステップの同定範囲（0.19〜0.27\,s）に和が入る0.05\,sとした．操舵のむだ時間は，同定の許容範囲（0〜0.06\,s）内の値とした．摩擦限界の横加速度は，走行試験で確認できた4.8\,m/s$^2$（Table~\ref{tab:phys}）より大きい仮定値であり，これを超える部分は曲がれないものとする．撮影から目標経路が出力されるまでの遅延は，シミュレーションでは各処理の周期による遅れが加わるため，実車より遅れが大きい側の設定である．画角は，カメラの水平画角110$^\circ$に対する半角55$^\circ$であり，信号とコーンの検出にだけ適用する．
+並進速度と操舵の値は，Table~\ref{tab:ident}と付録のTable~\ref{tab:ident2}のDriving test Aの列の値である．シミュレーションの並進速度のモデルは，指令値を入力として加速と減速の上限を持つ構造であり，この構造で上限を同時に同定したのは走行試験Aだけである．走行試験Bの値の一部を用いた結果は\ref{sec:sil_sens}節に示す．並進速度のむだ時間は，同定では和$T_v+\tau_v$のみが確定する（Table~\ref{tab:ident}）ため，小ステップの同定範囲（0.19〜0.27\,s）に和が入る0.05\,sとした．和$T_v+\tau_v$は0.26\,sであり，同定値は走行試験Aが0.21\,s，走行試験Bが0.30〜0.33\,sである．操舵のむだ時間は，同定の許容範囲（0〜0.06\,s）内の値とした．摩擦限界の横加速度は，走行試験で確認できた4.8\,m/s$^2$（Table~\ref{tab:phys}）より大きい仮定値であり，これを超える部分は曲がれないものとする．撮影から目標経路が出力されるまでの遅延は，シミュレーションでは各処理の周期による遅れが加わるため，実車より遅れが大きい側の設定である．画角は，カメラの水平画角110$^\circ$に対する半角55$^\circ$であり，信号とコーンの検出にだけ適用する．
 
 \section{実車との比較}
 \label{sec:sil_validity}
@@ -95,44 +126,65 @@ GNSS軌跡の各点からコースの点列までの最近点距離の二乗平�
 
 比較には，許容幅と判定幅の2つの幅を用いる．許容幅は，項目ごとに，シミュレーションの平均と実車の値の差が一致かどうかを判定する幅であり，静止発進を含まない2周目以降の周ごとの値の幅（周ごとの最大と最小の差）とする．2周目以降の完全な周が2周ある走行は，赤コースではR60，青コースではB60aだけであり，R60の幅を赤の3条件に，B60aの幅を青の3条件に用いる．青コースでは，同じ条件でもう1本ずつ行った走行の2周目の値の差（付録\ref{app:repeat}）がこれより大きいときは，その差を許容幅とする．付録\ref{app:repeat}の走行の値は，比較の相手となる実車の値や判定幅には用いず，許容幅の設定にだけ用いる．判定幅は，上限速度を変えたときのラップタイムの変化のシミュレーションと実車の差の最大であり，\ref{sec:sil_sens}節以降で，条件間のラップタイムの差がシミュレーションと実車の差を超えるかを判断するのに用いる．設定値や要素を変えたときにもこの幅を用いることは，その変化のシミュレーションと実車の誤差が，上限速度を変えたときと同じ大きさであることを仮定している．
 
-2周目の項ごとの差をFig.~\ref{fig:sim_terms}に，上限速度を変えたときの変化をTable~\ref{tab:sim_change}に，ラップタイムをFig.~\ref{fig:sim_laptime}に，項目ごとの一致数と差の範囲を付録のTable~\ref{tab:sim_verdict}に示す．Fig.~\ref{fig:sim_terms}は，上限速度4.0，5.0，6.0\,m/sの2周目の項ごとの差（シミュレーション$-$実車）であり，丸はシミュレーションの試行の平均，棒は標準偏差，灰色の帯は項目ごとの許容幅である．Fig.~\ref{fig:sim_laptime}の丸はシミュレーションの平均であり，完走した試行の範囲（細い棒）と標準偏差（太い棒）を添え，四角は実車である．(a)の赤コースは各周に信号停止がある．
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.95\textwidth]{images/sim_terms_vs_real.pdf}
-  \caption[Differences between the simulation and the real runs by term (plot)]{Differences between the simulation and the real runs by term (a: red course, b: blue course)}
-  \label{fig:sim_terms}
-\end{figure}
+2周目のラップタイムをTable~\ref{tab:sim_lap}に，上限速度を変えたときの変化をTable~\ref{tab:sim_change}に，2周目の項ごとの差を付録のTable~\ref{tab:sim_terms_cond}に，項目ごとの一致数と差の範囲を付録のTable~\ref{tab:sim_verdict}に示す．Table~\ref{tab:sim_lap}は，シミュレーションの完走した試行の平均と標準偏差，実車の値，差（シミュレーション$-$実車），実車の値に対する差の割合，許容幅であり，赤コースは各周に信号停止がある走行の値と，信号停止の時間を除いた値を示す．付録のTable~\ref{tab:sim_terms_cond}は，上限速度4.0，5.0，6.0\,m/sの2周目の項ごとの差であり，許容幅の外にある差に網掛けをした．
 
 \begin{table}[!htbp]
   \centering
-  \caption[Change of the lap time of the second lap with the upper speed limit]{Change of the lap time of the second lap with the upper speed limit, simulation versus real runs}
-  \label{tab:sim_change}
+  \caption{Lap time of lap 2, simulation and real runs}
+  \label{tab:sim_lap}
   \small
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{llrrr}
-    \toprule
-    Course & Case & 4.0$\to$5.0\,m/s & 5.0$\to$6.0\,m/s & 4.0$\to$6.0\,m/s \\
-    \midrule
-    Red & Simulation & $-$13.03 & $-$7.52 & $-$20.56 \\
-     & Real runs (excluding the signal stop time) & $-$12.74 & $-$7.58 & $-$20.32 \\
-     & Difference (simulation $-$ real) & $-$0.30 & +0.06 & $-$0.24 \\
-    \addlinespace[3pt]
-    Blue & Simulation & $-$9.25 & $-$4.79 & $-$14.05 \\
-     & Real runs & $-$9.92 & $-$5.78 & $-$15.69 \\
-     & Difference (simulation $-$ real) & +0.66 & +0.99 & +1.65 \\
-    \bottomrule
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{|L{2.2cm}|c|c|c|c|c|c|}
+    \hline
+    Course & \makecell{Upper speed\\limit [m/s]} & \makecell{Simulation\\mean$\pm$SD (trials)} & Real runs & \makecell{Difference\\{[s]}} & \makecell{Difference\\{[\%]}} & \makecell{Tolerance\\{[s]}} \\
+    \hline
+    Red & 4.0 & 75.97$\pm$0.61 (23) & 77.41 & $-$1.44 & $-$1.86 & 1.48 \\
+    \hline
+    Red & 5.0 & 63.84$\pm$0.74 (26) & 62.68 & +1.16 & +1.85 & 1.48 \\
+    \hline
+    Red & 6.0 & 56.40$\pm$0.78 (23) & 57.06 & $-$0.66 & $-$1.15 & 1.48 \\
+    \hline
+    Red$^{*}$ & 4.0 & 65.88$\pm$0.02 (23) & 65.63 & +0.25 & +0.38 & 0.73 \\
+    \hline
+    Red$^{*}$ & 5.0 & 52.80$\pm$0.08 (26) & 52.89 & $-$0.09 & $-$0.17 & 0.73 \\
+    \hline
+    Red$^{*}$ & 6.0 & 45.19$\pm$0.15 (23) & 45.31 & $-$0.13 & $-$0.28 & 0.73 \\
+    \hline
+    Blue & 4.0 & 66.20$\pm$0.13 (30) & 66.45 & $-$0.26 & $-$0.39 & 0.59 \\
+    \hline
+    Blue & 5.0 & 56.99$\pm$0.14 (30) & 56.54 & +0.45 & +0.80 & 0.59 \\
+    \hline
+    Blue & 6.0 & 52.18$\pm$0.23 (30) & 50.76 & \textbf{+1.42} & \textbf{+2.81} & 1.51 \\
+    \hline
   \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{Values in seconds.}
+  \tblnote{Values in seconds except the percentages. Difference: simulation $-$ real, and the same difference divided by the real value in percent. $^{*}$Excluding the signal stop time. Bold: outside the lap-to-lap width of B60a (0.59\,s) and inside the tolerance (1.51\,s).}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{table}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/sim_laptime.pdf}
-  \caption[Lap time of the second lap in the simulation and the real runs]{Lap time of the second lap in the simulation and the real runs (a: red course, b: blue course)}
-  \label{fig:sim_laptime}
-\end{figure}
+  \caption{Change of the lap-2 time with the upper speed limit}
+  \label{tab:sim_change}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{|l|l|c|c|c|}
+    \hline
+    Course & Case & 4.0$\to$5.0\,m/s & 5.0$\to$6.0\,m/s & 4.0$\to$6.0\,m/s \\
+    \hline
+    Red & Simulation & $-$13.03 & $-$7.52 & $-$20.56 \\
+    \hline
+    Red & Real runs & $-$12.74 & $-$7.58 & $-$20.32 \\
+    \hline
+    \rowcolor{shadeB}Red & Difference & $-$0.30 & +0.06 & $-$0.24 \\
+    \hline
+    Blue & Simulation & $-$9.25 & $-$4.79 & $-$14.05 \\
+    \hline
+    Blue & Real runs & $-$9.92 & $-$5.78 & $-$15.69 \\
+    \hline
+    \rowcolor{shadeB}Blue & Difference & +0.66 & +0.99 & +1.65 \\
+    \hline
+  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \tblnote{Values in seconds. Difference: simulation $-$ real. The red real runs exclude the signal stop time. Gray rows: the difference. The simulation values are from the two-lap standard setting without signal stops, a trial set different from that of Table~\ref{tab:sim_lap}, so the differences cannot be computed from the values in Table~\ref{tab:sim_lap}.}
+\end{table}
 
-2周目のラップタイムは，6条件とも許容幅の内側にあり，信号停止の時間を除いた赤のラップタイムも3条件とも許容幅（0.73\,s）の内側にあった．赤コースでは，信号停止の時間を除いたラップタイムの一致を主に用いる．青の6.0\,m/sの差$+1.42$\,sは，B60aの周ごとの幅0.59\,sの外にあり，付録\ref{app:repeat}に基づく許容幅1.51\,sの内側にあったため，一致とした．ただし，この絶対値の一致は，項どうしの打ち消しを含んでいた（Fig.~\ref{fig:sim_terms}）．青の6.0\,m/sでは，$T_{\mathrm{phys}}$の$-0.94$\,s（周長が4.9\,m短い）と$\Delta T_{\mathrm{track}}$の$+2.37$\,sが打ち消し合った．経路と速度の追従による時間差（\ref{sec:decomp_aggregation}節）は，6条件とも許容幅の外にあり，シミュレーションの方が大きかった．
+2周目のラップタイムは，6条件とも許容幅の内側にあり（Table~\ref{tab:sim_lap}），信号停止の時間を除いた赤のラップタイムも3条件とも許容幅（0.73\,s）の内側にあった．実車の値に対する差の割合は，赤で$-1.9$〜$+1.9$\,\%，信号停止の時間を除いた赤で$-0.3$〜$+0.4$\,\%，青で$-0.4$〜$+2.8$\,\%であった．赤コースでは，信号停止の時間を除いたラップタイムの一致を主に用いる．青の6.0\,m/sの差$+1.42$\,sは，B60aの周ごとの幅0.59\,sの外にあり，付録\ref{app:repeat}に基づく許容幅1.51\,sの内側にあったため，一致とした．ただし，この絶対値の一致は，項どうしの打ち消しを含んでいた（付録のTable~\ref{tab:sim_terms_cond}）．青の6.0\,m/sでは，$T_{\mathrm{phys}}$の$-0.94$\,s（周長が4.9\,m短い）と$\Delta T_{\mathrm{track}}$の$+2.37$\,sが打ち消し合った．経路と速度の追従による時間差（\ref{sec:decomp_aggregation}節）は，6条件とも許容幅の外にあり，シミュレーションの方が大きかった．
 
 上限速度を変えたときのラップタイムの変化は，シミュレーションと実車で，赤で0.3\,s以内，青で1.65\,s以内の差で一致した（Table~\ref{tab:sim_change}）．赤コースの実車で信号停止の時間を除かない場合の4.0から6.0\,m/sの変化は$-20.35$\,sである．4.0から6.0\,m/sに上げたときの変化は，青でシミュレーション$-14.05$\,s，実車$-15.69$\,s，赤でシミュレーション$-20.56$\,s，実車$-20.32$\,s（信号停止の時間を除く）であり，最大の差は青の1.65\,sであった．周長の違いのような，条件によらない偏りは，条件間の差では消える．この最大の差を切り上げた1.7\,sを判定幅とする．Kadianら\cite{kadian2020}は，シミュレーションと実機の成功率などの指標を比べて予測性を検証しているが，本研究は，条件を変えたときのラップタイムの変化を，シミュレーションと実車で比べた．
 
@@ -144,21 +196,21 @@ GNSS軌跡の各点からコースの点列までの最近点距離の二乗平�
 
 速度の追従による時間差$\Delta T_{\mathrm{track}}$は，6条件とも一致しなかった．5.0，6.0\,m/sの4条件では符号が逆であり，実車は負で，減速しきれずにカーブへ入ることに当たる（\ref{sec:decomp_result}節）．シミュレーションは正であった．青の6.0\,m/sでは，実車が$-2.04$\,s，シミュレーションが$+0.33$\,sであった．これに対応して，横加速度が2.0\,m/s$^2$を超える時間は，6.0\,m/sでシミュレーションが赤2.57\,s，青2.94\,s（1周あたり）で，実車（8.95，10.26\,s）の約3割であり，青6.0\,m/sの最大$a_y$もシミュレーションが小さかった．実車との比較に用いた試行の2周目で，シミュレーションは2.70，実車は3.35\,m/s$^2$である．シミュレーションのコースの周長は，実車の2周目の周長より2.2〜4.9\,m短く，$T_{\mathrm{phys}}$が0.4〜0.9\,s小さかった．
 
-$\Delta T_{\mathrm{track}}$の符号が逆になる原因を，青コース6.0\,m/sのカーブ進入の減速で切り分けた．カーブ進入の減速とは，計画速度が1\,s以内に1.5\,m/s以上下がる事象であり，実車16件，シミュレーション202件を対象とした（Fig.~\ref{fig:sim_track_sign}）．Fig.~\ref{fig:sim_track_sign}の(a)は実車の1回の進入と，実車の計画で駆動したモビリティのモデルであり，(b)は減速の開始に揃えた進入の平均である．実車の記録した計画（参照速度と参照加速度）を入力にして，縦方向のPID制御（実装と同じ論理）とモビリティのモデルだけを回すと，減速中に車輪速が参照速度を上回る量（正の部分の平均）は0.47\,m/sで，実車の0.46\,m/sと一致した．並進速度のモデルを走行試験Bの値にしても0.48\,m/sであった．モビリティのモデルと縦方向の制御は原因ではなく，計画の違いが関わる（\ref{chap:conclusion}章の今後の課題）．実車の参照速度は減速の前に4.2〜6.0\,m/sの間で階段状に変動したのに対し，シミュレーションの参照速度は滑らかであり，減速中に車輪速が参照速度を上回る量は0.17\,m/sであった．揺らぎの大きさを1.5倍にした条件の結果は\ref{sec:sil_sens}節に示す．
+$\Delta T_{\mathrm{track}}$の符号が逆になる原因を，青コース6.0\,m/sのカーブ進入の減速で切り分けた．カーブ進入の減速とは，計画速度が1\,s以内に1.5\,m/s以上下がる事象であり，実車16件，シミュレーション202件を対象とした（Fig.~\ref{fig:sim_track_sign}）．Fig.~\ref{fig:sim_track_sign}は，減速の開始に揃えた進入の平均であり，横軸は減速の開始からの時間である．事象ごとの走行距離が異なるため，横軸は距離にしなかった．青い線が車輪速，灰色の線が参照速度であり，太い実線が実車，細い破線がシミュレーションである．灰色の帯は，実車の参照速度が下がる区間（1.5\,s）である．実車の記録した計画（参照速度と参照加速度）を入力にして，縦方向のPID制御（実装と同じ論理）とモビリティのモデルだけを回すと，減速中に車輪速が参照速度を上回る量（正の部分の平均）は0.47\,m/sで，実車の0.46\,m/sと一致した．並進速度のモデルを走行試験Bの値にしても0.48\,m/sであった．モビリティのモデルと縦方向の制御は原因ではなく，計画の違いが関わる（\ref{chap:conclusion}章の今後の課題）．実車の参照速度は減速の前に4.2〜6.0\,m/sの間で階段状に変動したのに対し，シミュレーションの参照速度は滑らかであり，減速中に車輪速が参照速度を上回る量は0.17\,m/sであった．揺らぎの大きさを1.5倍にした条件の結果は\ref{sec:sil_sens}節に示す．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/sim_track_sign.pdf}
-  \caption[Speed at curve entries of the blue course at 6.0\,m/s in the real runs and the simulation]{Speed at the deceleration before the curves of the blue course at 6.0\,m/s (a: one real entry, b: mean)}
+  \includegraphics[width=0.75\textwidth]{images/sim_track_sign.pdf}
+  \caption{Wheel speed and reference speed at curve-entry deceleration, blue course, 6.0\,m/s (blue: wheel speed, gray: reference speed, thick solid lines: real, thin dashed lines: simulation, gray band: planned deceleration)}
   \label{fig:sim_track_sign}
 \end{figure}
 
-信号停止（Fig.~\ref{fig:sim_stop}）では，信号が青に変わるまでの時間が入力であるため，静止の時間は比較の対象から外し，減速，低速接近，再発進を比べた．Fig.~\ref{fig:sim_stop}は，信号停止の車輪速を，停止点の最初の発行からの時間に対して示し，細い青線がシミュレーションの停止1回ごと，赤線が実車の各3回の停止である．上限速度6.0\,m/sの減速（4.3\,s）と再発進（実車2.5\,s，シミュレーション2.9\,s）は近かったが，低速接近は再現されなかった．上限速度4.0\,m/sでは，実車R40の3.1\,s（2.5〜3.8\,s）に対し，シミュレーションは0.3\,s（0.1〜2.2\,s）であった．
+信号停止（Fig.~\ref{fig:sim_stop}）では，信号が青に変わるまでの時間が入力であるため，静止の時間は比較の対象から外し，減速，低速接近，再発進を比べた．Fig.~\ref{fig:sim_stop}は，赤コースの上限速度4.0\,m/sの信号停止の車輪速を，停止点の最初の発行からの時間に対して示し，薄い線がシミュレーションの停止1回ごと，四角つきの線が実車R40の3回の停止である．減速と再発進は近く，低速接近は再現されなかった．上限速度6.0\,m/sの停止でも，減速は4.3\,s，再発進は実車2.5\,s，シミュレーション2.9\,sで近かった．上限速度4.0\,m/sでは，実車R40の3.1\,s（2.5〜3.8\,s）に対し，シミュレーションは0.3\,s（0.1〜2.2\,s）であった．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/sim_stop_wave.pdf}
-  \caption[Wheel speed at the signal stop in the simulation and the real runs]{Wheel speed at the signal stop in the simulation and the real runs versus the time from the first issue of the stop point}
+  \includegraphics[width=0.75\textwidth]{images/sim_stop_wave.pdf}
+  \caption{Wheel speed at the signal stop, red course, 4.0\,m/s}
   \label{fig:sim_stop}
 \end{figure}
 
@@ -170,14 +222,46 @@ $\Delta T_{\mathrm{track}}$の符号が逆になる原因を，青コース6.0\,
 
 \section{仮定値と同定値の影響}
 \label{sec:sil_sens}
-Table~\ref{tab:params_sim}の仮定値と，走行試験Aと走行試験Bで異なる同定値が，ラップタイムと\ref{sec:sil_validity}節で一致しなかった量に与える影響を，値を項目ごとに変えて調べる．並進速度のモデルは3つの値を同時に変える．出力には，ラップタイムのほか，$\Delta T_{\mathrm{track}}$と，横加速度が2.0\,m/s$^2$を超える時間を加える．走行は，青コースと赤コースの上限速度6.0\,m/sで，信号停止を含まない2周，各条件10試行とし，標準構成の同じ乱数の10試行と比べる．6.0\,m/sは，設定値の中で最も上限速度が高い条件である．対応のある差で比べる．付録のTable~\ref{tab:sens_cond}に変える項目を，結果をFig.~\ref{fig:sim_sens}に示す．Fig.~\ref{fig:sim_sens}は，上限速度6.0\,m/sで各パラメータを変えた結果（10試行）であり，左は標準構成に対するラップタイムの差，中央は1周あたりの横加速度が2.0\,m/s$^2$を超える時間，右は$\Delta T_{\mathrm{track}}$である．
+Table~\ref{tab:params_sim}の仮定値と，走行試験Aと走行試験Bで異なる同定値が，ラップタイムと\ref{sec:sil_validity}節で一致しなかった量に与える影響を，値を項目ごとに変えて調べる．並進速度のモデルは3つの値を同時に変える．出力には，ラップタイムのほか，$\Delta T_{\mathrm{track}}$と，横加速度が2.0\,m/s$^2$を超える時間を加える．走行は，青コースと赤コースの上限速度6.0\,m/sで，信号停止を含まない2周，各条件10試行とし，標準構成の同じ乱数の10試行と比べる．6.0\,m/sは，設定値の中で最も上限速度が高い条件である．対応のある差で比べる．付録のTable~\ref{tab:sens_cond}に変える項目を，結果をTable~\ref{tab:sim_sens}に示す．Table~\ref{tab:sim_sens}は，上限速度6.0\,m/sで各パラメータを変えた結果（10試行）であり，標準構成に対する，ラップタイムの差，1周あたりの横加速度が2.0\,m/s$^2$を超える時間の差，$\Delta T_{\mathrm{track}}$の差を赤コースと青コースについて示す．
 
-\begin{figure}[!htbp]
+\begin{table}[!htbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/sim_sens.pdf}
-  \caption[Effect of the assumed and identified values]{Effect of the assumed and identified values on the lap time, the time above 2.0\,m/s$^2$, and $\Delta T_{\mathrm{track}}$}
-  \label{fig:sim_sens}
-\end{figure}
+  \caption{Effect of the assumed and identified values, 6.0\,m/s}
+  \label{tab:sim_sens}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{|L{4.6cm}|C{1.35cm}|C{1.35cm}|C{1.35cm}|C{1.35cm}|C{1.35cm}|C{1.35cm}|}
+    \hline
+    & \multicolumn{2}{c|}{Lap time [s]} & \multicolumn{2}{c|}{\makecell{Time with $a_y>2.0$\,m/s$^2$\\{[s/lap]}}} & \multicolumn{2}{c|}{$\Delta T_{\mathrm{track}}$ [s]} \\
+    \hline
+    Condition & Red & Blue & Red & Blue & Red & Blue \\
+    \hline
+    Speed model (driving test B) & $-$0.34 & $-$0.11 & +0.36 & $-$0.31 & $-$0.31 & $-$0.16 \\
+    \hline
+    Speed dead time 0\,s & $-$0.11 & $-$0.09 & +0.18 & $-$0.37 & $-$0.08 & +0.09 \\
+    \hline
+    Speed dead time 0.10\,s & $-$0.04 & +0.09 & $-$0.15 & $-$0.19 & +0.04 & +0.06 \\
+    \hline
+    Steering dead time 0\,s & 0.00 & $-$0.12 & $-$0.29 & $-$0.48 & +0.09 & +0.09 \\
+    \hline
+    Steering dead time 0.10\,s & $-$0.01 & +0.12 & +0.15 & +0.25 & $-$0.09 & $-$0.07 \\
+    \hline
+    Image-to-path latency 0.14\,s & +0.03 & $-$0.59 & $-$0.08 & +0.68 & +0.07 & +0.04 \\
+    \hline
+    Frame-to-frame correlation 0.3/0.3 & +0.10 & +0.08 & $-$0.14 & $-$0.37 & $-$0.20 & $-$0.16 \\
+    \hline
+    Frame-to-frame correlation 0.9/0.9 & $-$0.24 & $-$0.12 & +0.38 & $-$0.25 & +0.07 & +0.13 \\
+    \hline
+    Fluctuation magnitude $\times$1.5 & +0.85 & +0.54 & +0.12 & +0.01 & $-$0.55 & $-$0.64 \\
+    \hline
+    Tip dropout ratio 5\,\% & $-$0.06 & $-$0.01 & $-$0.05 & $-$0.20 & 0.00 & +0.07 \\
+    \hline
+    Friction limit 4.8\,m/s$^2$ & $-$0.03 & $-$0.04 & +0.05 & $-$0.34 & $-$0.03 & +0.06 \\
+    \hline
+    Recognition distance 8.3\,m & +0.23 & +0.11 & $-$0.18 & +0.04 & $-$0.04 & $-$0.08 \\
+    \hline
+  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \tblnote{Paired differences from the standard setting (same random numbers, 10 trials). Lap time and $\Delta T_{\mathrm{track}}$ in seconds, time with $a_y>2.0$\,m/s$^2$ in seconds per lap.}
+\end{table}
 
 9項目の12通りの変更を赤と青で行った24条件の全試行が完走し，全試行の最大横偏差は0.64\,m以下であった．摩擦限界の横加速度に達した試行は，摩擦限界を4.8\,m/s$^2$にした条件を含め，0試行であった．ラップタイムの標準構成との差は，すべて1\,s未満であり，判定幅（1.7\,s）より小さかった．0.6\,sを超えたのは，揺らぎの大きさ1.5倍の赤（$+0.85$\,s）だけであり，青（$+0.54$\,s）がこれに近かった．その他の項目の差は，後述する遅延の条件を除いて0.35\,s以内であった．遅延の条件は，撮影から目標経路が出力されるまでの遅延を，0.07\,sから0.14\,sにした条件である．標準構成の0.07\,sは，実車の撮影から最初の指令値までの平均0.069\,s（\ref{sec:ident_lap}項）に合わせた値であり，実車の撮影から目標経路までの約0.01\,sより遅れが大きい側の設定である．遅延を長くした条件のラップタイムの差は，青で$-0.59$\,s，赤で$+0.03$\,sであり，赤青とも判定幅より小さく，以降の比較には影響しない．
 
@@ -187,14 +271,36 @@ Table~\ref{tab:params_sim}の仮定値と，走行試験Aと走行試験Bで異�
 
 \section{設定値の効果}
 \label{sec:sil_effect}
-本節では，設定値を変えたときのラップタイムの変化を，閉ループシミュレーションで求める．条件は，標準構成から設定値を1つだけ変えたものとし，信号停止を含まない2周を各条件30試行走行させ，2周目のラップタイムを用いる．Fig.~\ref{fig:sim_settings}に，標準構成，横加速度の上限を変えた条件，経路選択時の速度抑制を外した条件のラップタイムを示す．Fig.~\ref{fig:sim_settings}は，(a)赤コースでは標準構成（$a_{y,\max}=2.0$\,m/s$^2$）と$a_{y,\max}=3.0$\,m/s$^2$を，(b)青コースではこの2条件に加えて経路選択時の速度抑制の除去を5.0，6.0\,m/sで走行させた結果であり，棒は試行の範囲，×印は信号停止の時間を除いた実車である．$\Delta T_{\mathrm{plan}}$の変化は，\ref{chap:method}章の内訳と同じ速度計画の式（\eqnref{eq:vcurve}，\eqnref{eq:backward}，\eqnref{eq:forward}）を軌跡に当てた計算であり，実車の走行の軌跡で計算し直した値（以下，見積もり）とシミュレーションの値は，同じ計算であるため近く，検証としては扱わない．示すのは，閉ループで，ラップタイムがどれだけ変わるか，他の項（$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}$，$\Delta T_{\mathrm{branch}}$，$\Delta T_{\mathrm{track}}$）がどう動くかである．ラップタイムの変化の大きさは判定幅（1.7\,s）と比べる．
+本節では，設定値を変えたときのラップタイムの変化を，閉ループシミュレーションで求める．条件は，標準構成から設定値を1つだけ変えたものとし，信号停止を含まない2周を各条件30試行走行させ，2周目のラップタイムを用いる．Table~\ref{tab:sim_settings}に，標準構成，横加速度の上限を変えた条件，経路選択時の速度抑制を外した条件のラップタイムを示す．Table~\ref{tab:sim_settings}は，赤コースでは標準構成（$a_{y,\max}=2.0$\,m/s$^2$）と$a_{y,\max}=3.0$\,m/s$^2$を，青コースではこの2条件に加えて経路選択時の速度抑制の除去を5.0，6.0\,m/sで走行させた結果であり，各セルの上段が2周目のラップタイムの平均，下段が標準構成との差である．判定幅（1.7\,s）を超えた差のセルに網掛けをした．実車は，赤コースでは信号停止の時間を除いた値である．$\Delta T_{\mathrm{plan}}$の変化は，\ref{chap:method}章の内訳と同じ速度計画の式（\eqnref{eq:vcurve}，\eqnref{eq:backward}，\eqnref{eq:forward}）を軌跡に当てた計算であり，実車の走行の軌跡で計算し直した値（以下，見積もり）とシミュレーションの値は，同じ計算であるため近く，検証としては扱わない．示すのは，閉ループで，ラップタイムがどれだけ変わるか，他の項（$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}$，$\Delta T_{\mathrm{branch}}$，$\Delta T_{\mathrm{track}}$）がどう動くかである．ラップタイムの変化の大きさは判定幅（1.7\,s）と比べる．
 
-\begin{figure}[!htbp]
+\begin{table}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/sim_settings.pdf}
-  \caption[Lap time of the second lap with the settings changed]{Lap time of the second lap in the simulation with $a_{y,\max}$ raised and the route-command speed limit removed (a: red course, b: blue course)}
-  \label{fig:sim_settings}
-\end{figure}
+  \caption{Lap time of lap 2 with the settings changed, simulation and real runs}
+  \label{tab:sim_settings}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{|l|L{5.2cm}|c|c|c|}
+    \hline
+    \multirow{2}{*}{Course} & \multirow{2}{*}{Condition} & \multicolumn{3}{c|}{Upper speed limit} \\
+    \cline{3-5}
+    & & 4.0\,m/s & 5.0\,m/s & 6.0\,m/s \\
+    \hline
+    Red & Standard setting & 65.96 & 52.93 & 45.40 \\
+    \hline
+    Red & $a_{y,\max}=3.0$\,m/s$^2$ & \sscell{65.96}{0.00} & \sscell{52.77}{$-$0.15} & \sscell{44.12}{$-$1.28} \\
+    \hline
+    Red & Real runs$^{*}$ & 65.63 & 52.89 & 45.31 \\
+    \hline
+    Blue & Standard setting & 66.21 & 56.96 & 52.17 \\
+    \hline
+    Blue & $a_{y,\max}=3.0$\,m/s$^2$ & \sscell{65.20}{$-$1.01} & \sscell{55.45}{$-$1.51} & \cellcolor{shadeA}\sscell{49.41}{$-$2.75} \\
+    \hline
+    Blue & No route-command speed limit & --- & \cellcolor{shadeA}\sscell{54.82}{$-$2.14} & \cellcolor{shadeA}\sscell{49.06}{$-$3.10} \\
+    \hline
+    Blue & Real runs & 66.45 & 56.54 & 50.76 \\
+    \hline
+  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \tblnote{Values in seconds. $^{*}$Excluding the signal stop time. Upper: mean of the completed trials out of 30. Lower: difference from the standard setting. Shaded: the difference exceeds the judgment width (1.7\,s). The condition without the route-command speed limit at 5.0\,m/s has 29 completed trials. The standard setting is run for two laps without the signal stop, so its values differ slightly from those of Table~\ref{tab:sim_lap}, which are for three laps (red: with the signal stop).}
+\end{table}
 
 \subsection{横加速度の上限}
 \label{sec:sil_ay}
@@ -218,62 +324,117 @@ $a_{y,\max}$を上げたときの最大$a_y$は，青の6.0\,m/sで2.79から3.0
 
 分岐カーブの最大$a_y$と最低速度は，信号停止を含まない2周の試行の値であり，実車との比較に用いた試行の値（\ref{sec:sil_validity}節）とは試行が異なる．分岐カーブの最大$a_y$は5.0\,m/sで2.70から2.77，6.0\,m/sで2.53から2.80\,m/s$^2$に増え，最低速度は2.12から2.29，2.09から2.32\,m/sに上がった．完走は，5.0\,m/sで30試行中29（標準構成は30）であり，1試行は周の終端付近で操舵が飽和し，最大横偏差が2.6\,mに達した．6.0\,m/sは30試行すべてが完走した．完走数の95\,\%信頼区間（29/30で0.83〜0.99，30/30で0.89〜1.00）は重なり，完走数の差は述べない．なお，青の6.0\,m/sで$a_{y,\max}$を3.0\,m/s$^2$に上げると，$\Delta T_{\mathrm{branch}}$は1.27\,s増えた．
 
-Fig.~\ref{fig:sim_speed}に，青コース，上限速度6.0\,m/sの2周目について，車線中心の曲率，標準構成と2つの条件の速度，標準構成に対する短縮の累積（30試行の平均）を示す．陰影の帯は，分岐カーブと交差点カーブである．経路選択時の速度抑制を外したときの短縮3.10\,sのうち，2.34\,sは分岐カーブと交差点カーブの間にある右カーブを含む区間で生じた．この区間は$s=134$〜167\,mであり，実車の位置合わせの周では$s=149$〜182\,mに当たり，右カーブ$s=160$〜170\,mを含む．分岐カーブ（$s=116$〜134\,m）で生じる短縮は0.37\,sであった．横加速度の上限を3.0\,m/s$^2$にしたときの短縮2.75\,sは，分岐カーブと交差点カーブ（$s=167$〜186\,m）で合わせて1.31\,sであり，残りはそれ以外のカーブに分かれて生じた．
+Fig.~\ref{fig:sim_speed}に，青コース，上限速度6.0\,m/sの2周目について，上の図に車輪速（30試行の平均），下の図に標準構成に対する短縮の累積$t_{\mathrm{std}}(s)-t_{\mathrm{new}}(s)$（正が標準構成より短い）を，標準構成，経路選択時の速度抑制を外した条件，$a_{y,\max}$を3.0\,m/s$^2$にした条件で示す．灰色の帯は，分岐カーブと交差点カーブであり，下の図の右端の値が短縮3.10\,sと2.75\,sである．経路選択時の速度抑制を外したときの短縮3.10\,sのうち，2.34\,sは分岐カーブと交差点カーブの間にある右カーブを含む区間で生じた．この区間は$s=134$〜167\,mであり，実車の位置合わせの周では$s=149$〜182\,mに当たり，右カーブ$s=160$〜170\,mを含む．分岐カーブ（$s=116$〜134\,m）で生じる短縮は0.37\,sであった．横加速度の上限を3.0\,m/s$^2$にしたときの短縮2.75\,sは，分岐カーブと交差点カーブ（$s=167$〜186\,m）で合わせて1.31\,sであり，残りはそれ以外のカーブに分かれて生じた．
 
-\begin{figure}[!htbp]
+\begin{figure}[!tbp]
   \centering
-  \includegraphics[width=0.9\textwidth]{images/sim_speed_profile.pdf}
-  \caption[Speed and time saved on the blue course at 6.0\,m/s]{Speed and time saved on the blue course at 6.0\,m/s in the simulation (second lap)}
+  \includegraphics[width=0.75\textwidth]{images/sim_speed_time_saved.pdf}
+  \caption{Wheel speed and time saved relative to the standard setting on the blue course at 6.0\,m/s (top: wheel speed, bottom: $t_{\mathrm{std}}(s)-t_{\mathrm{new}}(s)$ with positive values shorter than the standard, gray bands: branch curve and intersection curve, horizontal line: zero)}
   \label{fig:sim_speed}
 \end{figure}
 
 \section{要素の置換}
 \label{sec:ablation}
-標準構成の要素を置き換えた，または外した条件のラップタイムと完走を，標準構成と比べる．標準構成は，\ref{sec:sil_effect}節の標準構成（$a_{y,\max}=2.0$\,m/s$^2$）の試行である．条件をTable~\ref{tab:conditions}に示す．すべての条件を赤コースと青コースの両方に適用する．上限速度は4.0，5.0，6.0\,m/s，走行は信号停止を含まない2周，各条件30試行とし，2周目のラップタイムを用いる．
+標準構成の要素を置き換えた，または外した条件のラップタイムと完走を，標準構成と比べる．標準構成は，\ref{sec:sil_effect}節の標準構成（$a_{y,\max}=2.0$\,m/s$^2$）の試行である．条件をTable~\ref{tab:conditions}に示す．標準構成は，MPC，速度に比例する合流距離（4〜15\,m），3次の平滑化，$a_{y,\max}=2.0$\,m/s$^2$，経路選択時の速度抑制4.0\,m/sである．Pure Pursuitの条件は，MPCをPure Pursuit法に置き換える．Pure Pursuit法は縦方向のPID制御を使わず，参照点の計画速度をそのまま指令する（R1と同じ）ため，横方向と縦方向の制御を同時に変える．2次の平滑化の条件は，3次の平滑化を2次にする．合流距離の固定の条件は，速度に比例する合流距離を15\,mに固定する．この2つの設定は実車の走行では用いていない．併用の条件は，この2つを同時に適用して相互作用を調べる．経路生成の揺らぎなしの条件は，雑音の尺度を0にして先端の欠落をなくし，認識距離と平滑化は標準構成のままとする．車線中心の真値（平滑化なし）の条件は，雑音を加えない真の車線中心を前方20\,mまで0.2\,m間隔の点で与え，平滑化を通さずに参照経路とする．この条件は，雑音の除去，認識距離の9\,mから20\,mへの延長，平滑化の省略，0.2\,m間隔の点の4つを同時に変える．すべての条件を赤コースと青コースの両方に適用する．上限速度は4.0，5.0，6.0\,m/s，走行は信号停止を含まない2周，各条件30試行とし，2周目のラップタイムを用いる．
 
 \begin{table}[!htbp]
   \centering
   \caption{Conditions of the component-wise comparison}
   \label{tab:conditions}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{3.4cm}L{2.4cm}L{7.4cm}}
-    \toprule
-    Condition & Changed component & Description \\
-    \midrule
-    Standard setting & --- & MPC, speed-proportional merge length (4--15\,m), cubic smoothing, $a_{y,\max}=2.0$\,m/s$^2$, route-command speed limit 4.0\,m/s. \\
-    Pure Pursuit & Path following & Replaces MPC with Pure Pursuit. Pure Pursuit does not use the longitudinal PID control and commands the planned speed at the reference point directly (the same as R1), so both the lateral and the longitudinal control are changed at the same time. \\
-    Quadratic smoothing & Smoothing & Replaces the cubic smoothing with quadratic smoothing. This setting was not used in the real runs. \\
-    Fixed 15\,m merge length & Local path planning & Fixes the speed-proportional merge length to 15\,m. This setting was not used in the real runs. \\
-    Quadratic smoothing and fixed 15\,m merge length (combined) & Smoothing and local path planning & Applies the above two conditions at the same time to examine their interaction. \\
-    No path generation fluctuation & Path generation & Sets the noise scale to 0 and removes the tip dropout. The recognition distance and the smoothing remain those of the standard setting. \\
-    True lane center (no smoothing) & Path generation & Gives the true lane center without added noise as points at 0.2\,m spacing up to 20\,m ahead, and uses it as the reference path without the smoothing. Four items are changed at the same time: removing the noise, extending the recognition distance from 9\,m to 20\,m, bypassing the smoothing, and using points at 0.2\,m spacing. \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \small
+  \begin{tabular}{|L{7.2cm}|L{5.0cm}|}
+    \hline
+    Condition & Changed component \\
+    \hline
+    Standard setting & --- \\
+    \hline
+    Pure Pursuit & Path following \\
+    \hline
+    Quadratic smoothing & Smoothing \\
+    \hline
+    Fixed 15\,m merge length & Local path planning \\
+    \hline
+    Quadratic smoothing, fixed 15\,m merge length & Smoothing and local path planning \\
+    \hline
+    No path generation fluctuation & Path generation \\
+    \hline
+    True lane center (no smoothing) & Path generation \\
+    \hline
+  \end{tabular}
 \end{table}
 
-Fig.~\ref{fig:sim_elements}にラップタイムの標準構成との差と最大横偏差を，Fig.~\ref{fig:sim_completion}に完走の割合と95\,\%信頼区間を示す．Fig.~\ref{fig:sim_elements}の上段は2周目のラップタイムの標準構成との差，下段は車線中心の真値からの最大横偏差であり，線は試行の平均，三角は最悪の試行である．中抜きの印は完走した試行が少ない条件であり，ラップタイムは論じない．破線は完走の閾値1.5\,mである．Fig.~\ref{fig:sim_completion}の各条件は30試行であり，数値は上限速度4.0，5.0，6.0\,m/sでの完走した試行数と全試行数である．ラップタイムの差は判定幅（1.7\,s）と比べる．
+Table~\ref{tab:sim_comp}に完走した試行数と最大横偏差を，Table~\ref{tab:sim_diff}に上限速度4.0，5.0\,m/sのラップタイムの標準構成との差を，Fig.~\ref{fig:sim_elements}に上限速度6.0\,m/sのラップタイムの標準構成との差を示す．Table~\ref{tab:sim_comp}の各セルは，上段が完走した試行数（各条件30試行），下段が全試行の最大横偏差の平均（m）であり，完走しなかった試行を含む条件に灰色の網掛けをした．最大横偏差が1.5\,mに達した試行は完走としない．Table~\ref{tab:sim_diff}は，2周目のラップタイムの標準構成との差（完走した試行の平均）であり，判定幅（1.7\,s）を超えた差に網掛けをした．完走した試行が全体の6割に満たない条件には$\dagger$を付け，ラップタイムは完走した試行だけの平均で偏りを含むため論じない．Fig.~\ref{fig:sim_elements}の灰色の帯は判定幅であり，帯の外にある差を濃い色の棒，帯の内にある差を薄い色の棒で示し，斜線の棒は完走した試行が全体の6割に満たない条件である．
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Completed trials and maximum lateral deviation of each condition}
+  \label{tab:sim_comp}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{|L{4.5cm}|c|c|c|c|c|c|}
+    \hline
+    \multirow{2}{*}{Condition} & \multicolumn{3}{c|}{Red course} & \multicolumn{3}{c|}{Blue course} \\
+    \cline{2-7}
+    & 4.0\,m/s & 5.0\,m/s & 6.0\,m/s & 4.0\,m/s & 5.0\,m/s & 6.0\,m/s \\
+    \hline
+    Standard setting & \sscell{30/30}{0.13} & \sscell{30/30}{0.13} & \sscell{30/30}{0.14} & \sscell{30/30}{0.40} & \sscell{30/30}{0.38} & \sscell{30/30}{0.37} \\
+    \hline
+    Pure Pursuit & \sscell{30/30}{0.45} & \sscell{30/30}{0.53} & \sscell{30/30}{0.61} & \sscell{30/30}{0.83} & \sscell{30/30}{0.83} & \sscell{30/30}{0.83} \\
+    \hline
+    Quadratic smoothing & \sscell{30/30}{0.13} & \sscell{30/30}{0.13} & \sscell{30/30}{0.14} & \sscell{30/30}{0.49} & \sscell{30/30}{0.56} & \sscell{30/30}{0.62} \\
+    \hline
+    Fixed 15\,m merge length & \sscell{30/30}{0.88} & \sscell{30/30}{0.80} & \sscell{30/30}{0.73} & \cellcolor{gray!25}\sscell{17/30}{1.50} & \cellcolor{gray!25}\sscell{10/30}{1.53} & \cellcolor{gray!25}\sscell{10/30}{1.56} \\
+    \hline
+    Quadratic smoothing, fixed 15\,m merge length & \sscell{30/30}{0.70} & \sscell{30/30}{0.69} & \sscell{30/30}{0.67} & \cellcolor{gray!25}\sscell{11/30}{1.58} & \cellcolor{gray!25}\sscell{9/30}{1.62} & \cellcolor{gray!25}\sscell{3/30}{1.78} \\
+    \hline
+    No path generation fluctuation & \sscell{30/30}{0.11} & \sscell{30/30}{0.10} & \sscell{30/30}{0.09} & \sscell{30/30}{0.37} & \sscell{30/30}{0.36} & \sscell{30/30}{0.30} \\
+    \hline
+    True lane center (no smoothing) & \sscell{30/30}{0.29} & \sscell{30/30}{0.18} & \sscell{30/30}{0.18} & \sscell{30/30}{0.69} & \sscell{30/30}{0.72} & \sscell{30/30}{0.74} \\
+    \hline
+  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \tblnote{Upper: completed trials out of 30. Lower: mean of the maximum lateral deviation [m] over all trials. Gray shading: the condition includes trials that did not complete.}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Lap time difference from the standard setting at 4.0 and 5.0\,m/s}
+  \label{tab:sim_diff}
+  \small
+  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{|L{6.4cm}|c|c|c|c|}
+    \hline
+    \multirow{2}{*}{Condition} & \multicolumn{2}{c|}{Red course} & \multicolumn{2}{c|}{Blue course} \\
+    \cline{2-5}
+    & 4.0\,m/s & 5.0\,m/s & 4.0\,m/s & 5.0\,m/s \\
+    \hline
+    Pure Pursuit & $-$0.41 & $-$0.49 & \cellcolor{shadeA}$-$1.89 & \cellcolor{shadeA}$-$2.06 \\
+    \hline
+    Quadratic smoothing & $-$0.01 & $-$0.08 & $-$0.32 & $-$0.31 \\
+    \hline
+    Fixed 15\,m merge length & +0.36 & +0.21 & $-$0.22$^{\dagger}$ & $-$0.71$^{\dagger}$ \\
+    \hline
+    Quadratic smoothing, fixed 15\,m merge length & $-$0.13 & $-$0.35 & $-$1.22$^{\dagger}$ & \cellcolor{shadeA}$-$1.72$^{\dagger}$ \\
+    \hline
+    No path generation fluctuation & 0.00 & $-$0.11 & 0.00 & $-$0.24 \\
+    \hline
+    True lane center (no smoothing) & +0.23 & +0.24 & +0.86 & +0.92 \\
+    \hline
+  \end{tabular}\end{lrbox}\usebox{\tblbox}
+  \tblnote{Values in seconds. Shaded: the difference exceeds the judgment width (1.7\,s), including the $\dagger$ entry. $\dagger$: fewer than 60\,\% of the trials completed.}
+\end{table}
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/sim_elements.pdf}
-  \caption[Lap time difference and maximum lateral deviation for each condition]{Lap time difference and maximum lateral deviation for each condition (a: red course, b: blue course)}
+  \includegraphics[width=\textwidth]{images/sim_elements.pdf}
+  \caption{Lap time difference from the standard setting at 6.0\,m/s (gray band: judgment width $\pm$1.7\,s, dark bars: outside the band, light bars: inside the band, hatched bars: fewer than 60\,\% of the trials completed)}
   \label{fig:sim_elements}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.95\textwidth]{images/sim_completion.pdf}
-  \caption[Completion rate of each condition]{Completion rate of each condition with the 95\,\% confidence interval (a: red course, b: blue course)}
-  \label{fig:sim_completion}
 \end{figure}
 
 \subsection{経路追従制御}
 Pure Pursuit法の条件は，標準構成よりラップタイムが短く，差は青で$-1.89$，$-2.06$，$-2.99$\,s，赤で$-0.41$，$-0.49$，$-1.18$\,sであった．青では判定幅を超え，赤では超えなかった．この条件は，縦方向のPID制御を使わず，参照点の計画速度をそのまま指令する構成（R1と同じ）であり，横方向と縦方向を同時に変えている．内訳では，6.0\,m/sの青で$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}$が$-2.46$\,s，$T_{\mathrm{phys}}$が$-0.56$\,s変わった．最大横偏差と横加速度の超過は増え，ラップタイムの短縮は，横偏差と横加速度の超過の増加を伴った．この短縮は，主に経路と速度の追従による時間差（$-1.97$\,s）と$T_{\mathrm{phys}}$（$-0.56$\,s）の変化から生じた．この2つは，いずれも実車との比較で6条件とも一致しなかった（付録のTable~\ref{tab:sim_verdict}）ため，実車の短縮とは扱わない．
 
 \subsection{経路の平滑化と局所経路計画の合流距離}
-2次の平滑化は，3次の標準構成よりラップタイムが短く，差は判定幅より小さかった．全試行が完走した（Fig.~\ref{fig:sim_elements}，Fig.~\ref{fig:sim_completion}）．
+2次の平滑化は，3次の標準構成よりラップタイムが短く，差は判定幅より小さかった．全試行が完走した（Table~\ref{tab:sim_comp}，Table~\ref{tab:sim_diff}，Fig.~\ref{fig:sim_elements}）．
 
-合流距離を15\,mに固定した条件では，青コースの完走が標準構成の30/30から減り，2次の平滑化との併用では更に減った（Fig.~\ref{fig:sim_completion}）．失敗は，すべて分岐カーブと交差点カーブの出口付近で，経路の右側へ逸脱して起きた．赤コースでは全試行が完走した．完走数が少ない条件のラップタイムは，完走した試行だけの平均で偏りを含むため，差を論じない．
+合流距離を15\,mに固定した条件では，青コースの完走が標準構成の30/30から減り（17，10，10試行，上限速度4.0，5.0，6.0\,m/s），2次の平滑化との併用では更に減った（11，9，3試行，Table~\ref{tab:sim_comp}）．失敗は，すべて分岐カーブと交差点カーブの出口付近で，経路の右側へ逸脱して起きた．赤コースでは全試行が完走した．完走数が少ない条件のラップタイムは，完走した試行だけの平均で偏りを含むため，差を論じない．
 
 \subsection{経路生成}
 経路生成の揺らぎなしの条件では，ラップタイムの差は青で0.00，$-0.24$，$-0.63$\,s，赤で0.00，$-0.11$，$-0.61$\,sであった．上限速度が高いほど短く，6.0\,m/sの差も判定幅（1.7\,s）より小さかった．内訳では$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}$が減った（6.0\,m/sで青$-0.96$\,s，赤$-0.88$\,s）．全試行が完走し，最大横偏差の平均は赤0.09〜0.11\,m，青0.30〜0.37\,mであった．

@@ -11,17 +11,17 @@
 \label{sec:aiformula}
 AI-Formulaは，計測自動制御学会および自動車技術会が主催し，本田技術研究所がサポートする小型モビリティのレース型競技会である\cite{okada2024,okada2025}．競技に用いるモビリティとそのセンサをFig.~\ref{fig:mobility}に示す．図中のRGB+Dはカメラ，GNSS+IMUはGNSSと慣性計測装置を備えた慣性航法装置，Angle Sensorは従動輪の舵角センサである．このモビリティは本田技術研究所から提供される三輪モビリティであり，2つの前駆動輪と1つの後従動輪を有し，駆動輪のトルク差で従動輪の向きを変えて旋回する．Fig.~\ref{fig:course}に競技で指定されるコースを示す．コースは，白線で区切られた車線と緑色の路面からなり，外周を走行する赤コースと，分岐と交差点を通る青コースの2つが指定される．
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
   \centering
   \includegraphics[width=0.7\textwidth]{images/mobility_aiformula.pdf}
   \caption{Mobility for AI-Formula and its sensors}
   \label{fig:mobility}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
   \centering
   \includegraphics[width=0.95\textwidth]{images/course.png}
-  \caption[Course for AI-Formula]{Course for AI-Formula (left: red course, right: blue course) (source: \cite{aif_rule_mid3})}
+  \caption{Course for AI-Formula (source: \cite{aif_rule_mid3})}
   \label{fig:course}
 \end{figure}
 
@@ -35,14 +35,14 @@ AI-Formulaは，計測自動制御学会および自動車技術会が主催し�
 
 \begin{figure}[!tbp]
   \centering
-  \includegraphics[width=0.72\textwidth]{images/rel_kabzan2020.png}
+  \includegraphics[width=0.55\textwidth]{images/rel_kabzan2020.png}
   \caption[Software-hardware architecture of a Formula Student driverless race car]{Software-hardware architecture of a Formula Student driverless race car (source: \cite{kabzan2020})}
   \label{fig:rel_kabzan}
 \end{figure}
 
 \begin{figure}[!tbp]
   \centering
-  \includegraphics[width=0.7\textwidth]{images/rel_evans2024.png}
+  \includegraphics[width=0.55\textwidth]{images/rel_evans2024.png}
   \caption[Classical planning and control approaches for F1TENTH racing]{Classical planning and control approaches for F1TENTH racing (source: \cite{evans2024})}
   \label{fig:rel_evans}
 \end{figure}
@@ -51,14 +51,14 @@ AI-Formulaは，計測自動制御学会および自動車技術会が主催し�
 
 カメラ画像から直接操舵を出力するend-to-end学習\cite{bojarski2016}や，Fig.~\ref{fig:rel_codevilla}に示すように交差点での進行方向の指示に応じて出力を変える条件付き模倣学習（左は指示をネットワークの入力とする構成，右は指示で出力の分岐を選ぶ構成）\cite{codevilla2018}は，走行の成功率で評価されており，速度は評価の対象になっていない．Drewsらは，単眼カメラ画像から推定したコストマップとモデル予測制御で走行する手法について，目標速度を段階的に上げると走行に失敗する条件が現れることを報告し\cite{drews2017}，さらに，Fig.~\ref{fig:rel_drews}に示すように，単眼カメラ画像から推定したコストマップを観測として，IMU・車輪速と概略地図を用いる粒子フィルタで自己位置を推定し，その推定値を用いたモデル予測制御で高速走行を実現している\cite{drews2019}．しかし，ラップタイムや失敗がどの処理によるかを定量的には分けていない．
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/rel_codevilla2018.png}
+  \includegraphics[width=0.9\textwidth]{images/rel_codevilla2018.png}
   \caption[Network architectures for conditional imitation learning]{Network architectures for conditional imitation learning (source: \cite{codevilla2018})}
   \label{fig:rel_codevilla}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
   \centering
   \includegraphics[width=0.98\textwidth]{images/rel_drews2019.png}
   \caption[Vision-based high-speed driving system using a cost map]{Vision-based high-speed driving system using a cost map (source: \cite{drews2019})}
@@ -71,23 +71,29 @@ AI-Formulaは，計測自動制御学会および自動車技術会が主催し�
 
 Table~\ref{tab:related}に，これらの研究と本研究の違いを示す．
 
-\begin{table}[H]
+\begin{table}[!tbp]
   \centering
   \caption{Comparison with related studies}
   \label{tab:related}
   \small
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{L{3.2cm}L{3.0cm}L{2.9cm}L{3.4cm}c}
-    \toprule
-    Study & Target & Sensors for localization & Evaluation & \shortstack{Time\\breakdown} \\
-    \midrule
+  \renewcommand{\baselinestretch}{1}\selectfont
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|L{3.3cm}|L{3.4cm}|L{3.3cm}|L{3.0cm}|c|}
+    \hline
+    Study & Target & Sensors for localization & Evaluation & \makecell{Time\\breakdown} \\
+    \hline
     \mbox{Kabzan et~al.~\cite{kabzan2020}} & Formula Student & LiDAR, camera, GNSS & Lap time, latency & No \\
-    \mbox{Betz et~al.~\cite{betz2023}} & Indy Autonomous Challenge & LiDAR, GNSS & Computation time, latency & No \\
-    \mbox{Evans et~al.~\cite{evans2024}} & F1TENTH & LiDAR & Lap time by planning method & No \\
+    \hline
+    \mbox{Betz et~al.~\cite{betz2023}} & Indy Autonomous Challenge & LiDAR, GNSS & Computation time & No \\
+    \hline
+    \mbox{Evans et~al.~\cite{evans2024}} & F1TENTH & LiDAR & Lap time & No \\
+    \hline
     \mbox{Drews et~al.~\cite{drews2019}} & 1/5-scale vehicle & Camera, IMU, wheel speed & Speed, driving success & No \\
-    \mbox{Codevilla et~al.~\cite{codevilla2018}} & Urban area (simulation), residential area (1/5-scale vehicle) & Camera & Success rate & No \\
-    This study & AI-Formula (three-wheeled vehicle) & Camera, internal sensors & Lap time by upper speed limit,\newline completion & Yes \\
-    \bottomrule
+    \hline
+    \mbox{Codevilla et~al.~\cite{codevilla2018}} & Simulation, 1/5-scale vehicle & Camera & Success rate & No \\
+    \hline
+    This study & AI-Formula & Camera, internal sensors & Lap time, completion & Yes \\
+    \hline
   \end{tabular}
 \end{table}
 

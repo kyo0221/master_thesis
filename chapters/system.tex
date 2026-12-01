@@ -1,27 +1,30 @@
 \chapter{自律走行システムの構成}
 \label{chap:system}
-本章では，対象とするモビリティとセンサ，および本研究で評価する自律走行システムの構成について述べる．カメラ画像から経路を生成するネットワークについては，構造，損失関数，学習方法を述べる．評価の対象とするのは，経路生成，経路の平滑化，局所経路計画，速度計画，経路追従制御の各処理と，信号やコーンによる停止である．各処理の設定値はTable~\ref{tab:params}と付録のTable~\ref{tab:params2}に示す．これらの値は，完走を優先して競技会の走行で用いた値である．モビリティの機体と，運営が提供するトポロジカルマップを除き，本章で述べる各処理は本研究で開発した．
+本章では，対象とするモビリティとセンサ，および本研究で評価する自律走行システムの構成について述べる．カメラ画像から経路を生成するネットワークについては，構造，損失関数，学習方法を述べる．評価の対象とするのは，経路生成，経路の平滑化，局所経路計画，速度計画，経路追従制御の各処理と，信号やコーンによる停止である．各処理の設定値は\ref{sec:speed_planner}節の末尾のTable~\ref{tab:params}と付録のTable~\ref{tab:params2}，\ref{tab:params2b}に示す．これらの値は，完走を優先して競技会の走行で用いた値である．モビリティの機体と，運営が提供するトポロジカルマップを除き，本章で述べる各処理は本研究で開発した．
 
 \section{モビリティとセンサ}
 \label{sec:vehicle}
 対象とするのは，\ref{sec:aiformula}節で述べた三輪モビリティ（Fig.~\ref{fig:mobility}）である．2つの前駆動輪はインホイールモータで駆動され，後輪は従動輪（キャスタ）である．トレッドは0.6\,m，ホイールベースは0.733\,mである．従動輪の舵角は駆動輪のトルク差によって決まり，直接は操舵できない．従動輪には舵角を観測するエンコーダ（14\,bit，100\,Hz）が設置されている．トレールと舵角の可動域の設定\cite{fujino2026}は，本研究では変更しない．
 
-使用するセンサをTable~\ref{tab:sensors}に示す．カメラの画像は歪み補正済みのカラー画像を用いる．計算機はJetson AGX Orin（NVIDIA）であり，画像からの推論はTensorRTで実行する．自己位置の推定には，駆動輪の回転速度と，慣性航法装置が出力する姿勢を用いる．GNSSの位置は走行中の処理には用いず，ラップタイムの計時などの評価と，経路生成の教師の作成のために記録する．
+使用するセンサをTable~\ref{tab:sensors}に示す．駆動輪のエンコーダの値は，片輪19\,rpm（約0.25\,m/s）未満で0になる．カメラの画像は歪み補正済みのカラー画像を用いる．計算機はJetson AGX Orin（NVIDIA）であり，画像からの推論はTensorRTで実行する．自己位置の推定には，駆動輪の回転速度と，慣性航法装置が出力する姿勢を用いる．GNSSの位置は走行中の処理には用いず，ラップタイムの計時などの評価と，経路生成の教師の作成のために記録する．
 
-\begin{table}[H]
+\begin{table}[!tbp]
   \centering
   \caption{Sensors used in the system}
   \label{tab:sensors}
   \small
-  \begin{tabular}{L{3.8cm}lL{5.8cm}}
-    \toprule
-    Sensor & Product & Output and rate \\
-    \midrule
-    Stereo camera & ZED X (Stereolabs) & Color image, 640$\times$360 pixels, 15\,Hz \\
-    Inertial navigation system with GNSS & VN-200 (VectorNav) & Attitude, angular velocity, position, 20\,Hz \\
-    Drive wheel encoder & Built into the in-wheel motor & Rotational speed via CAN, approx. 460\,Hz, reads 0 below 19\,rpm (approx. 0.25\,m/s) \\
-    Caster encoder & Absolute, 14\,bit & Caster angle, 100\,Hz \\
-    \bottomrule
+  \begin{tabular}{|L{3.5cm}|L{3.3cm}|L{4.4cm}|c|}
+    \hline
+    Sensor & Product & Output & Rate [Hz] \\
+    \hline
+    Stereo camera & ZED X (Stereolabs) & Color image, 640$\times$360 pixels & 15 \\
+    \hline
+    Inertial navigation system with GNSS & VN-200 (VectorNav) & Attitude, angular velocity, position & 20 \\
+    \hline
+    Drive wheel encoder & Built into the in-wheel motor & Rotational speed via CAN & approx. 460 \\
+    \hline
+    Caster encoder & Absolute, 14\,bit & Caster angle & 100 \\
+    \hline
   \end{tabular}
 \end{table}
 
@@ -29,21 +32,38 @@
 \label{sec:architecture}
 システムの構成をFig.~\ref{fig:system}に示す．システムは，センシング（Sensing），認識（Perception），自己位置推定（Localization），計画（Planning），制御（Control），車両（Vehicle）の6つのモジュールからなる．センシングはセンサの出力を各モジュールに渡す．認識は，カメラ画像と経路選択の指示から目標経路を出力し，検出した障害物（コーンなど）の位置と，信号の停止点を出力する．自己位置推定は駆動輪の回転速度と慣性航法装置の姿勢から自己位置を求め，運営が提供するトポロジカルマップと自己位置から経路選択の指示を生成する．計画は，目標経路を時間方向に平滑化した参照経路，障害物を回避する局所経路，局所経路に沿った速度の列を順に生成する．障害物を回避できないときは，その手前の停止点も出力する．制御は局所経路と速度の列に追従する並進速度と舵角の指令値を出力し，車体制御系で左右駆動輪の回転速度の指令値に変換してモビリティのモータドライバに送る．各処理はROS~2のノードとして実装し，1つのプロセスで実行する．開発したソフトウェアは公開している\cite{aiformula_github}．以下の各節で，各モジュールの処理を述べる．
 
-Fig.~\ref{fig:example}に，赤コースでのカメラ画像と，認識と計画の出力の例を示す．出力は，目標経路，参照経路，局所経路，検出した信号パネルとコーンである．右列の図は上方から見た表示であり，格子の間隔は5\,m，下端がモビリティの位置である．下端の赤と緑の短い線は，モビリティの位置を原点とし，前方を$x$軸，左方を$y$軸とする車両座標系の軸である．青が目標経路，緑が参照経路，黄が局所経路，赤と橙の印が検出した信号パネルとコーンである．上段は信号への接近時，下段はカーブである．
+Fig.~\ref{fig:example}に，赤コースでのカメラ画像と，認識と計画の出力の例を示す．出力は，目標経路，参照経路，局所経路，検出した信号パネルとコーンである．右列の図は上方から見た表示であり，格子の間隔は5\,m，下端がモビリティの位置である．下端の赤と緑の短い線は，モビリティの位置を原点とし，前方を$x$軸，左方を$y$軸とする車両座標系の軸である．青が目標経路，緑が参照経路，黄が局所経路，赤と橙の印が検出した信号パネルとコーンである．上段の(a)と(b)は信号への接近時，下段の(c)と(d)はカーブであり，左列がカメラ画像，右列が認識と計画の出力である．
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
   \centering
   \includegraphics[width=\textwidth]{images/drawio/fig_system.pdf}
   \caption{Configuration of the autonomous driving system}
   \label{fig:system}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
   \centering
-  \includegraphics[width=0.47\textwidth]{images/example_signal_cam.png}\hfill
-  \includegraphics[width=0.47\textwidth]{images/example_signal_rviz.png}\\[3pt]
-  \includegraphics[width=0.47\textwidth]{images/example_curve_cam.png}\hfill
-  \includegraphics[width=0.47\textwidth]{images/example_curve_rviz.png}
+  \begin{subfigure}[t]{0.4\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/example_signal_cam.png}
+    \subcaption{Camera image, signal}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.4\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/example_signal_rviz.png}
+    \subcaption{Outputs, signal}
+  \end{subfigure}
+  \\[6pt]
+  \begin{subfigure}[t]{0.4\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/example_curve_cam.png}
+    \subcaption{Camera image, curve}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.4\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/example_curve_rviz.png}
+    \subcaption{Outputs, curve}
+  \end{subfigure}
   \caption{Examples of the camera image and the outputs of Perception and Planning}
   \label{fig:example}
 \end{figure}
@@ -87,40 +107,81 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
 
 学習データには，教師を付けた実画像22{,}791枚と，画像の構図を保ったまま天候を変換する画像生成モデル（Cosmos-Transfer2.5\cite{nvidia2025cosmos}）で4種類の天候に変換した画像を用いる．変換した画像は，実画像1枚に対して4〜20枚の割合で加えた．Fig.~\ref{fig:teacher}に教師の例を示す．(a)は経路選択地点の手前で左折の教師が直進の教師から離れる例，(b)は経路選択地点でないカーブで3本の教師が一致する例である．Fig.~\ref{fig:weather}に天候を変換した画像の例を示す．(a)が元の画像，(b)〜(e)が(a)を画像生成モデルで変換した画像である．走行の記録を時間で区間に分け，一部の区間の画像を検証用とし，残りを学習用とした．変換した画像を含めた枚数は，学習用144{,}956枚，検証用32{,}355枚である．経路選択地点で左折または右折の経路がある画像は少ないため，学習時には，左折と右折のそれぞれについてその教師が直進の教師から離れる行を含むかどうかで画像を4つの組に分け，各組の画像の数の平方根に反比例する確率で画像を選ぶ．
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{images/ml_teacher_example.pdf}
-  \caption{Examples of the teacher paths at the row anchors}
-  \label{fig:teacher}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{images/ml_weather_example.pdf}
-  \caption{Examples of the images with converted weather}
-  \label{fig:weather}
-\end{figure}
-
-学習の条件をTable~\ref{tab:train}に示す．学習の各エポックの終わりに，検証用のデータに対する横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差を求め，その和が最小となったエポックの重みを採用する．採用した重みの検証用のデータに対する誤差は付録\ref{app:netval}に示す．
-
-\begin{table}[H]
+\begin{table}[!tbp]
   \centering
   \caption{Training conditions of the path generation network}
   \label{tab:train}
   \small
-  \begin{tabular}{L{5.6cm}L{9.6cm}}
-    \toprule
+  \begin{tabular}{|L{7.2cm}|c|}
+    \hline
     Item & Value \\
-    \midrule
-    Input image & 640$\times$384 pixels, pixel values scaled to 0--1 \\
-    Number of images & 144{,}956 for training, 32{,}355 for validation \\
+    \hline
+    Input image size [pixels] & 640$\times$384 \\
+    \hline
+    Number of training images & 144{,}956 \\
+    \hline
+    Number of validation images & 32{,}355 \\
+    \hline
     Optimizer & Stochastic gradient descent \\
+    \hline
     Batch size & 16 \\
-    Learning rate & 0.0001 to 0.01 (first 3 epochs), then linearly decreased to 0.0001 \\
+    \hline
+    Learning rate (maximum, final) & 0.01, 0.0001 \\
+    \hline
     Number of epochs & 200 \\
-    \bottomrule
+    \hline
   \end{tabular}
 \end{table}
+
+\begin{figure}[!tbp]
+  \centering
+  \begin{subfigure}[t]{0.42\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/ml_teacher_example_a.pdf}
+    \subcaption{Example 1}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.42\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/ml_teacher_example_b.pdf}
+    \subcaption{Example 2}
+  \end{subfigure}
+  \caption{Examples of the teacher paths at the row anchors}
+  \label{fig:teacher}
+\end{figure}
+
+\begin{figure}[!tbp]
+  \centering
+  \begin{subfigure}[t]{0.29\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/ml_weather_example_a.pdf}
+    \subcaption{Original}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.29\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/ml_weather_example_b.pdf}
+    \subcaption{Morning, sunny}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.29\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/ml_weather_example_c.pdf}
+    \subcaption{Noon, rainy}
+  \end{subfigure}
+  \\[6pt]
+  \begin{subfigure}[t]{0.29\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/ml_weather_example_d.pdf}
+    \subcaption{Evening, cloudy}
+  \end{subfigure}\hspace{0.03\textwidth}
+  \begin{subfigure}[t]{0.29\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/ml_weather_example_e.pdf}
+    \subcaption{Night, foggy}
+  \end{subfigure}
+  \caption{Examples of the images with converted weather}
+  \label{fig:weather}
+\end{figure}
+
+学習の条件をTable~\ref{tab:train}に示す．学習率は，最初の3エポックで0.0001から0.01まで上げ，その後0.0001まで線形に下げる．学習の各エポックの終わりに，検証用のデータに対する横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差を求め，その和が最小となったエポックの重みを採用する．採用した重みの検証用のデータに対する誤差は付録\ref{app:netval}に示す．
 
 \subsection{推論と車両座標系への投影}
 \label{sec:inference}
@@ -147,7 +208,7 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
 
 \begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.9\textwidth]{images/drawio/fig_smooth.pdf}
+  \includegraphics[width=0.92\textwidth]{images/drawio/fig_smooth.pdf}
   \caption{Path smoothing with a time window}
   \label{fig:smooth}
 \end{figure}
@@ -161,7 +222,7 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
 \end{equation}
 ここで$\mathrm{clip}(x,a,b)$は$x$を$a$以上$b$以下に制限する関数，$t_{\mathrm{m}}$は合流時間であり，第2項は，5次多項式で横変位$d_{\mathrm{lat}}$を距離$L_{\mathrm{m}}$の間に動かすときの横加速度の最大値$(10/\sqrt{3})v^2|d_{\mathrm{lat}}|/L_{\mathrm{m}}^2$が$a_{y,\mathrm{m}}$以下となる最小の距離である．障害物があるときは，検出した障害物の左右いずれかを通る経路を生成し，回避する側を通過まで保持する．回避できないときは，参照経路へ戻る経路とし，先頭の障害物の手前に停止点を発行する．回避による横変位は車線幅の内側に制限する（付録のTable~\ref{tab:params2}）．経路は毎周期，計測した自己位置から再計算する．局所経路の長さは，一定の長さ（Table~\ref{tab:params}）と参照経路の終端までの長さのうち短い方とする．
 
-\begin{figure}[H]
+\begin{figure}[!tbp]
   \centering
   \includegraphics[width=0.85\textwidth]{images/drawio/fig_frenet.pdf}
   \caption[Local path planning in the Frenet frame]{Local path planning in the Frenet frame (adapted from \cite{werling2010})}
@@ -197,34 +258,50 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
   \caption{Parameters of the system}
   \label{tab:params}
   \small
-  \begin{tabular}{L{8.4cm}L{6.4cm}}
-    \toprule
+  \begin{tabular}{|L{8.4cm}|C{6.2cm}|}
+    \hline
     Item & Value \\
-    \midrule
-    \multicolumn{2}{l}{\textbf{Path smoothing} (Section~\ref{sec:path_smoother})} \\
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Path smoothing} (Section~\ref{sec:path_smoother})} \\
+    \hline
     Time window & 0.15\,s \\
+    \hline
     Polynomial degree $n$ & 3 \\
+    \hline
     Fitting range & 12\,m ahead \\
+    \hline
     Output length & 18\,m ahead (0.2\,m spacing) \\
-    \midrule
-    \multicolumn{2}{l}{\textbf{Local path planning} (Section~\ref{sec:local_planner})} \\
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Local path planning} (Section~\ref{sec:local_planner})} \\
+    \hline
     Merge time $t_{\mathrm{m}}$ & 1.0\,s \\
+    \hline
     Minimum merge length $L_{\min}$, maximum merge length $L_{\max}$ & 4\,m, 15\,m \\
+    \hline
     Lateral acceleration limit of the merge $a_{y,\mathrm{m}}$ & 1.0\,m/s$^2$ \\
+    \hline
     Local path length & 20\,m \\
-    \midrule
-    \multicolumn{2}{l}{\textbf{Velocity planning} (Section~\ref{sec:speed_planner})} \\
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Velocity planning} (Section~\ref{sec:speed_planner})} \\
+    \hline
     Lateral acceleration limit $a_{y,\max}$ & Differs by run (Table~\ref{tab:runs}) \\
+    \hline
     Longitudinal acceleration limit $a_{x,\max}$ & 3.0\,m/s$^2$ \\
+    \hline
     Stop deceleration $a_{\mathrm{stop}}$ & Differs by run (Table~\ref{tab:runs}) \\
+    \hline
     Maximum stop deceleration $a_{\mathrm{stop,max}}$ & 4.0\,m/s$^2$ \\
+    \hline
     Stop point timeout & 0.5\,s \\
+    \hline
     Route-command speed limit & 4.0\,m/s (blue course) \\
+    \hline
     Upper speed limit $v_{\mathrm{cap}}$ & Differs by run (Table~\ref{tab:runs}) \\
-    \midrule
-    \multicolumn{2}{l}{\textbf{Path following} (Section~\ref{sec:tracker})} \\
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Path following} (Section~\ref{sec:tracker})} \\
+    \hline
     Speed reference time & 0.3\,s \\
-    \bottomrule
+    \hline
   \end{tabular}
 \end{table}
 
@@ -264,11 +341,11 @@ MPCは，舵角の指令値がモビリティに反映されるまでの遅れ�
   I \leftarrow 0,\quad v_{\mathrm{cmd}} \leftarrow 0 \qquad (v_{\mathrm{tgt}} \le 0.05\ \text{かつ}\ |v| \le 0.05\ \text{[m/s]})
   \label{eq:pidreset}
 \end{equation}
-MPCの予測区間と重み，縦方向の制御の係数と制限は付録のTable~\ref{tab:params2}に示す．
+MPCの予測区間と重み，縦方向の制御の係数と制限は付録のTable~\ref{tab:params2b}に示す．
 
 \section{車体制御系}
 \label{sec:chassis}
-車体制御系は，経路追従制御が出力する並進速度の指令値$v_{\mathrm{cmd}}$と舵角の指令値$\delta_{\mathrm{cmd}}$を受け取り，左右駆動輪の回転速度の指令値を一定周期で生成する．処理の流れをFig.~\ref{fig:chassis}に示す．Fig.~\ref{fig:chassis}は，上段の速度制限から並進速度$v_{\mathrm{int}}$を，右列の舵角制限とヨーレートの指令値の計算から$r_{\mathrm{cmd}}$を求め，左列で左右駆動輪の回転速度の指令値に変換して，計測した車輪速を上流に戻す流れを示す．
+車体制御系は，経路追従制御が出力する並進速度の指令値$v_{\mathrm{cmd}}$と舵角の指令値$\delta_{\mathrm{cmd}}$を受け取り，左右駆動輪の回転速度の指令値を一定周期で生成する．処理の流れをFig.~\ref{fig:chassis}に示す．図中の記号は，以下の\eqnref{eq:steerlimit}，\eqnref{eq:yawcmd}，\eqnref{eq:wheelspeed}で定義する．Fig.~\ref{fig:chassis}は，上段の速度制限から並進速度$v_{\mathrm{int}}$を，右列の舵角制限とヨーレートの指令値の計算から$r_{\mathrm{cmd}}$を求め，左列で左右駆動輪の回転速度の指令値に変換して，計測した車輪速を上流に戻す流れを示す．
 
 \begin{figure}[tbp]
   \centering
@@ -282,7 +359,7 @@ MPCの予測区間と重み，縦方向の制御の係数と制限は付録のTa
   \delta_{\mathrm{lim}}(v_{\mathrm{int}}) = \min\!\left(\arctan\frac{a_{\mathrm{lim}} L}{v_{\mathrm{int}}^2},\ \delta_{\max}\right)
   \label{eq:steerlimit}
 \end{equation}
-で制限した値である．ここで$a_{\mathrm{lim}}$は制限の横加速度，$L$はホイールベース，$\delta_{\max}$は舵角の制限（付録のTable~\ref{tab:params2}とTable~\ref{tab:params3}）である．従動輪は直接は操舵できないため，従動輪の舵角を目標値に合わせるヨーレートの指令値$r_{\mathrm{cmd}}$を，運動学に基づくフィードフォワード補償と，従動輪の舵角の計測値$\delta_{\mathrm{c}}$を時定数$\tau_{\mathrm{f}}$の一次のローパスフィルタに通した値$\bar{\delta}_{\mathrm{c}}$に対するPID制御で生成する．
+で制限した値である．ここで$a_{\mathrm{lim}}$は制限の横加速度，$L$はホイールベース，$\delta_{\max}$は舵角の制限（付録のTable~\ref{tab:params3}）である．従動輪は直接は操舵できないため，従動輪の舵角を目標値に合わせるヨーレートの指令値$r_{\mathrm{cmd}}$を，運動学に基づくフィードフォワード補償と，従動輪の舵角の計測値$\delta_{\mathrm{c}}$を時定数$\tau_{\mathrm{f}}$の一次のローパスフィルタに通した値$\bar{\delta}_{\mathrm{c}}$に対するPID制御で生成する．
 \begin{equation}
   r_{\mathrm{cmd}} = \frac{v_{\mathrm{int}}\tan\delta_{\mathrm{tgt}}}{k_{\mathrm{yaw}}L} + v_{\mathrm{int}}\,u_{\mathrm{PID}}(\delta_{\mathrm{tgt}}-\bar{\delta}_{\mathrm{c}})
   \label{eq:yawcmd}

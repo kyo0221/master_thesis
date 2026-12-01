@@ -12,10 +12,8 @@ from lib import *
 from s2_models import Segs, sim_fopdt, sim_slew
 from s3_steer import Data
 
-plt.rcParams.update({'font.size': 10, 'axes.grid': True, 'grid.alpha': 0.35, 'axes.spines.top': False, 'axes.spines.right': False,
-                     'legend.frameon': False, 'figure.dpi': 100})
 figstyle.apply()
-C = {'cmd': '#d95f02', 'meas': '#1f77b4', 'model': '#2ca02c', 'aux': '#7570b3', 'fopdt': '#999999'}
+C = {'cmd': '#BFBFBF', 'meas': '#4472C4', 'model': '#ED7D31', 'aux': '#70AD47', 'fopdt': '#7F7F7F'}
 
 
 def read(name):
@@ -33,17 +31,18 @@ def speed_fig():
     sg = Segs([(u[s], w[s], 'win')])
     p1 = sim_fopdt(sg, float(m1['L']), float(m1['T']), float(m1['K']))[0, :s.sum()]
     p2 = sim_slew(sg, float(m2['L']), float(m2['T']), float(m2['K']), float(m2['a_acc']), float(m2['a_dec']))[0, :s.sum()]
-    fig, ax = plt.subplots(figsize=(figstyle.width(0.95), 3.1))
-    ax.step(t[s], u[s], where='post', color=C['cmd'], lw=1.1, label='Speed command')
-    ax.plot(t[s], vw[s], color=C['meas'], lw=1.1, label='Wheel speed')
-    ax.plot(t[s], p2, color=C['model'], lw=1.1, ls='--', label='Rate limit + first-order lag')
-    ax.plot(t[s], p1, color=C['fopdt'], lw=1.1, ls=':', label='First-order lag with dead time')
+    fig, ax = plt.subplots(figsize=(figstyle.width(0.75), 3.0))
+    ax.step(t[s], u[s], where='post', color=C['cmd'], lw=1.5, label='Speed command')
+    ax.plot(t[s], vw[s], color='#000000', lw=1.8, label='Wheel speed')
+    ax.plot(t[s], p2, color=C['aux'], lw=1.6, ls='--', label='Rate limit + first-order lag')
+    ax.plot(t[s], p1, color=C['fopdt'], lw=1.5, ls=':', label='First-order lag, dead time')
     ax.set_xlabel('Time [s]')
     ax.set_ylabel('Speed [m/s]')
     ax.set_xlim(a, b)
     ax.set_ylim(-0.5, 5.6)
-    ax.legend(loc='lower center', ncol=2, bbox_to_anchor=(0.5, 1.0))
+    ax.legend(loc='upper center', ncol=2, bbox_to_anchor=(0.5, -0.2), columnspacing=1.0, handlelength=1.8)
     fig.tight_layout()
+    figstyle.fill_bottom(fig)
     fig.savefig(os.path.join(IMG, 'ident_step_speed.png'), dpi=200)
     plt.close(fig)
 
@@ -97,5 +96,3 @@ def lateral_fig():
 
 if __name__ == '__main__':
     speed_fig()
-    steer_fig()
-    lateral_fig()
