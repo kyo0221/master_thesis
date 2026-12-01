@@ -1,6 +1,6 @@
 \chapter{自律走行システムの構成}
 \label{chap:system}
-本章では，対象とするモビリティとセンサ，および本研究で評価する自律走行システムの構成について述べる．カメラ画像から経路を生成するネットワークについては，構造，損失関数，学習方法を述べる．評価の対象とするのは，経路生成，経路の平滑化，局所経路計画，速度計画，経路追従制御の各処理と，信号やコーンによる停止である．各処理の設定値はTable~\ref{tab:params}と付録のTable~\ref{tab:params2}に示す．
+本章では，対象とするモビリティとセンサ，および本研究で評価する自律走行システムの構成について述べる．カメラ画像から経路を生成するネットワークについては，構造，損失関数，学習方法を述べる．評価の対象とするのは，経路生成，経路の平滑化，局所経路計画，速度計画，経路追従制御の各処理と，信号やコーンによる停止である．各処理の設定値はTable~\ref{tab:params}と付録のTable~\ref{tab:params2}に示す．モビリティの機体と，運営が提供するトポロジカルマップを除き，本章で述べる各処理は本研究で開発した．
 
 \section{モビリティとセンサ}
 \label{sec:vehicle}
@@ -10,7 +10,7 @@
 
 \begin{table}[H]
   \centering
-  \caption{Sensors used in the system.}
+  \caption{Sensors used in the system}
   \label{tab:sensors}
   \small
   \begin{tabular}{L{3.8cm}lL{5.8cm}}
@@ -27,12 +27,14 @@
 
 \section{システムの構成}
 \label{sec:architecture}
-システムの構成をFig.~\ref{fig:system}に示す．システムは，センシング（Sensing），認識（Perception），自己位置推定（Localization），計画（Planning），制御（Control），車両（Vehicle）の6つのモジュールからなる．センシングはセンサの出力を各モジュールに渡す．認識は，カメラ画像と経路選択の指示から目標経路を出力し，検出した障害物（コーンなど）の位置と，信号の停止点を出力する．自己位置推定は駆動輪の回転速度と慣性航法装置の姿勢から自己位置を求め，運営が提供するトポロジカルマップと自己位置から経路選択の指示を生成する．計画は，目標経路を時間方向に平滑化した参照経路，障害物を回避する局所経路，局所経路に沿った速度の列を順に生成する．障害物を回避できないときは，その手前の停止点も出力する．制御は局所経路と速度の列に追従する並進速度と舵角の指令値を出力し，車体制御系で左右駆動輪の回転速度の指令値に変換してモビリティのモータドライバに送る．各処理はROS~2のノードとして実装し，1つのプロセスで実行する．開発したソフトウェアは公開している\cite{aiformula_github}．Fig.~\ref{fig:example}に，赤コースでのカメラ画像と，認識と計画の出力の例を示す．出力は，目標経路，参照経路，局所経路，検出した信号パネルとコーンである．右列の図は上方から見た表示であり，格子の間隔は5\,m，下端がモビリティの位置である．下端の赤と緑の短い線は，モビリティの位置を原点とし，前方を$x$軸，左方を$y$軸とする車両座標系の軸である．青が目標経路，緑が参照経路，黄が局所経路，赤と橙の印が検出した信号パネルとコーンである．上段は信号への接近時，下段はカーブである．以下の各節で，各モジュールの処理を述べる．
+システムの構成をFig.~\ref{fig:system}に示す．システムは，センシング（Sensing），認識（Perception），自己位置推定（Localization），計画（Planning），制御（Control），車両（Vehicle）の6つのモジュールからなる．センシングはセンサの出力を各モジュールに渡す．認識は，カメラ画像と経路選択の指示から目標経路を出力し，検出した障害物（コーンなど）の位置と，信号の停止点を出力する．自己位置推定は駆動輪の回転速度と慣性航法装置の姿勢から自己位置を求め，運営が提供するトポロジカルマップと自己位置から経路選択の指示を生成する．計画は，目標経路を時間方向に平滑化した参照経路，障害物を回避する局所経路，局所経路に沿った速度の列を順に生成する．障害物を回避できないときは，その手前の停止点も出力する．制御は局所経路と速度の列に追従する並進速度と舵角の指令値を出力し，車体制御系で左右駆動輪の回転速度の指令値に変換してモビリティのモータドライバに送る．各処理はROS~2のノードとして実装し，1つのプロセスで実行する．開発したソフトウェアは公開している\cite{aiformula_github}．以下の各節で，各モジュールの処理を述べる．
+
+Fig.~\ref{fig:example}に，赤コースでのカメラ画像と，認識と計画の出力の例を示す．出力は，目標経路，参照経路，局所経路，検出した信号パネルとコーンである．右列の図は上方から見た表示であり，格子の間隔は5\,m，下端がモビリティの位置である．下端の赤と緑の短い線は，モビリティの位置を原点とし，前方を$x$軸，左方を$y$軸とする車両座標系の軸である．青が目標経路，緑が参照経路，黄が局所経路，赤と橙の印が検出した信号パネルとコーンである．上段は信号への接近時，下段はカーブである．
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{images/drawio/fig_system.pdf}
-  \caption{Configuration of the autonomous driving system.}
+  \caption{Configuration of the autonomous driving system}
   \label{fig:system}
 \end{figure}
 
@@ -42,13 +44,13 @@
   \includegraphics[width=0.47\textwidth]{images/example_signal_rviz.png}\\[3pt]
   \includegraphics[width=0.47\textwidth]{images/example_curve_cam.png}\hfill
   \includegraphics[width=0.47\textwidth]{images/example_curve_rviz.png}
-  \caption{Examples of the camera image and the outputs of Perception and Planning.}
+  \caption{Examples of the camera image and the outputs of Perception and Planning}
   \label{fig:example}
 \end{figure}
 
 \section{経路生成}
 \label{sec:vision_planner}
-カメラ画像を直接入力とする畳み込みニューラルネットワークで画像上の経路を推定し，車両座標系に投影する．以下，投影した経路を目標経路と呼び，平滑化後の経路を参照経路，局所経路計画の出力を局所経路と呼ぶ．ネットワークは，画像の縦方向に設けた行ごとに経路が通る横位置を推定する行アンカー形式\cite{qin2020}である．行アンカー形式は，画像の全画素を分類する方式に比べて，行アンカーごとに横位置だけを推定するため計算量が少なく，高速に処理できる\cite{qin2020}．ネットワークは，直進，左折，右折の3つの進行方向に対応する3本の経路と，各経路の有無を同時に出力する．進行方向を選ぶ地点（以下，経路選択地点）での指示（\ref{sec:localization}節）は，ネットワークの外で3本のうち1本を選ぶことで与える．本節では，ネットワークの構造，損失関数，学習データと学習条件，推論と車両座標系への投影の順に述べる．
+カメラ画像を直接入力とする畳み込みニューラルネットワークで画像上の経路を推定し，車両座標系に投影する．以下，投影した経路を目標経路と呼び，平滑化後の経路を参照経路，局所経路計画の出力を局所経路と呼ぶ．ネットワークは，画像の縦方向に設けた行ごとに経路が通る横位置を推定する行アンカー形式\cite{qin2020}である．行アンカー形式は，画像の全画素を分類する方式に比べて，行アンカーごとに横位置だけを推定するため計算量が少なく，高速に処理できる\cite{qin2020}．ネットワークは，直進，左折，右折の3つの進行方向に対応する3本の経路と，各経路の有無を同時に出力する．経路選択地点での指示（\ref{sec:localization}節）は，ネットワークの外で3本のうち1本を選ぶことで与える．本節では，ネットワークの構造，損失関数，学習データと学習条件，推論と車両座標系への投影の順に述べる．
 
 \subsection{ネットワークの構造}
 \label{sec:network}
@@ -57,7 +59,7 @@
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.9\textwidth]{images/drawio/fig_network.pdf}
-  \caption{Structure and input/output of the path generation network.}
+  \caption{Structure and input/output of the path generation network}
   \label{fig:network}
 \end{figure}
 
@@ -87,23 +89,23 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{images/ml_teacher_example.png}
-  \caption{Examples of the teacher paths at the row anchors.}
+  \includegraphics[width=\textwidth]{images/ml_teacher_example.pdf}
+  \caption{Examples of the teacher paths at the row anchors}
   \label{fig:teacher}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{images/ml_weather_example.png}
-  \caption{Examples of the images with converted weather.}
+  \includegraphics[width=\textwidth]{images/ml_weather_example.pdf}
+  \caption{Examples of the images with converted weather}
   \label{fig:weather}
 \end{figure}
 
-学習の条件をTable~\ref{tab:train}に示す．学習の各エポックの終わりに，検証用のデータに対する横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差を求め，その和が最小となったエポックの重みを採用する．検証用のデータに対する誤差の推移と，採用した重みの誤差は付録\ref{app:netval}に示す．
+学習の条件をTable~\ref{tab:train}に示す．学習の各エポックの終わりに，検証用のデータに対する横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差を求め，その和が最小となったエポックの重みを採用する．採用した重みの検証用のデータに対する誤差は付録\ref{app:netval}に示す．
 
 \begin{table}[H]
   \centering
-  \caption{Training conditions of the path generation network.}
+  \caption{Training conditions of the path generation network}
   \label{tab:train}
   \small
   \begin{tabular}{L{5.6cm}L{9.6cm}}
@@ -122,7 +124,7 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
 
 \subsection{推論と車両座標系への投影}
 \label{sec:inference}
-学習したネットワークは，TensorRTで半精度浮動小数点（FP16）の推論用の形式に変換し，カメラ画像を受け取るたびに推論する．出力のうち，経路選択の指示（\ref{sec:localization}節）で選んだ進行方向について，経路が存在する行の横位置を入力画像の画素の位置に戻し，カメラの校正値と路面が平面であるという仮定のもとで車両座標系に投影する．投影した点を下の行から順にたどり，前方距離が0以下の点は読み飛ばす．前方距離が15\,mを超えた点，前方距離が前の点より増えない点，または前の点との距離が10\,mを超えた点で打ち切り，残った点の列を目標経路とする．
+学習したネットワークは，TensorRTで半精度浮動小数点（FP16）の推論用の形式に変換し，カメラ画像を受け取るたびに推論する．出力のうち，経路選択の指示（\ref{sec:localization}節）で選んだ進行方向について，経路が存在する行の横位置を入力画像の画素の位置に戻し，カメラの校正値を用い，路面を平面と仮定して車両座標系に投影する．投影した点を下の行から順にたどり，前方距離が0以下の点は読み飛ばす．前方距離が15\,mを超えた点，前方距離が前の点より増えない点，または前の点との距離が10\,mを超えた点で打ち切り，残った点の列を目標経路とする．
 
 \section{信号と障害物の検出}
 \label{sec:perception}
@@ -141,18 +143,18 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
   y(x) = \sum_{k=0}^{n} c_k x^k
   \label{eq:smooth}
 \end{equation}
-でRANSACにより外れ点を除いたうえで最小二乗法により当てはめて平滑化する．当てはめに用いる点の範囲（当てはめ範囲）はモビリティの前方に限る．目標経路の最も遠い点までの前方距離を認識距離と呼ぶ．認識距離が当てはめ範囲より短いときは，当てはめに用いる点は認識距離までとなる．平滑化後の経路は，一定の間隔で前方の出力長まで出力するため，最遠の点より先の部分は多項式を延長した外挿である．平滑化した経路を参照経路として局所経路計画に渡す．処理の概要をFig.~\ref{fig:smooth}に，設定値をTable~\ref{tab:params}に示す．
+でRANSACにより外れ点を除いたうえで最小二乗法により当てはめて平滑化する．当てはめに用いる点の範囲（当てはめ範囲）はモビリティの前方に限る．目標経路の最も遠い点までの前方距離を認識距離と呼ぶ．認識距離が当てはめ範囲より短いときは，当てはめに用いる点は認識距離までとなる．平滑化後の経路は，一定の間隔で前方の出力長まで出力するため，最遠の点より先の部分は多項式を延長した外挿である．平滑化した経路を参照経路として局所経路計画に渡す．処理の概要をFig.~\ref{fig:smooth}に，設定値をTable~\ref{tab:params}に示す．Fig.~\ref{fig:smooth}は，時間窓内の3フレームの目標経路（青）を，前フレームの分も自己位置推定の変位で現在の車両座標系に揃えて重ね，当てはめ範囲の点から多項式（緑の実線）を求め，その延長を含めて参照経路（緑の破線）とする流れを示す．
 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.9\textwidth]{images/drawio/fig_smooth.pdf}
-  \caption{Path smoothing with a time window.}
+  \caption{Path smoothing with a time window}
   \label{fig:smooth}
 \end{figure}
 
 \section{局所経路計画}
 \label{sec:local_planner}
-参照経路に沿った弧長$s$と横方向の距離$d$からなるFrenet座標系\cite{werling2010}で，横変位を5次多項式で変化させる候補経路を生成し（Fig.~\ref{fig:frenet}），曲率，横変位，前周期の経路からの変化からなるコストで，障害物との間隔を確保できる候補から1本を選ぶ．障害物がないときは，参照経路からの横変位$d_{\mathrm{lat}}$を，合流距離$L_{\mathrm{m}}$の間に0にする経路を生成する．合流距離は，車輪速から求めた並進速度$v$に比例させ，合流時の横加速度が上限$a_{y,\mathrm{m}}$を超えないように下限を与え，さらに最小値と最大値の範囲に制限する．
+参照経路に沿った弧長$s$と横方向の距離$d$からなるFrenet座標系\cite{werling2010}で，横変位を5次多項式で変化させる候補経路を生成し（Fig.~\ref{fig:frenet}），曲率，横変位，前周期の経路からの変化からなるコストで，障害物との間隔を確保できる候補から1本を選ぶ．Fig.~\ref{fig:frenet}は，参照経路に沿った$s$と横方向の$d$の座標で，車両の横変位$d_{\mathrm{lat}}$から合流距離$L_{\mathrm{m}}$の間に参照経路へ戻る候補経路のうち選んだ局所経路（橙）と，障害物を避ける候補経路を示す．障害物がないときは，参照経路からの横変位$d_{\mathrm{lat}}$を，合流距離$L_{\mathrm{m}}$の間に0にする経路を生成する．合流距離は，車輪速から求めた並進速度$v$に比例させ，合流時の横加速度が上限$a_{y,\mathrm{m}}$を超えないように下限を与え，さらに最小値と最大値の範囲に制限する．
 \begin{equation}
   L_{\mathrm{m}} = \mathrm{clip}\left(\max\left(t_{\mathrm{m}} v,\; v\sqrt{\frac{10}{\sqrt{3}}\frac{|d_{\mathrm{lat}}|}{a_{y,\mathrm{m}}}}\right),\; L_{\min},\; L_{\max}\right)
   \label{eq:merge}
@@ -162,7 +164,7 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.85\textwidth]{images/drawio/fig_frenet.pdf}
-  \caption[Local path planning in the Frenet frame.]{Local path planning in the Frenet frame (adapted from \cite{werling2010}).}
+  \caption[Local path planning in the Frenet frame]{Local path planning in the Frenet frame (adapted from \cite{werling2010})}
   \label{fig:frenet}
 \end{figure}
 
@@ -192,7 +194,7 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
 
 \begin{table}[tbp]
   \centering
-  \caption{Parameters of the system.}
+  \caption{Parameters of the system}
   \label{tab:params}
   \footnotesize
   \begin{tabular}{L{8.4cm}L{6.4cm}}
@@ -266,12 +268,12 @@ MPCの予測区間と重み，縦方向の制御の係数と制限は付録のTa
 
 \section{車体制御系}
 \label{sec:chassis}
-車体制御系は，経路追従制御が出力する並進速度の指令値$v_{\mathrm{cmd}}$と舵角の指令値$\delta_{\mathrm{cmd}}$を受け取り，左右駆動輪の回転速度の指令値を一定周期で生成する．処理の流れをFig.~\ref{fig:chassis}に示す．
+車体制御系は，経路追従制御が出力する並進速度の指令値$v_{\mathrm{cmd}}$と舵角の指令値$\delta_{\mathrm{cmd}}$を受け取り，左右駆動輪の回転速度の指令値を一定周期で生成する．処理の流れをFig.~\ref{fig:chassis}に示す．Fig.~\ref{fig:chassis}は，上段の速度制限から並進速度$v_{\mathrm{int}}$を，右列の舵角制限とヨーレートの指令値の計算から$r_{\mathrm{cmd}}$を求め，左列で左右駆動輪の回転速度の指令値に変換して，計測した車輪速を上流に戻す流れを示す．
 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=0.7\textwidth]{images/drawio/fig_chassis.pdf}
-  \caption{Processing flow of the chassis control.}
+  \caption{Processing flow of the chassis control}
   \label{fig:chassis}
 \end{figure}
 

@@ -13,9 +13,9 @@
 \label{app:params}
 \ref{chap:system}章の本文に示していない設定値を，Table~\ref{tab:params2}と\ref{tab:params3}に示す．
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption{Parameters of the system (continued).}
+  \caption{Parameters of the system (continued)}
   \label{tab:params2}
   \footnotesize
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.8}\begin{tabular}{L{7.7cm}L{4.5cm}L{2.2cm}}
@@ -53,9 +53,9 @@
   \tblnote{The steering time constant, input delay, and smoothing width of the six runs are the setting values of those runs.}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption{Parameters of the system (continued, chassis control and processing rate).}
+  \caption{Parameters of the system (continued, chassis control and processing rate)}
   \label{tab:params3}
   \footnotesize
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.8}\begin{tabular}{L{7.7cm}L{4.5cm}L{2.2cm}}
@@ -83,18 +83,11 @@
 \label{app:netval}
 経路生成のネットワークは，学習に用いていない検証用の実画像（\ref{sec:training}項）に対する横位置の誤差で検証する．誤差は，直進の経路について，出力と教師の横位置の差の絶対値を入力画像の画素で表し，教師の経路が存在する行アンカーについて平均した値である．
 
-Fig.~\ref{fig:train_curve}に，学習の損失と，検証用のデータに対する横位置の誤差の推移を示す．検証用のデータに対する誤差は，学習の初期に大きく下がり，その後は緩やかに下がる．採用した重みは，横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差の和が最小となった29エポックのものである．この重みについて，検証用の実画像に対する横位置の誤差を，収集した時期の異なる3組の画像で求めた結果をTable~\ref{tab:val_error}に示す．入力画像の幅640画素に対して，平均で1.8〜4.4\,\%である．Fig.~\ref{fig:train_curve}の破線は，選んだ重みのエポックを示す．
+採用した重みは，横位置の誤差と，左折と右折の経路が直進の経路から離れる量の誤差の和が最小となった29エポックのものである．この重みについて，検証用の実画像に対する横位置の誤差を，収集した時期の異なる3組の画像で求めた結果をTable~\ref{tab:val_error}に示す．入力画像の幅640画素に対して，平均で1.8〜4.4\,\%である．
 
-\begin{figure}[!htbp]
+\begin{table}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{images/ml_training_curve.png}
-  \caption[Training loss and lateral error on the validation data.]{Training loss (a) and lateral error on the validation data (b) of the path generation network.}
-  \label{fig:train_curve}
-\end{figure}
-
-\begin{table}[H]
-  \centering
-  \caption{Lateral error of the selected weights on the validation images of three sets.}
+  \caption{Lateral error of the selected weights on the validation images of three sets}
   \label{tab:val_error}
   \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{6pt}\begin{tabular}{rrrrr}
@@ -114,9 +107,9 @@ Fig.~\ref{fig:train_curve}に，学習の損失と，検証用のデータに対
 \label{app:decomp_sens}
 Table~\ref{tab:decomp_sens}に，内訳の定義と確認性能の値を変えたときの各項の変化を示す．
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption[Effect of the definition and the confirmed performance on the lap time breakdown.]{Effect of the definition and the confirmed performance on the lap time breakdown.}
+  \caption[Effect of the definition and the confirmed performance on the lap time breakdown]{Effect of the definition and the confirmed performance on the lap time breakdown}
   \label{tab:decomp_sens}
   \footnotesize
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2pt}\begin{tabular}{L{4.4cm}L{1.8cm}rrrr}
@@ -137,9 +130,9 @@ Table~\ref{tab:decomp_sens}に，内訳の定義と確認性能の値を変え�
   \tblnote{When the speed reference point and the smoothing width are changed, the sum of the two adjacent terms is almost unchanged. When the reference point is changed, $v_b$ and the stop windows are kept at those of the standard reference point. The end of the stop window is given as the difference from the default value, and the acceleration limit as the range of change. Changing the maximum speed changes $\Delta T_{\mathrm{cap}}$ by the same amount in the opposite direction. For the lateral acceleration, the change of $T_{\mathrm{phys}}$ is offset by $\Delta T_{\mathrm{cap}}$ and $\Delta T_{\mathrm{plan}}$, and only by $\Delta T_{\mathrm{plan}}$ in runs with $v_{\mathrm{cap}}=v_{\max}$ (B60a: $T_{\mathrm{phys}}$ $+3.15$, $\Delta T_{\mathrm{plan}}$ $-3.15$; B1: $T_{\mathrm{phys}}$ $+2.86$, $\Delta T_{\mathrm{cap}}$ $-2.28$, $\Delta T_{\mathrm{plan}}$ $-0.58$). The change of the confirmed lateral acceleration is the change of $T_{\mathrm{phys}}$ over the same analyzed range as the other rows. R1 and B1 are the runs used for the identification. The values are in seconds, and totals over the analyzed laps unless noted.}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption[Shortfall and increase of the plan-related terms for B40a to B60a with the confirmed lateral acceleration.]{Shortfall of the lap time reduction and increase of $\Delta T_{\mathrm{plan}}+\Delta T_{\mathrm{branch}}$ from B40a to B60a.}
+  \caption[Shortfall and increase of the plan-related terms for B40a to B60a with the confirmed lateral acceleration]{Shortfall of the lap time reduction and increase of $\Delta T_{\mathrm{plan}}+\Delta T_{\mathrm{branch}}$ from B40a to B60a}
   \label{tab:decomp_ay_range}
   \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{6pt}\begin{tabular}{rrr}
@@ -157,78 +150,11 @@ Table~\ref{tab:decomp_sens}に，内訳の定義と確認性能の値を変え�
 \FloatBarrier
 \section{同定と検出の補足}
 \label{app:ident}
-R1とB1の周回走行から同定した遅延などをTable~\ref{tab:ident_lap}に，同定の当てはめの詳細を以下に示す．
+R1とB1の周回走行から同定した遅延などをTable~\ref{tab:ident_lap}に，操舵の応答の同定値をTable~\ref{tab:ident2}に，コーンの報告距離と実距離の関係をTable~\ref{tab:range}に，経路生成の揺らぎをTable~\ref{tab:patherr}に示す．同定の当てはめの詳細は以下のとおりである．
 
-\paragraph{走行試験Bの当てはめに用いた走行．}
-走行試験Bの7本のうち，並進速度は7本すべて，等価舵角は慣性航法装置の記録がある3本のうち2本，従動輪の舵角は慣性航法装置の記録がない4本を用いた（Table~\ref{tab:ident_runs_b}）．慣性航法装置の記録がある3本のうち上限速度5.5\,m/sの30.6\,sの走行は，9〜11.5\,sに，舵角の指令値が5$^\circ$以下であるにもかかわらず車体が左へ回る事象を含む．この事象でヨーレートは1.5\,rad/sに達し，従動輪の舵角の当てはめは時定数1.6\,s，決定係数0.61の外れ値になる．そのため，この走行は等価舵角と従動輪の舵角の当てはめから除き，並進速度の当てはめには1窓だけを用いた．この走行が1窓にとどまるのは，駆動輪の回転速度の指令値の記録が25.8\,s欠けているためである．残りの慣性航法装置のある2本の従動輪の舵角の当てはめ値は，時定数が0.25\,sと0.21\,s，ゲインが0.95と0.90であり，4本の値（時定数0.27\,s，ゲイン0.86）に近い．
-
-\paragraph{$v_{\mathrm{int}}$を入力とした当てはめ．}
-走行試験Bでは，車体制御系が内部に持つ速度（\ref{sec:chassis}節）の記録が得られる．駆動輪の回転速度の指令値の記録（周期約2\,ms）を，車輪半径の設定値0.124\,mで速度に換算した値を$v_{\mathrm{int}}$と呼ぶ．$v_{\mathrm{int}}$は$v_{\mathrm{cmd}}$を加速度$a_{\mathrm{ch}}$で勾配制限した値であり，\eqnref{eq:vmodel}の$\hat{v}_{\mathrm{cmd}}$に当たる．そこで，$v_{\mathrm{int}}$を入力として，一次遅れだけの場合と，さらに加速と減速の上限を持つ場合を，6\,sの窓に当てはめる．この入力は$v_{\mathrm{cmd}}$から$v_{\mathrm{int}}$までの遅れを含まず，$v_{\mathrm{int}}$から車輪速（記録周期2〜6\,ms）までのむだ時間と一次遅れが求まる．$v_{\mathrm{cmd}}$から$v_{\mathrm{int}}$までの遅れは，停止からのステップ状の指令1件で約0.06\,sであった．むだ時間は0〜0.2\,sを0.01\,s刻みで探索し，誤差が最小値の5\,\%以内に収まる範囲（許容範囲）も求める．
-
-当てはめには，$v_{\mathrm{int}}$が得られた6\,sの窓66個（39{,}600点）を用い，ヨーレートの比例係数は，慣性航法装置のある2本の合計3{,}296点から定めた．2本は，上記の外れ値の走行（2{,}603点）と，もう1本の走行（693点）である．外れ値の走行は，この係数にだけ用いた．むだ時間の探索の最良は0で，許容範囲は0〜0.02\,s（勾配制限を持つモデルでは0）であり，0.05\,sにするとRMSEが12\,\%大きくなる．
-
-\paragraph{線形域の応答と定常ゲイン．}
-線形域の応答は，指令値の変化が1.0\,m/s以下のステップに勾配制限なしのモデルを当てはめて求める．定常ゲインは，指令値が一定で車輪速が定常となった点の比から求める．走行試験Bでは，車輪の回転数の比（実測／指令）が0.97で，速度によらない．これに車輪半径の換算比（0.1265\,m／設定値0.124\,m）1.02を掛けると0.99になり，定常ゲインと一致する．そのため，ゲインと車輪半径は分離できない．走行試験Aの0.98との差0.01は，この換算による不確かさ（$\pm 0.01$）の範囲にある．
-
-\paragraph{加速と減速の上限．}
-加速と減速の上限は，最大指令での加速と指令値を0にした制動について，車輪速の0.2\,s窓の傾きの最大（ピーク）と，変化量の10〜90\,\%の平均の傾き（持続）でも表す．加速度は速度が上がるほど小さくなる．走行試験Bでは，$v_{\mathrm{int}}$が車輪速より0.8\,m/s以上先行する区間の加速度の中央値が$3.76-0.31v$であり，走行試験Aでは$4.36-0.39v$である．5〜5.5\,m/sでは走行試験Bの中央値が2.1\,m/s$^2$である．6\,m/sへの外挿は，走行試験Bの式で1.9，走行試験Aの式で2.0\,m/s$^2$である．5.5\,m/sを超えるデータはなく，6\,m/sの値は外挿である．
-
-\paragraph{左右の比と直進の偏り．}
-定常旋回での目標舵角に対する比は，等価舵角では走行試験Aで左0.83，右1.13と非対称であるが，従動輪の舵角では左1.13，右1.04であり，非対称は等価舵角より小さい．走行試験Bでも，等価舵角の比は左0.84，右0.94で，左が小さい．この差には，目標舵角が0の直進でも右へ回る偏りが含まれる．偏りは，走行試験Aでは等価舵角に換算して$-0.8$〜$-1.3^\circ$で，すべての走行で見られた．走行試験Bでは，直進（目標舵角が0）の13区間（計22\,s）すべてで右へ回り，等価舵角は$-0.34^\circ$であった．
-
-\paragraph{車輪半径と周長．}
-車輪速の積算による周長とGNSS経路長は，R1で260.0\,mと259.8\,m，B1で258.3\,mと257.5\,mである．
-
-\paragraph{定常旋回の横加速度．}
-Fig.~\ref{fig:ident_lateral}の各点は定常旋回の区間の平均であり，確認した最大の4.8\,m/s$^2$は区間内の1\,s平均である．走行試験では，横加速度が舵角の制限の横加速度の1.2〜1.4倍に達する．
-
-\paragraph{走行試験と応答の図表．}
-走行試験の一覧をTable~\ref{tab:ident_runs}，\ref{tab:ident_runs_b}に，操舵の応答の同定値をTable~\ref{tab:ident2}に示す．走行試験Aの操舵の応答をFig.~\ref{fig:ident_step_steer}に示す．R1とB1の経路生成の揺らぎをTable~\ref{tab:patherr}とFig.~\ref{fig:path_error}に，上限速度を変えた6本の経路生成の揺らぎをTable~\ref{tab:patherr_1119}に示す．コーンの報告距離と実距離の関係をFig.~\ref{fig:detection_distance}とTable~\ref{tab:range}に示す．
-
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption[Runs of driving test A for the identification of the vehicle response.]{Runs of driving test A used for the identification of the vehicle response (manual operation).}
-  \label{tab:ident_runs}
-  \small
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{5pt}\begin{tabular}{rrrrr}
-    \toprule
-    \shortstack[r]{Upper speed limit\\setting {[m/s]}} & \shortstack[r]{Driving time\\{[s]}} & \shortstack[r]{Number of\\accelerations from\\rest with the\\maximum command} & \shortstack[r]{Number of\\braking events} & \shortstack[r]{Number of\\steady-turn sections\\(left/right)} \\
-    \midrule
-    3.0 & 73.2 & 2 & 4 & 4/4 \\
-    4.0 & 73.8 & 1 & 1 & 3/1 \\
-    4.5 & 73.0 & 2 & 2 & 2/2 \\
-    5.0 & 71.6 & 1 & 4 & 4/5 \\
-    5.5 & 68.9 & 0 & 4 & 2/1 \\
-    6.0 & 70.8 & 0 & 1 & 0/1 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The accelerations with the maximum command are the events in which the command was raised from rest to 90\,\% or more of the setting, and the braking events are the events in which the command was lowered from 2.5\,m/s or more to 0. The steady-turn section is defined in Section~\ref{sec:ident_test}.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption[Runs of driving test B for the identification of the vehicle response.]{Runs of driving test B used for the identification of the vehicle response (manual operation).}
-  \label{tab:ident_runs_b}
-  \small
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrL{2.4cm}L{2.4cm}}
-    \toprule
-    \shortstack[r]{Upper speed limit\\setting {[m/s]}} & \shortstack[r]{Driving time\\{[s]}} & \shortstack[r]{Number of\\steady-turn\\sections\\(left/right)} & \shortstack[l]{Inertial\\navigation\\system record} & \shortstack[l]{Steering fits\\using the run} \\
-    \midrule
-    4.0 & 73.5 & 4/3 & No & Caster angle \\
-    5.0 & 23.6 & 1/0 & No & Caster angle \\
-    5.0 & 60.8 & 1/3 & No & Caster angle \\
-    5.5 & 30.6 & 0/1 & Yes (whole run) & None (outlier) \\
-    5.5 & 46.2 & 0/0 & Yes (whole run) & Equivalent steering angle \\
-    5.5 & 89.7 & 0/1 & Yes (first approx. 11\,s) & Equivalent steering angle \\
-    6.0 & 56.4 & 3/2 & No & Caster angle \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The driving time is the length of the sections where the wheel speed is not zero. For the runs without the inertial navigation system record, the records of the caster angle and the rotational speeds of the left and right drive wheels are used. The steady-turn section is defined in Section~\ref{sec:ident_test}. The speed fit uses 66 windows of $v_{\mathrm{int}}$ of 6\,s in total.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption{Steering response identified from the driving tests A and B.}
+  \caption{Steering response identified from the driving tests A and B}
   \label{tab:ident2}
   \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.9}\begin{tabular}{L{3.9cm}L{2.7cm}L{2.7cm}L{4.8cm}}
@@ -248,9 +174,9 @@ Fig.~\ref{fig:ident_lateral}の各点は定常旋回の区間の平均であり�
   \tblnote{The simulation uses the column of driving test A. The ratio of the equivalent steering angle in driving test B is the value obtained from the difference of the rotational speeds of the left and right drive wheels. Values of the lap runs (R1, B1): $T_\delta$ 0.05\,s, $\tau_\delta$ 0.21\,s (R1 0.11, B1 0.25), $K_\delta$ 1.08 (R1 1.04, B1 1.10), $R^2$ 0.70 (R1 0.49, B1 0.79). These are a reference for the consistency with driving test A.}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption[Characteristics identified from the lap runs.]{Latency, wheel radius, and detection and stop characteristics from the lap runs.}
+  \caption[Characteristics identified from the lap runs]{Latency, wheel radius, and detection and stop characteristics from the lap runs}
   \label{tab:ident_lap}
   \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.85}\begin{tabular}{L{5.6cm}L{2.0cm}L{7.0cm}}
@@ -274,23 +200,9 @@ Fig.~\ref{fig:ident_lateral}の各点は定常旋回の区間の平均であり�
   \end{tabular}\end{lrbox}\usebox{\tblbox}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{table}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/ident_step_steer.png}
-  \caption[Steering response in the driving test and the fitted model.]{Steering response in the driving test A with the upper speed limit of 5.0\,m/s and the fitted model.}
-  \label{fig:ident_step_steer}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.55\textwidth]{images/detection_distance.png}
-  \caption[Reported distance of the cone versus its true distance.]{Reported distance of the cone versus its true distance in R1 (three approaches, 314 detections; dashed line: $y=x$).}
-  \label{fig:detection_distance}
-\end{figure}
-
-\begin{table}[H]
-  \centering
-  \caption{Ratio of the reported distance to the true distance of the cone.}
+  \caption{Ratio of the reported distance to the true distance of the cone}
   \label{tab:range}
   \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrrrr}
@@ -311,9 +223,9 @@ Fig.~\ref{fig:ident_lateral}の各点は定常旋回の区間の平均であり�
   \tblnote{The data are the cones detected within $\pm 2^\circ$ of the true bearing from 25\,s before the first stop point until the stop. The samples come from the same object over the three approaches, and the frames are not independent.}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption{Fluctuation of the target path (lateral position, R1 and B1).}
+  \caption{Fluctuation of the target path (lateral position, R1 and B1)}
   \label{tab:patherr}
   \small
   \begin{lrbox}{\tblbox}\begin{tabular}{lrrr}
@@ -341,57 +253,29 @@ Fig.~\ref{fig:ident_lateral}の各点は定常旋回の区間の平均であり�
   \tblnote{The data are the frames with a wheel speed of 1.5\,m/s or more in the autonomous driving sections (R1 2983, B1 2672). The numbers of samples are R1 58{,}670 and B1 52{,}450 for the non-tip rows, and R1 2867 and B1 2552 for the tip. $\rho$ is the correlation of consecutive frames (66.7\,ms). R1+B1 is computed from the two runs together.}
 \end{table}
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.75\textwidth]{images/path_error.png}
-  \caption[Fluctuation of the target path versus forward distance.]{Lateral fluctuation of the target path versus forward distance in R1 and B1.}
-  \label{fig:path_error}
-\end{figure}
+\paragraph{走行試験Bの当てはめに用いた走行．}
+走行試験Aは，上限速度の設定が3.0〜6.0\,m/sの6本である．走行試験Bの7本のうち，並進速度は7本すべて，等価舵角は慣性航法装置の記録がある3本のうち2本，従動輪の舵角は慣性航法装置の記録がない4本を用いた．除いた1本（上限速度5.5\,m/s，30.6\,s）は，9〜11.5\,sに，舵角の指令値が5$^\circ$以下であるにもかかわらず車体が左へ回る事象を含み，従動輪の舵角の当てはめは時定数1.6\,s，決定係数0.61の外れ値になる．この走行は，駆動輪の回転速度の指令値の記録が25.8\,s欠けており，並進速度の当てはめには1窓だけを用いた．残りの慣性航法装置のある2本の従動輪の舵角の当てはめ値は，時定数が0.25\,sと0.21\,s，ゲインが0.95と0.90であり，4本の値（時定数0.27\,s，ゲイン0.86）に近い．
 
-\begin{table}[H]
-  \centering
-  \caption{Fluctuation of the target path (lateral position) in the six runs.}
-  \label{tab:patherr_1119}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{L{3.9cm}rrrrrr}
-    \toprule
-    & R40 & R50 & R60 & B40a & B50a & B60a \\
-    \midrule
-    \multicolumn{7}{l}{\textbf{Non-tip rows}} \\
-    Laplace scale [m] & 0.048 & 0.064 & 0.067 & 0.056 & 0.062 & 0.070 \\
-    95th percentile [m] & 0.145 & 0.192 & 0.168 & 0.171 & 0.178 & 0.194 \\
-    Correlation $\rho$ & 0.75 & 0.71 & 0.71 & 0.74 & 0.73 & 0.74 \\
-    Standard deviation of the white component [m] & 0.020 & 0.040 & 0.044 & 0.018 & 0.027 & 0.035 \\
-    \midrule
-    \multicolumn{7}{l}{\textbf{Tip (last row)}} \\
-    Laplace scale [m] & 0.147 & 0.180 & 0.190 & 0.214 & 0.215 & 0.229 \\
-    95th percentile [m] & 0.390 & 0.525 & 0.500 & 0.760 & 0.705 & 0.715 \\
-    Correlation $\rho$ & 0.83 & 0.84 & 0.79 & 0.82 & 0.86 & 0.80 \\
-    \midrule
-    \multicolumn{7}{l}{\textbf{Recognition distance}} \\
-    Median [m] & 8.30 & 8.30 & 8.33 & 8.29 & 8.30 & 8.30 \\
-    25th percentile [m] & 8.21 & 8.16 & 8.20 & 8.12 & 8.13 & 8.12 \\
-    Ratio below 6\,m [\%] & 0.0 & 0.0 & 0.2 & 4.3 & 4.2 & 5.4 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The data are the frames with a wheel speed of 1.5\,m/s or more in the autonomous driving sections (R40 2946, R50 2425, R60 2186, B40a 2980, B50a 2546, B60a 2295). $\rho$ is the correlation of consecutive frames (66.7\,ms). The values of R1 and B1 are given in Table~\ref{tab:patherr}.}
-\end{table}
+\paragraph{$v_{\mathrm{int}}$を入力とした当てはめ．}
+走行試験Bでは，駆動輪の回転速度の指令値の記録（周期約2\,ms）を，車輪半径の設定値0.124\,mで速度に換算した値$v_{\mathrm{int}}$が得られる（\ref{sec:chassis}節）．$v_{\mathrm{int}}$は$v_{\mathrm{cmd}}$を加速度$a_{\mathrm{ch}}$で勾配制限した値であり，\eqnref{eq:vmodel}の$\hat{v}_{\mathrm{cmd}}$に当たる．$v_{\mathrm{int}}$を入力として，一次遅れだけの場合と，さらに加速と減速の上限を持つ場合を，6\,sの窓66個（39{,}600点）に当てはめる．この入力は$v_{\mathrm{cmd}}$から$v_{\mathrm{int}}$までの遅れ（停止からのステップ状の指令1件で約0.06\,s）を含まず，$v_{\mathrm{int}}$から車輪速までのむだ時間と一次遅れが求まる．むだ時間は0〜0.2\,sを0.01\,s刻みで探索し，誤差が最小値の5\,\%以内に収まる範囲（許容範囲）も求める．最良は0で，許容範囲は0〜0.02\,s（勾配制限を持つモデルでは0）であり，0.05\,sにするとRMSEが12\,\%大きくなる．
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.75\textwidth]{images/ident_lateral_ab.png}
-  \caption[Lateral acceleration in the steady turns versus speed.]{Lateral acceleration in the steady turns versus speed in the driving tests A and B.}
-  \label{fig:ident_lateral}
-\end{figure}
+\paragraph{線形域の応答と定常ゲイン．}
+線形域の応答は，指令値の変化が1.0\,m/s以下のステップに勾配制限なしのモデルを当てはめて求める．定常ゲインは，指令値が一定で車輪速が定常となった点の比から求める．走行試験Bでは，車輪の回転数の比（実測／指令）が0.97で，速度によらない．これに車輪半径の換算比（0.1265\,m／設定値0.124\,m）1.02を掛けると0.99になり，定常ゲインと一致するため，ゲインと車輪半径は分離できない．走行試験Aの0.98との差0.01は，この換算による不確かさ（$\pm 0.01$）の範囲にある．
+
+\paragraph{加速と減速の上限．}
+加速と減速の上限は，最大指令での加速と指令値を0にした制動について，車輪速の0.2\,s窓の傾きの最大（ピーク）と，変化量の10〜90\,\%の平均の傾き（持続）でも表す．加速度は速度が上がるほど小さくなり，$v_{\mathrm{int}}$が車輪速より0.8\,m/s以上先行する区間の加速度の中央値は，走行試験Bで$3.76-0.31v$，走行試験Aで$4.36-0.39v$である．5〜5.5\,m/sでは走行試験Bの中央値が2.1\,m/s$^2$であり，6\,m/sへの外挿は，走行試験Bの式で1.9，走行試験Aの式で2.0\,m/s$^2$である．5.5\,m/sを超えるデータはなく，6\,m/sの値は外挿である．
+
+\paragraph{左右の比と直進の偏り．}
+定常旋回での目標舵角に対する比は，等価舵角では走行試験Aで左0.83，右1.13と非対称であるが，従動輪の舵角では左1.13，右1.04であり，非対称は小さい．走行試験Bの等価舵角の比は左0.84，右0.94である．この差には，目標舵角が0の直進でも右へ回る偏りが含まれる．偏りは，走行試験Aでは等価舵角に換算して$-0.8$〜$-1.3^\circ$で，すべての走行で見られた．走行試験Bでは，直進の13区間（計22\,s）すべてで右へ回り，等価舵角は$-0.34^\circ$であった．
 
 \FloatBarrier
 \section{同定に用いた2走行の内訳}
 \label{app:r1b1}
 R1とB1は，同定に用いた走行である．Table~\ref{tab:decomp}に，2周目の内訳を，6本と同じ定義（Table~\ref{tab:decomp_all}）で示す．確認性能は\ref{chap:ident}章のTable~\ref{tab:phys}の値，速度計画の設定値はTable~\ref{tab:params}と\ref{chap:field}章のTable~\ref{tab:runs}の値（$a_{y,\max}=3.0$\,m/s$^2$）とした．R1は赤コースの上限速度4.0\,m/sの走行（Pure Pursuit法）で，上限速度による時間差を除くと，信号停止による時間差が大半を占める．B1は青コースの上限速度4.5\,m/sの走行（MPC）で，$\Delta T_{\mathrm{path}}$の2.2\,sのうち1.1\,sが経路選択時の速度抑制である．
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption{Breakdown of the lap time of the second lap in R1 and B1 (signed, in seconds).}
+  \caption{Breakdown of the lap time of the second lap in R1 and B1 (signed, in seconds)}
   \label{tab:decomp}
   \footnotesize
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2pt}\begin{tabular}{lrrrrrrrrrr}
@@ -408,173 +292,13 @@ R1とB1は，同定に用いた走行である．Table~\ref{tab:decomp}に，2�
 \end{table}
 
 \FloatBarrier
-\section{上限速度を変えた走行の内訳の補足}
-\label{app:laps}
-Table~\ref{tab:decomp_laps_1119}に，上限速度を変えた6本の完全な周ごとの内訳を示す．走行距離は車輪速の積算である．
-
-\begin{table}[H]
-  \centering
-  \caption{Breakdown of the lap time of each complete lap in the six runs (signed, in seconds).}
-  \label{tab:decomp_laps_1119}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{lrrrrrrrrrr}
-    \toprule
-    Run & Lap & \shortstack[r]{Distance\\{[m]}} & $T_{\mathrm{lap}}$ & $T_{\mathrm{phys}}$ & $\Delta T_{\mathrm{cap}}$ & $\Delta T_{\mathrm{plan}}$ & $\Delta T_{\mathrm{branch}}$ & \shortstack[r]{$\Delta T_{\mathrm{path}}$\\$-\Delta T_{\mathrm{branch}}$} & $\Delta T_{\mathrm{track}}$ & $\Delta T_{\mathrm{stop}}$ \\
-    \midrule
-    R40 & 1 & 261.1 & 77.5 & 44.3 & $+21.5$ & $+0.2$ & 0.0 & $-0.3$ & $+0.7$ & $+11.1$ \\
-    R40 & 2 & 260.8 & 77.4 & 43.5 & $+21.7$ & 0.0 & 0.0 & $+0.1$ & $+0.4$ & $+11.8$ \\
-    R50 & 1 & 262.2 & 64.2 & 44.4 & $+8.6$ & $+0.2$ & 0.0 & $+1.1$ & $-0.4$ & $+10.2$ \\
-    R50 & 2 & 261.4 & 62.7 & 43.6 & $+8.7$ & $+0.1$ & 0.0 & $+1.1$ & $-0.7$ & $+9.8$ \\
-    R60 & 1 & 264.2 & 59.0 & 44.8 & 0.0 & $+1.4$ & 0.0 & $+3.6$ & $-1.2$ & $+10.5$ \\
-    R60 & 2 & 261.9 & 57.1 & 43.6 & 0.0 & $+1.0$ & 0.0 & $+2.3$ & $-1.7$ & $+11.7$ \\
-    R60 & 3 & 263.0 & 58.5 & 43.8 & 0.0 & $+1.1$ & 0.0 & $+2.7$ & $-1.5$ & $+12.5$ \\
-    B40a & 1 & 258.5 & 66.7 & 44.1 & $+21.1$ & $+0.7$ & 0.0 & $+0.3$ & $+0.6$ & 0.0 \\
-    B40a & 2 & 258.8 & 66.5 & 43.4 & $+21.3$ & $+0.6$ & 0.0 & $+0.9$ & $+0.3$ & 0.0 \\
-    B50a & 1 & 258.7 & 57.4 & 44.1 & $+8.3$ & $+1.8$ & $+2.3$ & $+1.3$ & $-0.3$ & 0.0 \\
-    B50a & 2 & 258.8 & 56.5 & 43.3 & $+8.4$ & $+1.5$ & $+2.0$ & $+1.6$ & $-0.3$ & 0.0 \\
-    B60a & 1 & 260.1 & 51.5 & 44.3 & 0.0 & $+3.5$ & $+3.1$ & $+1.8$ & $-1.2$ & 0.0 \\
-    B60a & 2 & 260.3 & 50.8 & 43.6 & 0.0 & $+3.8$ & $+2.9$ & $+2.5$ & $-2.0$ & 0.0 \\
-    B60a & 3 & 260.5 & 51.4 & 43.6 & 0.0 & $+3.6$ & $+2.9$ & $+3.1$ & $-1.9$ & 0.0 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The first lap includes the standing start. Partial laps are not included. $\Delta T_{\mathrm{stop}}$ for the red course is the time difference due to signal stops, and each lap of R60 includes a section where a stop point was issued for a short time ($-0.5$ to $+0.6$\,s).}
-\end{table}
-
-Table~\ref{tab:track_overlap}に，$\Delta T_{\mathrm{track}}$を，横加速度が速度計画の上限を超えた区間とそれ以外に分けた値を示す．
-
-\begin{table}[H]
-  \centering
-  \caption{$\Delta T_{\mathrm{track}}$ inside and outside the sections where the lateral acceleration exceeds 2.0\,m/s$^2$ (second lap).}
-  \label{tab:track_overlap}
-  \small
-  \begin{lrbox}{\tblbox}\begin{tabular}{lrrrr}
-    \toprule
-    Run & \shortstack[r]{$\Delta T_{\mathrm{track}}$\\total {[s]}} & \shortstack[r]{Exceeding\\sections {[s]}} & \shortstack[r]{Other\\sections {[s]}} & \shortstack[r]{Ratio of exceeding\\sections in\\the lap {[\%]}} \\
-    \midrule
-    R50 & $-0.7$ & $-0.4$ & $-0.3$ & 2 \\
-    R60 & $-1.7$ & $-1.7$ & 0.0 & 19 \\
-    B40a & $+0.3$ & $-0.2$ & $+0.6$ & 1 \\
-    B50a & $-0.3$ & $-0.2$ & $-0.1$ & 2 \\
-    B60a & $-2.0$ & $-1.7$ & $-0.3$ & 20 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The exceeding sections are the sections where the lateral acceleration $v^2|\kappa|$ (Section~\ref{sec:decomp_aggregation}) exceeds 2.0\,m/s$^2$. R40 has no exceeding section, and its $\Delta T_{\mathrm{track}}$ is $+0.4$\,s.}
-\end{table}
-
-\FloatBarrier
-\section{速度計画の上限を超えた横加速度}
-\label{app:ay}
-横加速度が速度計画の上限2.0\,m/s$^2$を超えた区間の数と時間を，Table~\ref{tab:ay}に示す．
-
-\begin{table}[H]
-  \centering
-  \caption[Lateral acceleration exceeding the lateral acceleration limit of the velocity planning.]{Lateral acceleration exceeding 2.0\,m/s$^2$ ($vr$, 0.5\,s mean) over the analyzed laps.}
-  \label{tab:ay}
-  \small
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}
-    \toprule
-    Run & \shortstack[r]{$v_{\mathrm{cap}}$\\{[m/s]}} & \shortstack[r]{Number of\\exceeding sections} & \shortstack[r]{Total time\\{[s]}} & \shortstack[r]{Longest section\\{[s]}} & \shortstack[r]{Maximum\\{[m/s$^2$]}} & \shortstack[r]{Ratio near\\$a_{\mathrm{lim}}$ {[\%]}} \\
-    \midrule
-    R40 & 4.0 & 0 & --- & --- & 1.47 & --- \\
-    R50 & 5.0 & 10 & 3.7 & 1.00 & 2.73 & 25 \\
-    R60 & 6.0 & 28 & 23.9 & 2.35 & 3.17 & 28 \\
-    B40a & 4.0 & 7 & 3.2 & 0.80 & 2.64 & 5 \\
-    B50a & 5.0 & 8 & 4.6 & 0.90 & 2.85 & 2 \\
-    B60a & 6.0 & 28 & 23.8 & 1.50 & 3.35 & 11 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The values are for the whole analyzed range (about three laps). The maximum is the largest magnitude of $vr$ (0.5\,s mean) over the whole analyzed range. The ratio near $a_{\mathrm{lim}}$ is the ratio of the time, within the time of the exceeding sections, in which $a=v^2\tan|\delta_{\mathrm{tgt}}|/L$ obtained from the target steering angle after the limit was 2.8--3.2\,m/s$^2$.}
-\end{table}
-
-\FloatBarrier
-\section{信号停止の内訳}
-\label{app:stop}
-赤コースの信号停止の各段階の時間をTable~\ref{tab:stop_phase}に，縦方向のPID制御の積分項とそのリセットをTable~\ref{tab:reset}に示す．
-
-\begin{table}[H]
-  \centering
-  \caption{Phases of the signal stop on the red course (mean of the stops; the range in parentheses).}
-  \label{tab:stop_phase}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2.5pt}\begin{tabular}{L{3.0cm}rrrrrL{2.2cm}r}
-    \toprule
-    Run & \shortstack[r]{Deceleration\\{[s]}} & \shortstack[r]{Low-speed\\approach\\{[s]}} & \shortstack[r]{Standstill\\{[s]}} & \shortstack[r]{Restart\\{[s]}} & \shortstack[r]{$\Delta T_{\mathrm{stop}}$\\{[s]}} & \shortstack[r]{$\Delta T_{\mathrm{stop}}$$-$\\standstill\\{[s]}\\mean (range)} & \shortstack[r]{Kinematic\\minimum {[s]}} \\
-    \midrule
-    R1 (no longitudinal PID) & 4.1--5.8 & 0.1--1.6 & 0.0--9.0 & 1.6--3.9 & 4.0--11.9 & 3.9 (2.8--4.9) & 2.0 \\
-    R40 (with longitudinal PID) & 4.5--4.6 & 2.5--3.8 & 6.3--6.9 & 1.5--3.8 & 11.1--11.8 & 4.9 (4.2--5.5) & 1.3 \\
-    R50 (with longitudinal PID) & 2.4--3.5 & 0.9--1.0 & 6.7--6.8 & 1.9--2.0 & 9.8--10.3 & 3.3 (3.1--3.5) & 1.7 \\
-    R60 (with longitudinal PID) & 4.0--4.7 & 0.3--1.4 & 6.8--7.6 & 2.5--2.6 & 11.0--11.9 & 4.2 (3.4--4.8) & 2.0 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{R1 (Pure Pursuit) has no longitudinal PID control, and R40--R60 (MPC) have longitudinal PID control. Each phase is given as a range (minimum--maximum). In the third stop of R1, the wheel speed did not reach 0, and the standstill is 0\,s.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption{Integral term of the longitudinal PID control and its reset at the signal stops (3 stops each).}
-  \label{tab:reset}
-  \small
-  \begin{lrbox}{\tblbox}\begin{tabular}{lrrrr}
-    \toprule
-    Run & \shortstack[r]{$d_0$\\{[m]}} & \shortstack[r]{Maximum\\integral term\\{[m/s$^2$]}} & \shortstack[r]{Reset $-$\\zero reading {[s]}} & \shortstack[r]{Integral term\\just before\\the reset {[m/s$^2$]}} \\
-    \midrule
-    R40 & 6.5--6.8 & 0.50 & 0.0--0.2 & 0.25--0.29 \\
-    R50 & 4.3--4.6 & 0.49--0.50 & 0.6--0.7 & 0.14--0.36 \\
-    R60 & 5.7--7.4 & 0.50 & 0.9--1.2 & 0.13--0.26 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{$d_0$ is the distance to the stop point at the first issue of the stop point. Reset $-$ zero reading is the range of the value obtained by subtracting the time at which the wheel speed reading became zero from the time at which the integral term became zero.}
-\end{table}
-
-\FloatBarrier
-\section{青コースの分岐}
-\label{app:branch}
-青コースの指示から局所経路が切り替わるまでの時間をTable~\ref{tab:branch_switch}に，分岐カーブと交差点カーブの速度と横加速度をTable~\ref{tab:branch}に示す．
-
-\begin{table}[H]
-  \centering
-  \caption{Time from the route command to the switch of the local path (blue course, median of 3 laps).}
-  \label{tab:branch_switch}
-  \small
-  \begin{lrbox}{\tblbox}\begin{tabular}{lrrr}
-    \toprule
-    Run & \shortstack[r]{Branch\\{[s]}} & \shortstack[r]{Right curve\\{[s]}} & \shortstack[r]{Intersection\\{[s]}} \\
-    \midrule
-    B40a & 2.7 & 0.9 & 2.0 \\
-    B50a & 2.7 & 0.7 & 1.8 \\
-    B60a & 2.1 & 0.8 & 1.4 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The time is from the issue of the route command until the lateral position of the local path 8\,m ahead shifts by 1.0\,m or more toward the branch side.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption{Speed and lateral acceleration in the branch and intersection curves, and $\Delta T_{\mathrm{branch}}$ (blue course).}
-  \label{tab:branch}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{lrrrrrrr}
-    \toprule
-    & & \multicolumn{2}{c}{Branch curve} & \multicolumn{2}{c}{Intersection curve} & \multicolumn{2}{c}{Second lap [s]} \\
-    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-    Run & \shortstack[r]{$v_{\mathrm{cap}}$\\{[m/s]}} & \shortstack[r]{Minimum speed\\{[m/s]}} & \shortstack[r]{Maximum $vr$\\{[m/s$^2$]}} & \shortstack[r]{Minimum speed\\{[m/s]}} & \shortstack[r]{Maximum $vr$\\{[m/s$^2$]}} & $\Delta T_{\mathrm{branch}}$ & $\Delta T_{\mathrm{path}}$ \\
-    \midrule
-    B40a & 4.0 & 2.6 & 2.1 & 2.3 & 2.0 & 0.0 & $+0.9$ \\
-    B50a & 5.0 & 2.6 & 2.3 & 2.6 & 1.9 & $+2.0$ & $+3.6$ \\
-    B60a & 6.0 & 2.5 & 2.3 & 2.9 & 2.3 & $+2.9$ & $+5.4$ \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The curves are the sections on the trajectory of the lap used for the alignment ($s=137$--143\,m for the branch and $s=189$--194\,m for the intersection; Fig.~\ref{fig:course_s}), and the minimum speed and the maximum of $vr$ (0.5\,s mean) are the means over three laps. $\Delta T_{\mathrm{branch}}$ and $\Delta T_{\mathrm{path}}$ are the values of the second lap.}
-\end{table}
-
-\FloatBarrier
 \section{同じ条件でもう1本ずつ行った走行}
 \label{app:repeat}
 青コースでは，上限速度4.0，5.0，6.0\,m/sのそれぞれについて，本文の走行（B40a，B50a，B60a）と同じ設定で，もう1本ずつ走行した（B40b，B50b，B60b）．Table~\ref{tab:repeat}に，この3本の2周目の内訳と，本文の走行との差を示す．2周目のラップタイムの差は0.6，0.3，1.5\,s，経路と速度の追従による時間差の差は0.7，0.0，1.0\,sであった．上限速度を4.0から6.0\,m/sに上げたときの変化は，この3本では，ラップタイムの短縮が13.6\,s，速度計画の設定値に関わる時間差（$\Delta T_{\mathrm{plan}}+\Delta T_{\mathrm{branch}}$）の増加が6.1\,s，経路と速度の追従による時間差の変化が$+1.0$\,sであり，本文の3本ではそれぞれ15.7\,s，6.2\,s，$-0.7$\,sである．本文の走行距離$s$の位置合わせには，3周とも完全な周であるB50bの2周目のGNSS軌跡を用いた．
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption[Breakdown of the second lap in the repeated runs on the blue course.]{Breakdown of the second lap in the repeated runs on the blue course.}
+  \caption[Breakdown of the second lap in the repeated runs on the blue course]{Breakdown of the second lap in the repeated runs on the blue course}
   \label{tab:repeat}
   \footnotesize
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{lrrrrrrrrrr}
@@ -599,9 +323,9 @@ Table~\ref{tab:track_overlap}に，$\Delta T_{\mathrm{track}}$を，横加速度
 \label{app:sim_params}
 \ref{chap:contribution}章の本文に示していない設定値を，Table~\ref{tab:params_sim2}に示す．
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption{Parameters of the simulation (continued).}
+  \caption{Parameters of the simulation (continued)}
   \label{tab:params_sim2}
   \footnotesize
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.85}\begin{tabular}{L{6.2cm}L{3.6cm}L{4.8cm}}
@@ -639,13 +363,11 @@ Table~\ref{tab:track_overlap}に，$\Delta T_{\mathrm{track}}$を，横加速度
 \FloatBarrier
 \section{シミュレーションと実車の比較の補足}
 \label{app:sim_compare}
-Table~\ref{tab:sim_diff}に，シミュレーションと実車の2周目の差（シミュレーション$-$実車）を項ごとに，Table~\ref{tab:sim_verdict}に，シミュレーションと実車の一致を項目ごとに示す．Table~\ref{tab:sim_main}に，上限速度を4.0から6.0\,m/sに上げたときの内訳の変化を，Table~\ref{tab:sim_curve}に，青コースの分岐カーブと交差点カーブの最大横加速度と最低速度を，シミュレーションと実車で示す．Table~\ref{tab:sim_stop}に，信号停止の各段階の時間を示す．Table~\ref{tab:sim_b1}に，B1と同じ構成のシミュレーションの2周目のラップタイムを示す．
+Table~\ref{tab:sim_verdict}に，シミュレーションと実車の一致を項目ごとに示す．
 
-Table~\ref{tab:sim_b1}は，同定に用いたB1（青，上限速度4.5\,m/s，$a_{y,\max}=3.0$\,m/s$^2$）と同じ構成のシミュレーションを30試行走行させ，B1の2周目と比べた結果である．B1は経路生成のモデルの同定に用いた走行であるため，この比較は$a_{y,\max}$を変えたときの短縮の検証にはならない．B1の経路追従制御は入力遅延の補償と曲率の平滑化を持たないMPCであり，シミュレーションも同じ構成とした．舵角の制限の横加速度は，制限なしと3.5\,m/s$^2$の2水準とした．ラップタイムの実車との差は0.06\,s以内であり，30試行すべてが完走したが，内訳の項は一致せず，ラップタイムの一致は項の打ち消しを含む．
-
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption{Agreement between the simulation and the real runs by item.}
+  \caption{Agreement between the simulation and the real runs by item}
   \label{tab:sim_verdict}
   \footnotesize
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{6.4cm}cL{3.0cm}L{2.6cm}}
@@ -675,121 +397,14 @@ Table~\ref{tab:sim_b1}は，同定に用いたB1（青，上限速度4.5\,m/s，
   \tblnote{The range of difference is the minimum and maximum over the conditions of the value obtained by subtracting the real value from the simulation mean. Conditions in agreement is the number of the six conditions in total (three red and three blue) in which the difference was within the tolerance. The lap time excluding the signal stop time covers the three red conditions, and $\Delta T_{\mathrm{branch}}$ and the blue curves cover the three blue conditions. The tolerance is the larger of the lap-to-lap range from the second lap on (the range of R60 for red and of B60a for blue) and the difference when one more run was made for each condition on the blue course (Appendix~\ref{app:repeat}). The values of the runs in Appendix~\ref{app:repeat} are not used for the real values compared or for the judgment width, and are used only to set the tolerance. For the lap time of the blue 6.0\,m/s condition, the difference (+1.42\,s) is outside the lap-to-lap range of B60a (0.59\,s) and inside the tolerance based on Appendix~\ref{app:repeat} (1.51\,s). The tolerance of $\Delta T_{\mathrm{cap}}$ for red is as small as 0.1\,s or less, and a difference in the lap length alone makes it disagree.}
 \end{table}
 
-\begin{table}[H]
-  \centering
-  \caption[Differences between the simulation and the real runs by term (values).]{Differences between the simulation and the real runs by term (values).}
-  \label{tab:sim_diff}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{lrrrrrrrrr}
-    \toprule
-    Condition & $T_{\mathrm{lap}}$ & $T_{\mathrm{phys}}$ & $\Delta T_{\mathrm{cap}}$ & $\Delta T_{\mathrm{plan}}$ & $\Delta T_{\mathrm{branch}}$ & \shortstack[r]{$\Delta T_{\mathrm{path}}$\\$-\Delta T_{\mathrm{branch}}$} & $\Delta T_{\mathrm{track}}$ & $\Delta T_{\mathrm{stop}}$ & \shortstack[r]{Path and\\speed\\tracking} \\
-    \midrule
-    Red\,4.0 & $-$1.44 & $-$0.37 & $-$0.19 & 0.00 & 0.00 & $-$0.03 & +0.83 & $-$1.69 & +0.80 \\
-    Red\,5.0 & +1.16 & $-$0.47 & $-$0.09 & $-$0.08 & 0.00 & $-$0.73 & +1.29 & +1.25 & +0.56 \\
-    Red\,6.0 & $-$0.66 & $-$0.55 & 0.00 & $-$0.22 & 0.00 & $-$1.19 & +1.83 & $-$0.53 & +0.64 \\
-    \addlinespace[3pt]
-    Blue\,4.0 & $-$0.26 & $-$0.80 & $-$0.06 & $-$0.37 & 0.00 & +0.26 & +0.71 & 0.00 & +0.96 \\
-    Blue\,5.0 & +0.45 & $-$0.69 & +0.02 & $-$0.31 & +0.42 & +0.12 & +0.89 & 0.00 & +1.01 \\
-    Blue\,6.0 & +1.42 & $-$0.94 & 0.00 & $-$0.51 & +0.54 & $-$0.04 & +2.37 & 0.00 & +2.33 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The difference in $\Delta T_{\mathrm{stop}}$ includes the differences in the time until the signal turns green (input) and in the low-speed approach. The values are the differences of the second lap (simulation minus real) in seconds.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption[Change of the breakdown from 4.0 to 6.0\,m/s in the simulation and the real runs.]{Change of the breakdown from 4.0 to 6.0\,m/s in the simulation and the real runs.}
-  \label{tab:sim_main}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{6.2cm}rrrr}
-    \toprule
-    & \multicolumn{2}{c}{Red} & \multicolumn{2}{c}{Blue} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Term & Simulation & Real runs & Simulation & Real runs \\
-    \midrule
-    $T_{\mathrm{lap}}$ & $-$20.56 & $-$20.35 & $-$14.05 & $-$15.69 \\
-    $\Delta T_{\mathrm{cap}}$ & $-$21.55 & $-$21.74 & $-$21.23 & $-$21.29 \\
-    $\Delta T_{\mathrm{plan}}$ & +0.71 & +1.00 & +3.10 & +3.24 \\
-    $\Delta T_{\mathrm{branch}}$ & 0.00 & 0.00 & +3.44 & +2.91 \\
-    $T_{\mathrm{phys}}$ & $-$0.01 & +0.18 & 0.00 & +0.14 \\
-    $\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}+\Delta T_{\mathrm{track}}$ & +0.28 & +0.23 & +0.65 & $-$0.70 \\
-    $\Delta T_{\mathrm{stop}}$ & 0.00 & $-$0.03 & 0.00 & 0.00 \\
-    \addlinespace[3pt]
-    $\Delta T_{\mathrm{plan}}+\Delta T_{\mathrm{branch}}$ & +0.71 & +1.00 & +6.54 & +6.15 \\
-    Shortfall of the lap time reduction relative to the $\Delta T_{\mathrm{cap}}$ decrease & +0.99 & +1.39 & +7.19 & +5.60 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The standard errors of the changes in the simulation are 0.03 (red) and 0.05\,s (blue) for $T_{\mathrm{lap}}$, and 0.03 and 0.05\,s for $\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}+\Delta T_{\mathrm{track}}$. The real runs on the red course include the signal stops, so they are treated differently from Table~\ref{tab:sim_change}, which compares values excluding the signal stop time. The values are the changes of the second lap in seconds. The simulation is without signal stops (30 trials).}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption[Speed and lateral acceleration in the curves of the blue course in the simulation and the real runs.]{Maximum lateral acceleration and minimum speed in the curves of the blue course.}
-  \label{tab:sim_curve}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{L{4.6cm}rrrrrr}
-    \toprule
-    & \multicolumn{2}{c}{4.0\,m/s} & \multicolumn{2}{c}{5.0\,m/s} & \multicolumn{2}{c}{6.0\,m/s} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-    Item & Simulation & Real run & Simulation & Real run & Simulation & Real run \\
-    \midrule
-    Branch curve: maximum $a_y$ [m/s$^2$] & $2.25\pm0.09$ & 2.04 & $2.67\pm0.23$ & 2.46 & $2.67\pm0.25$ & 2.67 \\
-    Branch curve: minimum speed [m/s] & $2.28\pm0.11$ & 2.35 & $2.11\pm0.10$ & 2.50 & $2.12\pm0.14$ & 2.60 \\
-    Intersection curve: maximum $a_y$ [m/s$^2$] & $1.77\pm0.09$ & 1.87 & $1.99\pm0.12$ & 1.85 & $2.05\pm0.17$ & 2.87 \\
-    Intersection curve: minimum speed [m/s] & $2.45\pm0.09$ & 2.14 & $2.38\pm0.12$ & 2.64 & $2.32\pm0.11$ & 3.16 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{$a_y$ is the 0.5\,s moving average of $vr$. The sections are $s=131$--149\,m for the branch and $s=182$--201\,m for the intersection (width 18--19\,m) on the trajectory of the lap used for the alignment of the real runs, and the simulation uses the corresponding sections whose positions are 15\,m smaller. They differ from the sections of Table~\ref{tab:branch} (width 5--6\,m, mean of three laps), so the real values also do not match the values in Chapter~\ref{chap:field}. The curves are the branch curve and the intersection curve in the second lap. The simulation is the mean$\pm$SD of 30 trials, and the real value is from one run.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption[Phases of the signal stop in the simulation and the real runs.]{Phases of the signal stop on the red course and the distance $d_0$ to the stop point at the first issue of the stop point.}
-  \label{tab:sim_stop}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{rL{3.2cm}rrrrrr}
-    \toprule
-    \shortstack[r]{$v_{\mathrm{cap}}$\\{[m/s]}} & Case & \shortstack[r]{Deceleration\\{[s]}} & \shortstack[r]{Low-speed\\approach {[s]}} & \shortstack[r]{Restart\\{[s]}} & \shortstack[r]{$\Delta T_{\mathrm{stop}}$\\$-$standstill {[s]}} & \shortstack[r]{$d_0$\\{[m]}} & \shortstack[r]{Number\\of stops} \\
-    \midrule
-    4.0 & Real run R40 & $4.5\pm0.1$ & $3.1\pm0.6$ & $2.3\pm1.3$ & $4.9\pm0.6$ & $6.7\pm0.1$ & 3 \\
-    4.0 & Simulation & $4.7\pm0.1$ & $0.3\pm0.2$ & $2.0\pm0.8$ & $2.4\pm0.5$ & $6.8\pm0.0$ & 89 \\
-    4.0 & No zero reading of the wheel speed (simulation) & $4.7\pm0.1$ & $9.1\pm1.7$ & $1.9\pm0.7$ & $11.0\pm1.6$ & $6.8\pm0.0$ & 85 \\
-    \addlinespace[3pt]
-    5.0 & Real run R50 & $3.1\pm0.6$ & $0.9\pm0.1$ & $1.9\pm0.0$ & $3.3\pm0.2$ & $4.5\pm0.2$ & 3 \\
-    5.0 & Simulation & $4.5\pm0.1$ & $0.3\pm0.3$ & $2.4\pm0.8$ & $3.3\pm0.6$ & $6.8\pm0.0$ & 88 \\
-    \addlinespace[3pt]
-    6.0 & Real run R60 & $4.3\pm0.4$ & $0.9\pm0.6$ & $2.5\pm0.1$ & $4.2\pm0.7$ & $6.3\pm0.9$ & 3 \\
-    6.0 & Simulation & $4.3\pm0.1$ & $0.3\pm0.3$ & $2.9\pm1.2$ & $3.8\pm0.9$ & $6.8\pm0.1$ & 89 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The phases are defined in Section~\ref{sec:decomp_aggregation}. For the real runs, the data are the three stops over three laps at each upper speed limit, and for the simulation, all stops at which the wheel speed reading reached zero, including the trials that were not completed. The phase times are the mean$\pm$SD over the stops in seconds, and $d_0$ is in meters.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption{Lap time of the second lap in the configuration of B1 (blue course, upper speed limit of 4.5\,m/s, $a_{y,\max}=3.0$\,m/s$^2$).}
-  \label{tab:sim_b1}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{5.6cm}rrrrr}
-    \toprule
-    Case & $T_{\mathrm{lap}}$ [s] & Completed trials & $\Delta T_{\mathrm{branch}}$ & \shortstack[r]{$\Delta T_{\mathrm{path}}$\\$-\Delta T_{\mathrm{branch}}$} & $\Delta T_{\mathrm{track}}$ \\
-    \midrule
-    Real run B1 & 59.75 & --- & +1.05 & +1.16 & +0.01 \\
-    Simulation (no steering limit) & $59.69\pm0.06$ & 30/30 & +1.60 & +0.39 & +0.79 \\
-    Simulation (lateral acceleration of the steering limit 3.5\,m/s$^2$) & $59.70\pm0.08$ & 30/30 & +1.61 & +0.39 & +0.80 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The simulation values are the mean$\pm$SD of 30 trials. $\Delta T_{\mathrm{branch}}$ of the real run B1 is the value in the sections where the recorded planned speed was held at 4.0\,m/s.}
-\end{table}
-
 \FloatBarrier
 \section{シミュレーションによる条件の比較の補足}
 \label{app:sim_cond}
-Table~\ref{tab:sens_cond}に，仮定値と同定値を変えた条件を示す．Table~\ref{tab:sim_ay}とTable~\ref{tab:sim_ay_side}に，$a_{y,\max}$を2.0と3.0\,m/s$^2$としたときのラップタイムと横加速度を，Table~\ref{tab:sim_branch}に，経路選択時の速度抑制を外したときのラップタイムを示す．Table~\ref{tab:ablation}，\ref{tab:ablation_terms}，\ref{tab:ablation_comp}に，構成要素を変えたときのラップタイムの差と，内訳の項，完走数を示す．
+Table~\ref{tab:sens_cond}に，仮定値と同定値を変えた条件を示す．
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption{Parameters varied in the analysis of the assumed and identified values.}
+  \caption{Parameters varied in the analysis of the assumed and identified values}
   \label{tab:sens_cond}
   \footnotesize
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{5.6cm}L{4.0cm}L{4.8cm}}
@@ -810,147 +425,4 @@ Table~\ref{tab:sens_cond}に，仮定値と同定値を変えた条件を示す�
   \tblnote{The condition of 1.5 times the fluctuation magnitude corresponds to the fluctuation that increases with the upper speed limit in Chapter~\ref{chap:ident} (1.1--1.5 times that of R1 and B1), and is also the condition for examining the difference in the sign of $\Delta T_{\mathrm{track}}$ in Section~\ref{sec:sil_validity}.}
 \end{table}
 
-\begin{table}[H]
-  \centering
-  \caption[Lap time with $a_{y,\max}$ of 2.0 and 3.0\,m/s$^2$ and the change by term.]{Lap time with $a_{y,\max}$ of 2.0 and 3.0\,m/s$^2$ and the change by term.}
-  \label{tab:sim_ay}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2pt}\begin{tabular}{lrrrrrrrr}
-    \toprule
-    Condition & \shortstack[r]{$T_{\mathrm{lap}}$\\2.0} & \shortstack[r]{$T_{\mathrm{lap}}$\\3.0} & \shortstack[r]{Change of\\$T_{\mathrm{lap}}$} & \shortstack[r]{Change of\\$\Delta T_{\mathrm{plan}}$} & \shortstack[r]{Change of\\$\Delta T_{\mathrm{branch}}$} & \shortstack[r]{Change of\\$\Delta T_{\mathrm{path}}$\\$-\Delta T_{\mathrm{branch}}$} & \shortstack[r]{Change of\\$\Delta T_{\mathrm{track}}$} & \shortstack[r]{Estimate\\(real runs)} \\
-    \midrule
-    Red\,4.0 & $65.96\pm0.02$ & $65.96\pm0.01$ & 0.00 & 0.00 & 0.00 & $-$0.04 & +0.04 & 0.00 \\
-    Red\,5.0 & $52.93\pm0.11$ & $52.77\pm0.01$ & $-$0.15 & $-$0.06 & 0.00 & $-$0.36 & +0.26 & $-$0.14 \\
-    Red\,6.0 & $45.40\pm0.17$ & $44.12\pm0.10$ & $-$1.28 & $-$0.70 & 0.00 & $-$0.86 & +0.27 & $-$1.00 \\
-    \addlinespace[3pt]
-    Blue\,4.0 & $66.21\pm0.14$ & $65.20\pm0.03$ & $-$1.01 & $-$0.19 & 0.00 & $-$1.08 & +0.27 & $-$0.54 \\
-    Blue\,5.0 & $56.96\pm0.21$ & $55.45\pm0.07$ & $-$1.51 & $-$0.96 & +0.61 & $-$1.32 & +0.18 & $-$1.11 \\
-    Blue\,6.0 & $52.17\pm0.24$ & $49.41\pm0.13$ & $-$2.75 & $-$2.46 & +1.27 & $-$1.78 & +0.19 & $-$2.73 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The columns 2.0 and 3.0 are the values of $a_{y,\max}$. The changes of $T_{\mathrm{phys}}$ and $\Delta T_{\mathrm{cap}}$ are 0.04\,s or less, and the sum of the changes of the terms in the table is almost equal to the change of $T_{\mathrm{lap}}$. The lap time is the second lap in the simulation without signal stops (mean$\pm$SD of 30 trials), and the change (3.0 minus 2.0) of $T_{\mathrm{lap}}$ and of each term is in seconds. The last column is the change of $\Delta T_{\mathrm{plan}}$ calculated on the real driven paths.}
-\end{table}
 
-\begin{table}[H]
-  \centering
-  \caption[Lateral acceleration in the simulation with $a_{y,\max}$ of 2.0 and 3.0\,m/s$^2$.]{Lateral acceleration in the simulation with $a_{y,\max}$ of 2.0 and 3.0\,m/s$^2$.}
-  \label{tab:sim_ay_side}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{l>{\raggedleft\arraybackslash}p{1.9cm}>{\raggedleft\arraybackslash}p{1.9cm}>{\raggedleft\arraybackslash}p{1.9cm}>{\raggedleft\arraybackslash}p{1.9cm}}
-    \toprule
-    & \multicolumn{2}{c}{\shortstack{Maximum $a_y$\\{[m/s$^2$]}}} & \multicolumn{2}{c}{\shortstack{Time with $a_y>2.0$\\{[s/lap]}}} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Condition & 2.0 & 3.0 & 2.0 & 3.0 \\
-    \midrule
-    Red\,4.0 & 1.44 (1.54) & 1.43 (1.58) & 0.0 & 0.0 \\
-    Red\,5.0 & 2.18 (2.35) & 2.26 (2.50) & 0.7 & 1.5 \\
-    Red\,6.0 & 2.65 (2.88) & 2.90 (2.98) & 1.9 & 5.1 \\
-    \addlinespace[3pt]
-    Blue\,4.0 & 2.29 (2.57) & 2.46 (2.54) & 0.5 & 2.6 \\
-    Blue\,5.0 & 2.81 (3.06) & 2.86 (3.08) & 1.2 & 3.5 \\
-    Blue\,6.0 & 2.79 (3.14) & 3.07 (3.29) & 2.9 & 8.8 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The columns 2.0 and 3.0 are the values of $a_{y,\max}$. The maximum $a_y$ is over the whole analyzed range of two laps, and the time is the value of the second lap. The simulation is without signal stops. The maximum lateral acceleration is the 0.5\,s mean (mean and maximum of the trials), and the time is the time with lateral acceleration above 2.0\,m/s$^2$ per lap.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption[Lap time without the route-command speed limit.]{Lap time of the second lap on the blue course without the route-command speed limit.}
-  \label{tab:sim_branch}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{3pt}\begin{tabular}{L{5.6cm}rrrr}
-    \toprule
-    & \multicolumn{2}{c}{5.0\,m/s} & \multicolumn{2}{c}{6.0\,m/s} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Item & With limit & Without limit & With limit & Without limit \\
-    \midrule
-    Lap time of the second lap [s] & $56.96\pm0.21$ & $54.82\pm0.26$ & $52.17\pm0.24$ & $49.06\pm0.38$ \\
-    Change of $T_{\mathrm{lap}}$ [s] &  & $-$2.14 &  & $-$3.10 \\
-    Change of $\Delta T_{\mathrm{plan}}$ [s] &  & +0.01 &  & 0.00 \\
-    Change of $\Delta T_{\mathrm{branch}}$ [s] &  & $-$2.39 &  & $-$3.42 \\
-    Change of $\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}$ [s] &  & +0.16 &  & +0.38 \\
-    Change of $\Delta T_{\mathrm{track}}$ [s] &  & +0.07 &  & $-$0.06 \\
-    Estimate from the real runs ($-\Delta T_{\mathrm{branch}}$) [s] &  & $-$1.99 &  & $-$2.91 \\
-    $\Delta T_{\mathrm{branch}}$ in the simulation [s] & 2.41 & 0.03 & 3.44 & 0.03 \\
-    Maximum $a_y$ in the branch curve [m/s$^2$] & 2.70 (3.06) & 2.77 (3.08) & 2.53 (3.14) & 2.80 (3.23) \\
-    Minimum speed in the branch curve [m/s] & 2.12 & 2.29 & 2.09 & 2.32 \\
-    Completed trials & 30/30 & 29/30 & 30/30 & 30/30 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{$\Delta T_{\mathrm{branch}}$ of the real runs is the value of B50a and B60a. The maximum $a_y$ and the minimum speed are the values in the branch curve (the section defined in Section~\ref{sec:sil_validity}; $a_y$ over two laps). The lap time is compared with that with the route-command speed limit (standard setting) in the simulation without signal stops, and the change of each term is in seconds.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption[Lap time of each condition and the difference from the standard setting.]{Lap time of the second lap of each condition and the difference from the standard setting.}
-  \label{tab:ablation}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{5.2cm}rrrrrr}
-    \toprule
-    & \multicolumn{3}{c}{Red course} & \multicolumn{3}{c}{Blue course} \\
-    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-    Condition & 4.0\,m/s & 5.0\,m/s & 6.0\,m/s & 4.0\,m/s & 5.0\,m/s & 6.0\,m/s \\
-    \midrule
-    Standard setting (lap time) & \sscell{65.96}{$\pm0.02$} & \sscell{52.93}{$\pm0.11$} & \sscell{45.40}{$\pm0.17$} & \sscell{66.21}{$\pm0.14$} & \sscell{56.96}{$\pm0.21$} & \sscell{52.17}{$\pm0.24$} \\
-    \addlinespace[2pt]
-    \multicolumn{7}{l}{Difference from the standard setting} \\
-    Pure Pursuit & $-$0.41 & $-$0.49 & $-$1.18 & $-$1.89 & $-$2.06 & $-$2.99 \\
-    Quadratic smoothing & $-$0.01 & $-$0.08 & $-$0.43 & $-$0.32 & $-$0.31 & $-$0.59 \\
-    Fixed 15\,m merge length & +0.36 & +0.21 & +0.21 & $-$0.22$^{\dagger}$ & $-$0.71$^{\dagger}$ & $-$0.98$^{\dagger}$ \\
-    Quadratic smoothing and fixed 15\,m merge length (combined) & $-$0.13 & $-$0.35 & $-$1.12 & $-$1.22$^{\dagger}$ & $-$1.72$^{\dagger}$ & $-$2.82$^{\dagger}$ \\
-    No path generation fluctuation & 0.00 & $-$0.11 & $-$0.61 & 0.00 & $-$0.24 & $-$0.63 \\
-    True lane center (no smoothing) & +0.23 & +0.24 & $-$0.17 & +0.86 & +0.92 & +0.73 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The values marked $^{\dagger}$ are means over the completed trials only (the numbers of completed trials are given in Table~\ref{tab:ablation_comp}). Because these means include the selection bias of using only the completed trials, their lap time differences are not discussed. The standard setting is the mean$\pm$SD of 30 trials, and the other values are the differences from it in seconds. The simulation is without signal stops.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption[Terms of the breakdown changed by each condition at 6.0\,m/s.]{Terms of the breakdown changed by each condition at 6.0\,m/s.}
-  \label{tab:ablation_terms}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2pt}\begin{tabular}{L{3.4cm}rrrrrrrrr}
-    \toprule
-    & \multicolumn{4}{c}{Red course} & \multicolumn{5}{c}{Blue course} \\
-    \cmidrule(lr){2-5}\cmidrule(lr){6-10}
-    Condition & $T_{\mathrm{phys}}$ & $\Delta T_{\mathrm{plan}}$ & \shortstack[r]{$\Delta T_{\mathrm{path}}$\\$-\Delta T_{\mathrm{branch}}$} & $\Delta T_{\mathrm{track}}$ & $T_{\mathrm{phys}}$ & $\Delta T_{\mathrm{plan}}$ & $\Delta T_{\mathrm{branch}}$ & \shortstack[r]{$\Delta T_{\mathrm{path}}$\\$-\Delta T_{\mathrm{branch}}$} & $\Delta T_{\mathrm{track}}$ \\
-    \midrule
-    Standard setting & 43.09 & 0.71 & 1.15 & 0.45 & 42.62 & 3.28 & 3.44 & 2.48 & 0.33 \\
-    \addlinespace[2pt]
-    \multicolumn{10}{l}{Difference from the standard setting} \\
-    Pure Pursuit & $-$0.34 & +0.02 & $-$1.13 & +0.27 & $-$0.56 & $-$0.46 & 0.00 & $-$2.46 & +0.49 \\
-    Quadratic smoothing & 0.00 & $-$0.01 & $-$0.63 & +0.21 & +0.05 & $-$0.07 & +0.02 & $-$0.37 & $-$0.22 \\
-    Fixed 15\,m merge length & +0.11 & $-$0.05 & $-$0.04 & +0.19 & $-$0.03 & $-$0.48 & +0.21 & $-$0.83 & +0.15 \\
-    Quadratic smoothing and fixed 15\,m merge length (combined) & $-$0.07 & $-$0.23 & $-$0.92 & +0.10 & $-$0.59 & $-$1.03 & +0.25 & $-$0.97 & $-$0.48 \\
-    No path generation fluctuation & 0.00 & $-$0.01 & $-$0.88 & +0.29 & +0.01 & $-$0.03 & +0.12 & $-$0.96 & +0.23 \\
-    True lane center (no smoothing) & +0.02 & $-$0.04 & +0.49 & $-$0.64 & $-$0.01 & $-$0.19 & $-$0.39 & +1.97 & $-$0.64 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The differences in each row sum to the difference in lap time (Table~\ref{tab:ablation}); the difference in $\Delta T_{\mathrm{cap}}$ is 0.04\,s or less and is not shown in the table. The values are for the second lap at the upper speed limit of 6.0\,m/s: the values of the standard setting and the difference of each condition from it in seconds. The simulation is without signal stops, and the values are from the completed trials.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption[Completion and time above 2.0\,m/s$^2$ of each condition.]{Completion of each condition and time above 2.0\,m/s$^2$ at 6.0\,m/s.}
-  \label{tab:ablation_comp}
-  \footnotesize
-  \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{4pt}\begin{tabular}{L{4.3cm}rrrrrr>{\raggedleft\arraybackslash}p{1.0cm}>{\raggedleft\arraybackslash}p{1.0cm}}
-    \toprule
-    & \multicolumn{6}{c}{Completed trials} & \multicolumn{2}{c}{\shortstack{Time with $a_y>2.0$\\{[s/lap]}}} \\
-    \cmidrule(lr){2-7}\cmidrule(lr){8-9}
-    Condition & \multicolumn{3}{c}{Red course} & \multicolumn{3}{c}{Blue course} & Red & Blue \\
-    \shortstack[l]{Upper speed\\limit {[m/s]}} & 4.0 & 5.0 & 6.0 & 4.0 & 5.0 & 6.0 & 6.0 & 6.0 \\
-    \midrule
-    Standard setting & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 1.92 & 2.94 \\
-    Pure Pursuit & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 4.17 & 7.22 \\
-    Quadratic smoothing & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 2.36 & 2.93 \\
-    Fixed 15\,m merge length & 30/30 & 30/30 & 30/30 & 17/30 & 10/30 & 10/30 & 2.23 & 2.48 \\
-    Quadratic smoothing and fixed 15\,m merge length (combined) & 30/30 & 30/30 & 30/30 & 11/30 & 9/30 & 3/30 & 3.63 & 5.25 \\
-    No path generation fluctuation & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 2.52 & 3.08 \\
-    True lane center (no smoothing) & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 30/30 & 0.78 & 1.33 \\
-    \bottomrule
-  \end{tabular}\end{lrbox}\usebox{\tblbox}
-  \tblnote{The time with $a_y>2.0$ is the mean over the completed trials. The values are the number of completed trials out of 30 for each condition, and the time with lateral acceleration above 2.0\,m/s$^2$ per lap in seconds. The simulation is without signal stops.}
-\end{table}

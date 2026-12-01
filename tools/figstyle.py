@@ -1,5 +1,8 @@
 """論文用の図スタイル。印刷幅 = figsize 幅 になるよう、印刷時 8-9 pt となる文字サイズを設定する。"""
 import matplotlib
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pdfsave  # noqa: F401  PDF 同時保存 + fonttype 42
 
 TEXTW = 5.9  # \textwidth [inch]
 

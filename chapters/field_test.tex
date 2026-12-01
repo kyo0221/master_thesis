@@ -6,18 +6,22 @@
 \label{sec:field_cond}
 \subsection{周回走行の構成}
 \label{sec:field_runs}
-周回走行は，AI-Formulaの赤コースと青コースで，それぞれ3周行う．コースの1周の長さはGNSSの経路長で赤約260\,m，青約257\,mである．走行は，システムの同定とシミュレーションの構成に用いる2本と，同定に用いない6本の計8本である．前者は，赤コースで上限速度4.0\,m/s，Pure Pursuit法の走行（R1）と，青コースで上限速度4.5\,m/s，MPCの走行（B1）である．後者は，MPC，速度計画の横加速度の上限2.0\,m/s$^2$，経路選択時の速度抑制4.0\,m/sの同じ設定で，上限速度を4.0，5.0，6.0\,m/sとした走行であり，赤コースと青コースで各1本（R40，R50，R60，B40a，B50a，B60a）である．名称の数字は上限速度の10倍である．青コースの名称の末尾のaは，同じ条件で行ったもう1本の走行（付録\ref{app:repeat}）との区別である．8本の設定の一覧をTable~\ref{tab:runs}に示す．走行距離$s$とコース上の位置の対応をFig.~\ref{fig:course_s}に示す．$s$は，位置合わせに用いた2周目のGNSS軌跡（赤はR40，青は付録\ref{app:repeat}のB50b）の弧長である．Fig.~\ref{fig:course_s}の$s$は，Fig.~\ref{fig:speed_vs_s}の横軸と同じである．緑の線は計時線（$s=0$）である．太い赤線は，上限速度6.0\,m/sの2周目（R60とB60a）で横加速度が2.0\,m/s$^2$を超えた区間である．(a)のピンクの線は信号停止で静止した位置であり，9回の停止の平均は$s\approx140.8$\,mで，停止線そのものではない．(b)の色の帯は，分岐の左カーブ，右カーブ，交差点の左カーブである．青コースでは，1周に3回，経路選択の指示（左，右，左）が出る．1回目の左を分岐，2回目の右を右カーブ，3回目の左を交差点と呼ぶ．右カーブは直進もできる分岐点であり，トポロジカルマップに分岐ノードが置かれるため，経路選択地点になる．
+周回走行は，AI-Formulaの赤コースと青コースで，それぞれ3周行う．コースの1周の長さはGNSSの経路長で赤約260\,m，青約257\,mである．走行は，システムの同定とシミュレーションの構成に用いる2本と，同定に用いない6本の計8本である．前者は，$a_{y,\max}$を3.0\,m/s$^2$，停止専用の減速度を1.5\,m/s$^2$とした設定で行った走行であり，その記録を同定に用いる．赤コースで上限速度4.0\,m/s，Pure Pursuit法の走行（R1）と，青コースで上限速度4.5\,m/s，MPCの走行（B1）である．後者は，MPC，速度計画の横加速度の上限2.0\,m/s$^2$，経路選択時の速度抑制4.0\,m/sの同じ設定で，上限速度を4.0，5.0，6.0\,m/sとした走行であり，赤コースと青コースで各1本（R40，R50，R60，B40a，B50a，B60a）である．これらの設定値は，競技会の走行で完走を優先して用いた設定であり，上限速度は，走行試験Aで設定速度6.0\,m/sの走行（車輪速の1\,s平均5.82\,m/s）を確認していたため，6.0\,m/sまでを1.0\,m/s刻みで変えた．名称の数字は上限速度の10倍である．青コースの名称の末尾のaは，同じ条件で行った2本のうち先に走った走行であり，本文にはこの走行を用い，もう1本（b）は同じ条件の走行のあいだの差の確認に用いる（付録\ref{app:repeat}）．8本の設定の一覧をTable~\ref{tab:runs}に示す．
+
+走行距離$s$とコース上の位置の対応をFig.~\ref{fig:course_s}に示す．(a)が赤コース，(b)が青コースであり，緑の線は計時線（$s=0$），太い赤線は，上限速度6.0\,m/sの2周目（R60とB60a）で横加速度が2.0\,m/s$^2$を超えた区間である．(a)のピンクの線は信号停止で静止した位置であり，9回の停止の平均は$s\approx140.8$\,mで，停止線そのものではない．(b)の色の帯は，分岐の左カーブ，右カーブ，交差点の左カーブである．$s$は，位置合わせに用いた2周目のGNSS軌跡（赤はR40，青は付録\ref{app:repeat}に示す位置合わせ用の青コースの走行）の弧長であり，Fig.~\ref{fig:speed_vs_s}の横軸と同じである．
+
+青コースでは，1周に3回，経路選択の指示（左，右，左）が出る．1回目の左を分岐，2回目の右を右カーブ，3回目の左を交差点と呼ぶ．右カーブは直進もできる分岐点であり，トポロジカルマップに分岐ノードが置かれるため，経路選択地点になる．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/field_course_s.png}
-  \caption[Position along the lap on the courses.]{Position along the lap on the red course (a) and the blue course (b).}
+  \includegraphics[width=0.95\textwidth]{images/field_course_s.pdf}
+  \caption[Position along the lap on the courses]{Position along the lap on the red course (a) and the blue course (b)}
   \label{fig:course_s}
 \end{figure}
 
 \begin{table}[!htbp]
   \centering
-  \caption{Autonomous driving runs.}
+  \caption{Autonomous driving runs}
   \label{tab:runs}
   \small
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2.5pt}\begin{tabular}{llrlrrrrr}
@@ -40,7 +44,7 @@
 
 赤コースの各周には信号停止が1回あり，青コースには信号停止がない．B1と青の3本の経路選択の指示は，トポロジカルマップから生成し，経路選択地点で指示が直進以外のあいだ，速度計画の上限を4.0\,m/sに下げる（経路選択時の速度抑制）．上限速度が4.0\,m/sの走行では，抑制値が上限速度と等しい．
 
-走行の記録では，6本とも速度計画の出力の$v^2|\kappa|$の最大が2.0\,m/s$^2$であり，青の3本では抑制値4.0\,m/sに張り付いた区間があることを確認した．停止専用の減速度は3.0\,m/s$^2$である（R1とB1は1.5\,m/s$^2$）．速度と走行距離は，車輪速を同定した車輪半径（\ref{sec:ident_result}節）で換算した値である．他の設定はTable~\ref{tab:params}と付録のTable~\ref{tab:params2}とTable~\ref{tab:params3}のとおりである．各走行について，画像，自己位置，各段の経路，速度計画，指令値，従動輪の舵角，制限後の目標舵角，駆動輪の回転速度，慣性航法装置の出力，GNSSを記録する（センサの周期はTable~\ref{tab:sensors}）．計時線，完全な周，ラップタイムの比較に2周目を用いる理由と評価指標は，次項に示す．本論文の分析の範囲は，上限速度6.0\,m/s以下とする．
+走行の記録では，6本とも速度計画の出力の$v^2|\kappa|$の最大が2.0\,m/s$^2$であり，青の3本では$v_{\mathrm{rec}}$が抑制値4.0\,m/sで一定となった区間があることを確認した．停止専用の減速度は3.0\,m/s$^2$である（R1とB1は1.5\,m/s$^2$）．速度と走行距離は，車輪速を同定した車輪半径（\ref{sec:ident_result}節）で換算した値である．他の設定はTable~\ref{tab:params}と付録のTable~\ref{tab:params2}とTable~\ref{tab:params3}のとおりである．各走行について，画像，自己位置，各段の経路，速度計画，指令値，従動輪の舵角，制限後の目標舵角，駆動輪の回転速度，慣性航法装置の出力，GNSSを記録する（センサの周期はTable~\ref{tab:sensors}）．計時線，完全な周，ラップタイムの比較に2周目を用いる理由と評価指標は，次項に示す．本論文の分析の範囲は，上限速度6.0\,m/s以下とする．
 
 \subsection{ラップタイムと評価指標}
 \label{sec:field_method}
@@ -50,38 +54,40 @@
 
 \section{周回走行の結果}
 \label{sec:run4}
-上限速度が高いほど，ラップタイムは短かった（Fig.~\ref{fig:laptimes}）．上限速度4.0，5.0，6.0\,m/sの順に，2周目のラップタイムは，赤で77.4，62.7，57.1\,s，青で66.5，56.5，50.8\,sである．以下では，内訳の差を周ごとの幅と比べて述べる．周ごとの幅は，ラップタイムでR60が1.5\,s，B60aが0.6\,sである．R60の1.5\,sには信号停止の時間差の変動0.76\,sが含まれ，これを除いた幅は0.73\,sである．これは上限速度の段階の間の差（赤は4.0から5.0\,m/sまで14.7\,s，5.0から6.0\,m/sまで5.6\,s，青は9.9\,s，5.8\,s）より小さい．経路と速度の追従による時間差の周ごとの幅は，R60が0.49\,s，B60aが0.71\,sである．Fig.~\ref{fig:laptimes}の丸は1周目（静止発進を含む），四角は2周目（比較に用いる周），三角は3周目であり，3周目は完全な周のときだけ示す．
+上限速度が高いほど，ラップタイムは短かった（Fig.~\ref{fig:laptimes}）．Fig.~\ref{fig:laptimes}は，各周のラップタイムを上限速度に対して示し，丸は1周目（静止発進を含む），四角は2周目（比較に用いる周），三角は3周目であり，3周目は完全な周のときだけ示す．上限速度4.0，5.0，6.0\,m/sの順に，2周目のラップタイムは，赤で77.4，62.7，57.1\,s，青で66.5，56.5，50.8\,sである．以下では，内訳の差を周ごとの幅と比べて述べる．周ごとの幅は，ラップタイムでR60が1.5\,s，B60aが0.6\,sである．R60の1.5\,sには信号停止の時間差の変動0.76\,sが含まれ，これを除いた幅は0.73\,sである．これは上限速度の段階の間の差（赤は4.0から5.0\,m/sまで14.7\,s，5.0から6.0\,m/sまで5.6\,s，青は9.9\,s，5.8\,s）より小さい．経路と速度の追従による時間差（\ref{sec:decomp_aggregation}節）の周ごとの幅は，R60が0.49\,s，B60aが0.71\,sである．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/field_laptimes.png}
-  \caption[Lap times of the six runs.]{Lap time of each lap versus the upper speed limit (a: red course, b: blue course).}
+  \includegraphics[width=0.95\textwidth]{images/field_laptimes.pdf}
+  \caption[Lap times of the six runs]{Lap time of each lap versus the upper speed limit (a: red course, b: blue course)}
   \label{fig:laptimes}
 \end{figure}
 
-Fig.~\ref{fig:speed_vs_s}に，2周目の車輪速を，周回の位置に対して上限速度ごとに重ねて示し，Fig.~\ref{fig:traj_speed}に，2周目の軌跡を車輪速で色分けして示す．走行中（車輪速が上限速度の半分を超える間）の速度の中央値は，赤で3.97，4.96，5.85\,m/s，青で3.97，4.93，5.76\,m/sであり，上限速度の96〜99\,\%であった．上限速度4.0\,m/sでは，赤の信号停止と青の分岐・交差点のカーブを除いて，速度は4.0\,m/s付近で一定である．5.0，6.0\,m/sでは，カーブごとに速度が下がり，直線で上限速度に戻る．走行距離から求めた周長（完全な周の平均）は，上限速度とともに長くなり，4.0\,m/sに比べて6.0\,m/sで，赤で2.1\,m，青で1.7\,m長い．この増加は走行した軌跡が長くなったことによるものであり，基準時間$T_{\mathrm{phys}}$に含まれる．Fig.~\ref{fig:traj_speed}の(a)〜(c)と(d)〜(f)は，それぞれ上限速度4.0，5.0，6.0\,m/sの順である．Fig.~\ref{fig:speed_vs_s}の(b)の灰色の帯は，分岐の左カーブ，右カーブ，交差点の左カーブである．
+Fig.~\ref{fig:speed_vs_s}に，2周目の車輪速を，周回の位置に対して上限速度ごとに重ねて示す．(b)の灰色の帯は，分岐の左カーブ，右カーブ，交差点の左カーブである．Fig.~\ref{fig:traj_speed}に，2周目の軌跡を車輪速で色分けして示す．(a)〜(c)は赤コース，(d)〜(f)は青コースであり，それぞれ上限速度4.0，5.0，6.0\,m/sの順である．
+
+走行中（車輪速が上限速度の半分を超える間）の速度の中央値は，赤で3.97，4.96，5.85\,m/s，青で3.97，4.93，5.76\,m/sであり，上限速度の96〜99\,\%であった．上限速度4.0\,m/sでは，赤の信号停止と青の分岐・交差点のカーブを除いて，速度は4.0\,m/s付近で一定である．5.0，6.0\,m/sでは，カーブごとに速度が下がり，直線で上限速度に戻る．走行距離から求めた周長（完全な周の平均）は，上限速度とともに長くなり，4.0\,m/sに比べて6.0\,m/sで，赤で2.1\,m，青で1.7\,m長い．この増加は走行した軌跡が長くなったことによるものであり，基準時間$T_{\mathrm{phys}}$に含まれる．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/field_speed_vs_s.png}
-  \caption[Wheel speed versus position along the lap in the second lap.]{Wheel speed versus position along the lap in the second lap (a: red course, b: blue course).}
+  \includegraphics[width=0.95\textwidth]{images/field_speed_vs_s.pdf}
+  \caption[Wheel speed versus position along the lap in the second lap]{Wheel speed versus position along the lap in the second lap (a: red course, b: blue course)}
   \label{fig:speed_vs_s}
 \end{figure}
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/field_traj_speed.png}
-  \caption[Trajectories in the second lap colored by the wheel speed.]{Trajectories of the second lap colored by the wheel speed (a--c: red course, d--f: blue course).}
+  \includegraphics[width=0.95\textwidth]{images/field_traj_speed.pdf}
+  \caption[Trajectories in the second lap colored by the wheel speed]{Trajectories of the second lap colored by the wheel speed (a--c: red course, d--f: blue course)}
   \label{fig:traj_speed}
 \end{figure}
 
 \section{ラップタイムの内訳}
 \label{sec:decomp_result}
-\ref{chap:method}章の方法を，上限速度を変えた6本の2周目に適用した結果をTable~\ref{tab:decomp_all}とFig.~\ref{fig:decomp_bars}に示す．確認性能はTable~\ref{tab:phys}の値とし，速度計画の設定値は記録した値（$a_{y,\max}=2.0$\,m/s$^2$，$a_{x,\max}=3.0$\,m/s$^2$，経路選択時の速度抑制4.0\,m/s）とした．各項は，実測の速度を使わない項（左の5列）と，実測の速度を使う項（次の2列）に分け，右端に経路と速度の追従による時間差を示す．R1とB1の内訳は付録のTable~\ref{tab:decomp}，6本の周ごとの内訳は付録のTable~\ref{tab:decomp_laps_1119}に示す．Fig.~\ref{fig:decomp_bars}は，上限速度$v_{\mathrm{cap}}$の順に並べた内訳である．負の項は下向きに描き，各棒の黒線がラップタイム$T_{\mathrm{lap}}$であり，棒の上端は$T_{\mathrm{lap}}$に負の項の大きさを足した値である．棒の中の数値は4.5\,s以上の値である．塗りつぶしの棒は実測の速度を使わない項，斜線の棒は実測の速度に依存する項である．和$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}+\Delta T_{\mathrm{track}}$はTable~\ref{tab:decomp_all}に示す．
+\ref{chap:method}章の方法を，上限速度を変えた6本の2周目に適用した結果をTable~\ref{tab:decomp_all}とFig.~\ref{fig:decomp_bars}に示す．確認性能はTable~\ref{tab:phys}の値とし，速度計画の設定値は記録した値（$a_{y,\max}=2.0$\,m/s$^2$，$a_{x,\max}=3.0$\,m/s$^2$，経路選択時の速度抑制4.0\,m/s）とした．各項は，実測の速度を使わない項（左の5列）と，実測の速度を使う項（次の2列）に分け，右端に経路と速度の追従による時間差を示す．R1とB1の内訳は付録のTable~\ref{tab:decomp}に示す．Fig.~\ref{fig:decomp_bars}は，上限速度$v_{\mathrm{cap}}$の順に並べた内訳である．負の項は下向きに描き，各棒の黒線がラップタイム$T_{\mathrm{lap}}$であり，棒の上端は$T_{\mathrm{lap}}$に負の項の大きさを足した値である．棒の中の数値は4.5\,s以上の値である．塗りつぶしの棒は実測の速度を使わない項，斜線の棒は実測の速度に依存する項である．和$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}+\Delta T_{\mathrm{track}}$はTable~\ref{tab:decomp_all}に示す．
 
 \begin{table}[!htbp]
   \centering
-  \caption[Breakdown of the lap time of the second lap in the six runs (values).]{Breakdown of the lap time of the second lap in the six runs (signed, in seconds).}
+  \caption[Breakdown of the lap time of the second lap in the six runs (values)]{Breakdown of the lap time of the second lap in the six runs (signed, in seconds)}
   \label{tab:decomp_all}
   \footnotesize
   \begin{lrbox}{\tblbox}\setlength{\tabcolsep}{2pt}\begin{tabular}{lrrrrrrrrrr}
@@ -104,32 +110,34 @@ Fig.~\ref{fig:speed_vs_s}に，2周目の車輪速を，周回の位置に対し
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/field_decomp_bars.png}
-  \caption[Breakdown of the lap time of the second lap in the six runs (bar chart).]{Breakdown of the lap time of the second lap in the six runs, ordered by the upper speed limit $v_{\mathrm{cap}}$.}
+  \includegraphics[width=0.98\textwidth]{images/field_decomp_bars.pdf}
+  \caption[Breakdown of the lap time of the second lap in the six runs (bar chart)]{Breakdown of the lap time of the second lap in the six runs, ordered by the upper speed limit $v_{\mathrm{cap}}$}
   \label{fig:decomp_bars}
 \end{figure}
 
-上限速度を4.0から6.0\,m/sに上げたときのラップタイムの短縮は，$\Delta T_{\mathrm{cap}}$の減少から見込まれる値より小さい（Fig.~\ref{fig:change}）．差は丸める前の値から計算した．2周目のラップタイムは，赤で20.4\,s，青（B40aとB60a）で15.7\,s短くなった．$\Delta T_{\mathrm{cap}}$の減少は赤で21.7\,s，青で21.3\,sであり，短縮の不足は赤で1.4\,s，青で5.6\,sである．Fig.~\ref{fig:change}の項は$\Delta T_{\mathrm{cap}}$から積み上げ，ラップタイム$T_{\mathrm{lap}}$の変化（黒）で終わる．値はすべて2周目である．
+上限速度を4.0から6.0\,m/sに上げたときのラップタイムの短縮は，$\Delta T_{\mathrm{cap}}$の減少から見込まれる値より小さい（Fig.~\ref{fig:change}）．Fig.~\ref{fig:change}は，$\Delta T_{\mathrm{cap}}$から各項の変化を積み上げ，ラップタイム$T_{\mathrm{lap}}$の変化（黒）で終わる．値はすべて2周目であり，差は丸める前の値から計算した．2周目のラップタイムは，赤で20.4\,s，青（B40aとB60a）で15.7\,s短くなった．$\Delta T_{\mathrm{cap}}$の減少は赤で21.7\,s，青で21.3\,sであり，短縮の不足は赤で1.4\,s，青で5.6\,sである．
 
 青コースでは，上限速度6.0\,m/sまでの範囲で，速度計画の設定値に関わる時間差の増加が，この不足と同程度の大きさである．$\Delta T_{\mathrm{plan}}$が$+3.24$\,s，$\Delta T_{\mathrm{branch}}$が$+2.91$\,sで，和の$+6.15$\,sは不足の5.60\,sと同程度である．$\Delta T_{\mathrm{plan}}$は速度計画の横加速度の上限$a_{y,\max}=2.0$\,m/s$^2$による．$\Delta T_{\mathrm{branch}}$は経路選択時の速度抑制4.0\,m/sによるが，記録した速度計画の速度から計算するため，目標経路と指示の区間にも依存する．$T_{\mathrm{phys}}$は周長の増加で$+0.1$\,s増え，$\Delta T_{\mathrm{stop}}$の変化は0である．経路と速度の追従による時間差$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}+\Delta T_{\mathrm{track}}$の変化は$-0.7$\,sであり，周ごとの幅（0.71\,s）と同程度である．
 
-赤コースでは，短縮の不足が1.4\,sである．R60の周ごとの幅1.5\,sには信号停止の時間差の変動0.76\,sが含まれるが，不足にはこの変動がほとんど含まれない（R40とR60の2周目の$\Delta T_{\mathrm{stop}}$は11.8\,sと11.7\,s）．信号停止の時間差を除いた周ごとの幅は0.73\,sであり，不足はその約2倍である．ただし，不足を説明する項は周によって変わる．2周目では，$\Delta T_{\mathrm{plan}}$が$+1.0$\,s，$T_{\mathrm{phys}}$が$+0.2$\,s，経路と速度の追従による時間差が$+0.2$\,sである．R60の追従による時間差は周ごとに2.32，0.66，1.15\,sで，1周目は静止発進を含む．R40は0.40，0.43，0.35\,sであり，R40との差は，2周目で$+0.2$\,s，3周目で$+0.8$\,sであり，3周目では追従による時間差が不足を説明する主な項の1つになる．ただし，R40の3周目は完全な周ではなく，周回の99.1\,\%である．
+赤コースでは，短縮の不足が1.4\,sであり，信号停止の時間差を除いたR60の周ごとの幅（0.73\,s）より大きい．ただし，不足を説明する項は周によって変わり，2周目では$\Delta T_{\mathrm{plan}}$が$+1.0$\,sで主であるが，3周目ではR40との差で追従による時間差が$+0.8$\,s加わる．追従による時間差（$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}+\Delta T_{\mathrm{track}}$）は，R60の1〜3周目で2.32，0.66，1.15\,s，R40で0.40，0.43，0.35\,sである．R40の3周目は周回の99.1\,\%であり，完全な周ではない．そのため，以下の結論は青コースについて述べる．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/field_change.png}
-  \caption[Change of the lap time breakdown from 4.0 to 6.0\,m/s.]{Change of each term of the breakdown of the second lap from 4.0 to 6.0\,m/s (a: red course, b: blue course).}
+  \includegraphics[width=0.95\textwidth]{images/field_change.pdf}
+  \caption[Change of the lap time breakdown from 4.0 to 6.0\,m/s]{Change of each term of the breakdown of the second lap from 4.0 to 6.0\,m/s (a: red course, b: blue course)}
   \label{fig:change}
 \end{figure}
 
 赤の$\Delta T_{\mathrm{stop}}$は，2周目で11.8，9.8，11.7\,sであり，上限速度に対して単調に変わらない．R60の2周目と3周目の差は0.8\,sである．$\Delta T_{\mathrm{stop}}$の大半は信号の表示時間（静止の時間）であり，その内訳は\ref{sec:stop_real}節に示す．
 
-$\Delta T_{\mathrm{path}}$と$\Delta T_{\mathrm{track}}$は，速度の参照点を動かすと時間が両者のあいだで移るため，和で評価する（\ref{sec:decomp_aggregation}節）．この和の内部では，$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}$が正，$\Delta T_{\mathrm{track}}$が負になって打ち消し合う．$\Delta T_{\mathrm{track}}$は，上限速度4.0\,m/sで$+0.3$〜$+0.4$\,sと小さいが，5.0，6.0\,m/sでは負になる（赤で$-0.7$，$-1.7$\,s，青で$-0.3$，$-2.0$\,s）．負の値は，実測速度が制御器の参照した速度を上回ることを表し，計画より高い速度でカーブに入ることに当たる．Fig.~\ref{fig:ts_B60a}に，$v_{\mathrm{cap}}=6.0$\,m/sのB60aの2周目の速度列を示す．$v_{\mathrm{rec}}$は$s\approx53$\,mのカーブの手前で6\,m/sから3\,m/sへ階段状に下がり，$v_{\mathrm{meas}}$はその後10\,m以上かけて下がる．$v_{\mathrm{meas}}$が$v_{\mathrm{rec}}$を上回るのは，このカーブに入る手前の減速の区間であり，\ref{sec:ay_result}節で$vr$が速度計画の上限を超えた区間と重なる．$v^2|\kappa|$が2.0\,m/s$^2$を超えた区間は，5.0，6.0\,m/sの4本では周の2〜20\,\%にすぎないが，付録のTable~\ref{tab:track_overlap}のとおり，この4本の$\Delta T_{\mathrm{track}}$のうち，$-0.2$〜$-1.7$\,sがこの区間の値である．R60では，この区間の値が全体に等しく，B60aは全体$-2.0$\,sのうち$-1.7$\,sがこの区間にある．Fig.~\ref{fig:ts_B60a}は，内訳に用いる確認性能$v_{\mathrm{phys}}$，計画$v_{\mathrm{plan}}$，制御器が参照した速度$v_{\mathrm{rec}}$，実測$v_{\mathrm{meas}}$を示す．$v_{\mathrm{rec}}$が4.0\,m/sで保持された区間は，経路選択時の速度抑制である．
+$\Delta T_{\mathrm{path}}$と$\Delta T_{\mathrm{track}}$は，速度の参照点を動かすと時間が両者のあいだで移るため，和で評価する（\ref{sec:decomp_aggregation}節）．この和の内部では，$\Delta T_{\mathrm{path}}-\Delta T_{\mathrm{branch}}$が正，$\Delta T_{\mathrm{track}}$が負になって打ち消し合う．$\Delta T_{\mathrm{track}}$は，上限速度4.0\,m/sで$+0.3$〜$+0.4$\,sと小さいが，5.0，6.0\,m/sでは負になる（赤で$-0.7$，$-1.7$\,s，青で$-0.3$，$-2.0$\,s）．負の値は，実測速度が制御器の参照した速度を上回ることを表し，計画より高い速度でカーブに入ることに当たる．Fig.~\ref{fig:ts_B60a}に，$v_{\mathrm{cap}}=6.0$\,m/sのB60aの2周目の速度列を示す．Fig.~\ref{fig:ts_B60a}は，内訳に用いる確認性能$v_{\mathrm{phys}}$，計画$v_{\mathrm{plan}}$，制御器が参照した速度$v_{\mathrm{rec}}$，実測$v_{\mathrm{meas}}$を示し，$v_{\mathrm{rec}}$が4.0\,m/sで保持された区間は，経路選択時の速度抑制である．$v_{\mathrm{rec}}$は$s\approx53$\,mのカーブの手前で6\,m/sから3\,m/sへ階段状に下がり，$v_{\mathrm{meas}}$はその後10\,m以上かけて下がる．$v_{\mathrm{meas}}$が$v_{\mathrm{rec}}$を上回るのは，このカーブに入る手前の減速の区間であり，\ref{sec:ay_result}節で$vr$が速度計画の上限を超えた区間と重なる．
+
+$v^2|\kappa|$が2.0\,m/s$^2$を超えた区間は，5.0，6.0\,m/sの4本では周の2〜20\,\%にすぎないが，この4本の$\Delta T_{\mathrm{track}}$のうち，$-0.2$〜$-1.7$\,sがこの区間の値である．R60では，この区間の値が全体に等しく，B60aは全体$-2.0$\,sのうち$-1.7$\,sがこの区間にある．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/field_ts_B60a.png}
-  \caption[Velocity profiles of B60a in the second lap.]{Velocity profiles of B60a used in the breakdown versus the distance in the second lap.}
+  \includegraphics[width=0.98\textwidth]{images/field_ts_B60a.pdf}
+  \caption[Velocity profiles of B60a in the second lap]{Velocity profiles of B60a used in the breakdown versus the distance in the second lap}
   \label{fig:ts_B60a}
 \end{figure}
 
@@ -139,59 +147,61 @@ $\Delta T_{\mathrm{path}}$と$\Delta T_{\mathrm{track}}$は，速度の参照点
 
 \section{周回走行の横加速度と横偏差}
 \label{sec:ay_result}
-周回走行の横加速度$vr$（\ref{sec:field_method}項）の大きさが速度計画の上限2.0\,m/s$^2$を超えて続いた区間の数と時間を付録のTable~\ref{tab:ay}に，2周目の$vr$をFig.~\ref{fig:ay_vs_s}に示す．Fig.~\ref{fig:ay_vs_s}の横加速度は$vr$の0.5\,s移動平均であり，左旋回を正とする．左の列が赤コース，右の列が青コースであり，上から上限速度4.0，5.0，6.0\,m/sである．破線は速度計画の横加速度の上限2.0\,m/s$^2$である．
+周回走行の横加速度$vr$（\ref{sec:field_method}項）の2周目をFig.~\ref{fig:ay_vs_s}に示す．Fig.~\ref{fig:ay_vs_s}の横加速度は$vr$の0.5\,s移動平均であり，左旋回を正とする．左の列が赤コース，右の列が青コースであり，上から上限速度4.0，5.0，6.0\,m/sである．破線は速度計画の横加速度の上限2.0\,m/s$^2$である．
 
 上限速度4.0\,m/sの赤では，$vr$は2.0\,m/s$^2$を超えず，最大は1.5\,m/s$^2$であった．超えた回数は，5.0\,m/sで8〜10回，6.0\,m/sで赤と青のいずれも28回であり，青の4.0\,m/sでも7回あった．超えた走行の最大は2.6〜3.4\,m/s$^2$であり，3.0\,m/s$^2$を超えたのはR60（0.3\,s）とB60a（0.6\,s）だけである．確認した横加速度は，走行試験Aの定常旋回（1\,s窓）で右旋回が4.8\,m/s$^2$，左旋回が最大3.5\,m/s$^2$である（\ref{sec:phys_limits}項）．同じ1\,s窓で見た6本の最大は2.8\,m/s$^2$（R60とB60a）であり，いずれの旋回の向きでも確認した値の内側にある．ただし，左旋回の確認は529窓のうち78窓からであり，B1の左旋回では0.5\,s平均が3.7\,m/s$^2$に達しているため，左旋回の余裕は小さい．0.5\,s平均の最大は，右旋回が3.35\,m/s$^2$（B60a），左旋回が3.17\,m/s$^2$（R60）である．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/field_ay_vs_s.png}
-  \caption[Lateral acceleration versus position along the lap in the second lap.]{Lateral acceleration versus position along the lap in the second lap of each run.}
+  \includegraphics[width=0.98\textwidth]{images/field_ay_vs_s.pdf}
+  \caption[Lateral acceleration versus position along the lap in the second lap]{Lateral acceleration versus position along the lap in the second lap of each run}
   \label{fig:ay_vs_s}
 \end{figure}
 
-舵角の制限の横加速度$a_{\mathrm{lim}}$の設定値3.0\,m/s$^2$は，記録した制限後の目標舵角と車輪速から$a=v^2\tan|\delta_{\mathrm{tgt}}|/L$を求めて確認した．走行全体で$a$が2.0\,m/s$^2$を超える点のうち，R50とR60の34\,\%と33\,\%が2.8〜3.2\,m/s$^2$に集中しており，設定と一致する．一方，$vr$が2.0\,m/s$^2$を超えた区間の時間のうち，目標舵角がこの値の近くにあった割合は，赤で25〜28\,\%，青で2〜11\,\%にとどまる（付録のTable~\ref{tab:ay}）．超えた区間の最大の$vr$（3.35\,m/s$^2$）は$a_{\mathrm{lim}}$の約1.1倍であり，超過の大部分は，目標舵角が制限に達する前の区間で生じた．
+舵角の制限の横加速度$a_{\mathrm{lim}}$の設定値3.0\,m/s$^2$は，記録した制限後の目標舵角と車輪速から$a=v^2\tan|\delta_{\mathrm{tgt}}|/L$を求めて確認した．走行全体で$a$が2.0\,m/s$^2$を超える点のうち，R50とR60の34\,\%と33\,\%が2.8〜3.2\,m/s$^2$に集中しており，設定と一致する．一方，$vr$が2.0\,m/s$^2$を超えた区間の時間のうち，目標舵角がこの値の近くにあった割合は，赤で25〜28\,\%，青で2〜11\,\%にとどまる．超えた区間の最大の$vr$（3.35\,m/s$^2$）は$a_{\mathrm{lim}}$の約1.1倍であり，超過の大部分は，目標舵角が制限に達する前の区間で生じた．
 
-超えた位置は，各コースの位置合わせに用いた周（赤はR40，青は付録\ref{app:repeat}のB50bの2周目）の位置で表すと（Fig.~\ref{fig:course_s}），赤の6.0\,m/sでは$s=10$〜30，80〜110，150〜185，220〜250\,mの4か所のカーブである．青では，どの走行でも$s=160$〜170\,m（右カーブ）で3〜4回（解析範囲全体）超え，4.0，5.0\,m/sでは分岐（$s=130$〜150\,m）でも各周に1回超え，6.0\,m/sでは赤と同じ外周のカーブでも超える．B60aの最大3.35\,m/s$^2$は，外周の右回りのカーブ（$s=55.7$〜59.5\,m）の値である．目標経路は前方約14\,mで横へ約3\,m曲がり，制御器が参照した速度$v_{\mathrm{rec}}$は6.0から2.9\,m/sへ下がったが，$vr$が最大となった時点の実測速度は5.3\,m/sであった．Fig.~\ref{fig:speed_vs_s}のB60aで$s\approx69$\,mに速度が3.2\,m/sまで落ちるのは，同じカーブの出口側である．
+超えた位置は，各コースの位置合わせに用いた周（赤はR40，青は付録\ref{app:repeat}に示す位置合わせ用の青コースの走行の2周目）の位置で表すと（Fig.~\ref{fig:course_s}），赤の6.0\,m/sでは$s=10$〜30，80〜110，150〜185，220〜250\,mの4か所のカーブである．青では，どの走行でも$s=160$〜170\,m（右カーブ）で3〜4回（解析範囲全体）超え，4.0，5.0\,m/sでは分岐（$s=130$〜150\,m）でも各周に1回超え，6.0\,m/sでは赤と同じ外周のカーブでも超える．B60aの最大3.35\,m/s$^2$は，外周の右回りのカーブ（$s=55.7$〜59.5\,m）の値である．目標経路は前方約14\,mで横へ約3\,m曲がり，制御器が参照した速度$v_{\mathrm{rec}}$は6.0から2.9\,m/sへ下がったが，$vr$が最大となった時点の実測速度は5.3\,m/sであった．Fig.~\ref{fig:speed_vs_s}のB60aで$s\approx69$\,mに速度が3.2\,m/sまで落ちるのは，同じカーブの出口側である．
 
-参照経路に対する横偏差（\ref{sec:field_method}項）を，Fig.~\ref{fig:latdev}に示す．その95パーセント点は，赤で0.56，0.88，1.15\,m，青で0.29，0.32，0.94\,m（上限速度4.0，5.0，6.0\,m/s）であり，上限速度とともに大きくなる．最大は0.76〜1.51\,mである．GNSS軌跡の周回間のずれ（95パーセント点）は，赤で0.26，0.25，0.87\,m，青で0.33，0.35，0.56\,mであり，上限速度6.0\,m/sで大きい．コースの車線中心に対する偏差は，GNSS軌跡と地図の車線中心の差（95パーセント点で1.5〜2.1\,m）がこれらより大きく，この大きさ以下の偏差を分離できないため，本論文では示さない．Fig.~\ref{fig:latdev}の(a)は，各走行の解析範囲の95パーセント点（実線）と最大（薄い色）である．(b)と(c)は，2周目の横偏差の絶対値を周回の位置に対して示し，(b)が赤コース，(c)が青コースであり，色は(a)と同じ上限速度である．(b)と(c)は信号停止の窓を除く．
+参照経路に対する横偏差（\ref{sec:field_method}項）を，Fig.~\ref{fig:latdev}に示す．Fig.~\ref{fig:latdev}の(a)は，各走行の解析範囲の95パーセント点（実線）と最大（薄い色）である．(b)と(c)は，2周目の横偏差の絶対値を周回の位置に対して示し，(b)が赤コース，(c)が青コースであり，色は(a)と同じ上限速度である．(b)と(c)は信号停止の窓を除く．横偏差の95パーセント点は，赤で0.56，0.88，1.15\,m，青で0.29，0.32，0.94\,m（上限速度4.0，5.0，6.0\,m/s）であり，上限速度とともに大きくなる．最大は0.76〜1.51\,mである．GNSS軌跡の周回間のずれ（95パーセント点）は，赤で0.26，0.25，0.87\,m，青で0.33，0.35，0.56\,mであり，上限速度6.0\,m/sで大きい．コースの車線中心に対する偏差は，GNSS軌跡と地図の車線中心の差（95パーセント点で1.5〜2.1\,m）がこれらより大きく，この大きさ以下の偏差を分離できない．そのため，横偏差は参照経路に対する値で述べる．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/field_latdev.png}
-  \caption[Lateral deviation from the reference path.]{Lateral deviation of the vehicle from the reference path (a: statistics, b and c: along the lap).}
+  \includegraphics[width=0.95\textwidth]{images/field_latdev.pdf}
+  \caption[Lateral deviation from the reference path]{Lateral deviation of the vehicle from the reference path (a: statistics, b and c: along the lap)}
   \label{fig:latdev}
 \end{figure}
 
 \section{赤コースの信号停止}
 \label{sec:stop_real}
-上限速度を変えた赤の3本の各3周で，信号停止の9回はすべて停止した．停止による時間差$\Delta T_{\mathrm{stop}}$は，上限速度6.0\,m/sの2周目でラップタイムの21\,\%を占める．ここで停止とは，車輪速が0.5\,m/s未満になったことをいう．停止した位置は，停止点に対して，R40で0.2〜0.4\,m越え，R50とR60で0.2〜0.3\,m手前であった．この値は停止点に対する位置であり，真の停止線に対する値ではないため，R1の停止線に対する行き過ぎとは基準が異なる．$\Delta T_{\mathrm{stop}}$は9.8〜11.9\,sである．停止の窓を，減速，低速接近，静止，再発進の4局面に分け（\ref{sec:decomp_aggregation}節），付録のTable~\ref{tab:stop_phase}に局面ごとの時間を示し，Fig.~\ref{fig:stop}に，代表の停止（2周目のR40，R50，R60）の波形と，9回の停止の局面ごとの時間を示す．静止は車輪速の読みが0の間であり，その時間は信号の表示時間で決まる入力である．信号の表示時間は，モビリティが停止してから5\,sとした．記録では，車輪速が停止してから青信号のパネルが最初に検出されるまでの時間は，9回で5.6〜6.9\,sであった．Fig.~\ref{fig:stop}の(a)〜(c)は代表の停止（R40，R50，R60の2周目）の計画速度（破線）と車輪速（実線）であり，時刻は停止点の最初のメッセージを基準とする．陰影は4局面（減速，低速接近，静止，再発進）である．(c)では，停止点が短時間だけ発行されるため，計画速度が0〜0.8\,sに一度0まで下がる．(d)は9回の停止の局面ごとの時間である．
+上限速度を変えた赤の3本の各3周で，信号停止の9回はすべて停止した．停止による時間差$\Delta T_{\mathrm{stop}}$は，上限速度6.0\,m/sの2周目でラップタイムの21\,\%を占める．ここで停止とは，車輪速が0.5\,m/s未満になったことをいう．$\Delta T_{\mathrm{stop}}$は9.8〜11.9\,sである．
 
-静止の時間は6.3〜7.6\,sで，$\Delta T_{\mathrm{stop}}$の6割前後（R40 58\,\%，R50 67\,\%，R60 63\,\%）を占める．静止を除いた時間は，R40で4.9\,s，R50で3.3\,s，R60で4.2\,sであり，上限速度に対して単調に増えない．減速と再加速だけを要する運動学の最小値は$v/2\cdot(1/a_{\mathrm{stop}}+1/a_{x,\max})$であり，停止専用の減速度$a_{\mathrm{stop}}$と縦加速度の上限$a_{x,\max}$から求める．R40〜R60では両者とも3.0\,m/s$^2$である．静止を除いた時間は，この最小値のR40で3.7倍，R50で2.0倍，R60で2.1倍である．
+停止の窓を，減速，低速接近，静止，再発進の4局面に分け（\ref{sec:decomp_aggregation}節），Fig.~\ref{fig:stop}に，代表の停止（2周目のR40，R50，R60）の波形と，9回の停止の局面ごとの時間を示す．Fig.~\ref{fig:stop}の(a)〜(c)は代表の停止の計画速度（破線）と車輪速（実線）であり，時刻は停止点の最初の出力を基準とする．陰影は4局面（減速，低速接近，静止，再発進）である．(d)は9回の停止の局面ごとの時間である．静止は車輪速の計測値が0の間であり，その時間は信号の表示時間で決まる入力である．
+
+静止の時間は6.3〜7.6\,sで，$\Delta T_{\mathrm{stop}}$の6割前後（R40 58\,\%，R50 67\,\%，R60 63\,\%）を占める．静止を除いた時間は，R40で4.9\,s，R50で3.3\,s，R60で4.2\,sであり，上限速度に対して単調に増えない．減速と再加速だけを要する運動学の最小値は$v/2\cdot(1/a_{\mathrm{stop}}+1/a_{x,\max})$である．静止を除いた時間は，この最小値の2.0〜3.7倍である．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/field_stop.png}
-  \caption[Signal stop on the red course.]{Signal stop on the red course: speed profiles of representative stops (a--c) and phase times (d).}
+  \includegraphics[width=0.95\textwidth]{images/field_stop.pdf}
+  \caption[Signal stop on the red course]{Signal stop on the red course: speed profiles of representative stops (a--c) and phase times (d)}
   \label{fig:stop}
 \end{figure}
 
-低速接近は，R40で2.5〜3.8\,s，R50で0.9〜1.0\,s，R60で0.3〜1.4\,s，縦方向のPID制御を持たないR1で0.1〜1.6\,sである．縦方向のPID制御の積分項（上限$\pm 0.5$\,m/s$^2$）は，9回すべての停止で0.49〜0.50\,m/s$^2$に達した（付録のTable~\ref{tab:reset}）．積分項と速度の指令値は，速度計画の速度が0かつ車輪速の読みが0のとき，0にリセットされる（\eqnref{eq:pidreset}）．車輪速の読みは，片輪19\,rpm未満で0になる．9回の停止すべてで，この条件が成り立ったフレームで積分項は0になった．リセットで低速接近が終わるのは，R40の3回であり，計画速度が0になるのが車輪速の読みが0になる時刻とほぼ同時（リセットは読みが0になった0.0〜0.2\,s後）である．R50とR60では，車輪速の読みが0になった0.6〜1.2\,s後に計画速度が0になり，そこでリセットされる．
+低速接近は，R40で2.5〜3.8\,s，R50で0.9〜1.0\,s，R60で0.3〜1.4\,s，縦方向のPID制御を持たないR1で0.1〜1.6\,sである．縦方向のPID制御の積分項は，9回すべての停止で上限（$\pm 0.5$\,m/s$^2$）の0.49〜0.50\,m/s$^2$に達し，R40では，この積分項が低速接近の延びに寄与した．
 
-停止点の初回発行距離$d_0$は，上限速度4.0\,m/sで6.5〜6.8\,m（R1は6.98\,m），5.0\,m/sで4.3〜4.6\,m，6.0\,m/sで5.7〜7.4\,mであった．初回の発行から停止までの走行距離は，R40で13.8〜14.3\,m，R50で6.1〜9.1\,m，R60で11.9〜14.8\,mである．再発進は，青信号のパネルの最初の検出から車輪速が0.5\,m/sを超えるまで0.76〜0.85\,s（R1は約0.7\,s）であった．R1とR40は，縦方向のPID制御の有無が異なり，静止を除いた時間は，R1で2.8〜4.9\,s（平均3.9\,s），R40で4.2〜5.5\,s（平均4.9\,s）である．
+停止点の初回発行距離$d_0$は，上限速度4.0\,m/sで6.5〜6.8\,m（R1は6.98\,m），5.0\,m/sで4.3〜4.6\,m，6.0\,m/sで5.7〜7.4\,mであった．
 
 \section{青コースの分岐}
 \label{sec:branch_real}
-指示が出る時点の速度は，上限速度5.0，6.0\,m/sの分岐で4.8〜5.9\,m/sである．局所経路は，指示の発行ののち分岐側へ切り替わる．切り替わるまでの走行距離は，分岐で9.5〜10.8\,m，右カーブで3.3〜4.1\,m，交差点で6.9〜8.1\,mであり，その時間は分岐で2.1〜2.7\,s，右カーブで0.7〜0.9\,s，交差点で1.4〜2.0\,sである（付録のTable~\ref{tab:branch_switch}）．切り替わりは，前方8\,mの横位置が1.0\,m以上寄った時点とし，値は各走行の3周の中央値である．Fig.~\ref{fig:branch}に，分岐付近の軌跡と指示，切替の位置，および指示から切替までの時間を示す．Fig.~\ref{fig:branch}の(a)は，上限速度4.0，5.0，6.0\,m/sの2周目の分岐付近の軌跡であり，経路選択の指示を発行した位置（三角）と，局所経路が分岐側に切り替わった位置（ひし形）を示し，陰影はカーブ区間である．(b)は，各走行の3周における指示から局所経路が切り替わるまでの時間であり，マーカが各周，棒が中央値で，その上に値を示す．
+Fig.~\ref{fig:branch}に，分岐付近の軌跡と指示，切替の位置，および指示から切替までの時間を示す．Fig.~\ref{fig:branch}の(a)は，上限速度4.0，5.0，6.0\,m/sの2周目の分岐付近の軌跡であり，経路選択の指示を発行した位置（三角）と，局所経路が分岐側に切り替わった位置（ひし形）を示し，陰影はカーブ区間である．(b)は，各走行の3周における指示から局所経路が切り替わるまでの時間であり，マーカが各周，横線が中央値で，その上に値を示す．指示が出る時点の速度は，上限速度5.0，6.0\,m/sの分岐で4.8〜5.9\,m/sである．局所経路は，指示の発行ののち分岐側へ切り替わる．切り替わるまでの走行距離は，分岐で9.5〜10.8\,m，右カーブで3.3〜4.1\,m，交差点で6.9〜8.1\,mであり，その時間は分岐で2.1〜2.7\,s，右カーブで0.7〜0.9\,s，交差点で1.4〜2.0\,sである．切り替わりは，前方8\,mの横位置が1.0\,m以上寄った時点とし，値は各走行の3周の中央値である．
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/field_branch.png}
-  \caption[Branch of the blue course.]{Branch of the blue course: trajectories (a) and time to the switch of the local path (b).}
+  \includegraphics[width=0.95\textwidth]{images/field_branch.pdf}
+  \caption[Branch of the blue course]{Branch of the blue course: trajectories (a) and time to the switch of the local path (b)}
   \label{fig:branch}
 \end{figure}
 
-付録のTable~\ref{tab:branch}に，分岐カーブと交差点カーブの最低速度と横加速度，2周目の$\Delta T_{\mathrm{branch}}$と$\Delta T_{\mathrm{path}}$を示す．カーブの区間は，分岐が$s=137$〜143\,m，交差点が$s=189$〜194\,mの幅5〜6\,mであり，最低速度と横加速度は3周の平均である．\ref{sec:sil_validity}節でシミュレーションと比べるカーブの区間（分岐$s=131$〜149\,m，交差点$s=182$〜201\,m，幅18〜19\,m，2周目の値）とは異なる．$\Delta T_{\mathrm{branch}}$は，上限速度5.0\,m/sで2.0\,s，6.0\,m/sで2.9\,sであり，$\Delta T_{\mathrm{path}}$（3.6，5.4\,s）の55\,\%と53\,\%に当たる．2周目の値を3地点に分けると，B50aで分岐0.71\,s，右カーブ0.68\,s，交差点0.60\,s，B60aで1.07\,s，0.91\,s，0.94\,sであり，ほぼ均等に分かれる．上限速度4.0\,m/sでは，抑制値が上限速度と等しいため，$\Delta T_{\mathrm{branch}}$は0.0\,sであった．B1では，抑制値4.0\,m/sが上限速度4.5\,m/sより低いため，$\Delta T_{\mathrm{path}}$（2.2\,s）の一部が抑制による．
+分岐カーブと交差点カーブの最低速度と横加速度，2周目の$\Delta T_{\mathrm{branch}}$と$\Delta T_{\mathrm{path}}$を以下に示す．カーブの区間は，分岐が$s=137$〜143\,m，交差点が$s=189$〜194\,mの幅5〜6\,mであり，最低速度と横加速度は3周の平均である．\ref{sec:sil_validity}節でシミュレーションと比べるカーブの区間（分岐$s=131$〜149\,m，交差点$s=182$〜201\,m，幅18〜19\,m，2周目の値）とは異なる．$\Delta T_{\mathrm{branch}}$は，上限速度5.0\,m/sで2.0\,s，6.0\,m/sで2.9\,sであり，$\Delta T_{\mathrm{path}}$（3.6，5.4\,s）の55\,\%と53\,\%に当たる．2周目の値を3地点に分けると，B50aで分岐0.71\,s，右カーブ0.68\,s，交差点0.60\,s，B60aで1.07\,s，0.91\,s，0.94\,sであり，ほぼ均等に分かれる．上限速度4.0\,m/sでは，抑制値が上限速度と等しいため，$\Delta T_{\mathrm{branch}}$は0.0\,sであった．B1では，抑制値4.0\,m/sが上限速度4.5\,m/sより低いため，$\Delta T_{\mathrm{path}}$（2.2\,s）の一部が抑制による．
 
 分岐カーブと交差点カーブの最低速度は，上限速度4.0，5.0，6.0\,m/sで，分岐カーブが2.6，2.6，2.5\,m/s，交差点カーブが2.3，2.6，2.9\,m/sであり，分岐カーブでは上限速度によらない．$vr$の最大は，どちらのカーブも1.9〜2.3\,m/s$^2$であり，上限速度によらない．
 
@@ -199,7 +209,7 @@ $\Delta T_{\mathrm{path}}$と$\Delta T_{\mathrm{track}}$は，速度の参照点
 \label{sec:field_discussion}
 上限速度6.0\,m/s以下の範囲で，実車の結果から次のことがわかる．
 
-青コースでは，上限速度を上げたときのラップタイムの短縮の不足（5.6\,s）と同程度の大きさで，速度計画の設定値に関わる時間差が増加した（6.2\,s）．増加は$\Delta T_{\mathrm{plan}}$と$\Delta T_{\mathrm{branch}}$の和である（\ref{sec:decomp_result}節）．赤コースでは，不足が1.4\,sであり，信号停止の時間差を除いたR60の周ごとの幅（0.73\,s）より大きいが，2周目では$\Delta T_{\mathrm{plan}}$（$+1.0$\,s）が主で追従による時間差が$+0.2$\,s，3周目では追従による時間差が$+0.8$\,sと，不足を説明する項が周によって変わる．確認した横加速度を3.0〜6.0\,m/s$^2$の範囲で変えても，増加は不足と同程度の大きさである．
+青コースでは，上限速度を上げたときのラップタイムの短縮の不足（5.6\,s）と同程度の大きさで，速度計画の設定値に関わる時間差が増加した（6.2\,s）．増加は$\Delta T_{\mathrm{plan}}$と$\Delta T_{\mathrm{branch}}$の和である（\ref{sec:decomp_result}節）．赤コースでは，不足が1.4\,sであり，信号停止の時間差を除いたR60の周ごとの幅（0.73\,s）より大きいが，2周目では$\Delta T_{\mathrm{plan}}$（$+1.0$\,s）が主で追従による時間差が$+0.2$\,s，3周目では追従による時間差が$+0.8$\,s（R60の2.32，0.66，1.15\,sに対しR40は0.40，0.43，0.35\,s）と，不足を説明する項が周によって変わる．確認した横加速度を3.0〜6.0\,m/s$^2$の範囲で変えても，増加は不足と同程度の大きさである．
 
 また，実測の横加速度は，確認した値と同じ1\,s窓で見ると6本の最大が2.8\,m/s$^2$であり，走行試験Aの右旋回の4.8\,m/s$^2$の内側にある．左旋回は，確認した値が最大3.5\,m/s$^2$であるが，確認した窓が少なく，B1の左旋回の0.5\,s平均が3.7\,m/s$^2$に達しているため，余裕は小さい．速度計画の上限2.0\,m/s$^2$に対する0.5\,s平均の最大は，右旋回で3.35\,m/s$^2$，左旋回で3.17\,m/s$^2$である．右旋回では$a_{y,\max}$を上げる余地があり，左旋回では余裕が小さい（\ref{sec:ay_result}節）．分岐では，指示の発行から局所経路が切り替わるまでに約10\,m（2.1〜2.7\,s）走行し，その間に速度計画の上限が4.0\,m/sに下がった（\ref{sec:branch_real}節）．これらの設定値を変えたときのラップタイムは，\ref{chap:contribution}章のシミュレーションで調べる．
 

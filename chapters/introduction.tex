@@ -9,25 +9,25 @@
 
 \section{AI-Formula}
 \label{sec:aiformula}
-AI-Formulaは，計測自動制御学会および自動車技術会が主催し，本田技術研究所がサポートする小型モビリティのレース型競技会である\cite{okada2024,okada2025}．競技に用いるモビリティをFig.~\ref{fig:mobility}に示す．このモビリティは本田技術研究所から提供される三輪モビリティであり，2つの前駆動輪と1つの後従動輪を有し，駆動輪のトルク差で従動輪の向きを変えて旋回する．Fig.~\ref{fig:course}に競技で指定されるコースを示す．コースは，白線で区切られた車線と緑色の路面からなり，外周を走行する赤コースと，分岐と交差点を通る青コースの2つが指定される．
+AI-Formulaは，計測自動制御学会および自動車技術会が主催し，本田技術研究所がサポートする小型モビリティのレース型競技会である\cite{okada2024,okada2025}．競技に用いるモビリティとそのセンサをFig.~\ref{fig:mobility}に示す．図中のRGB+Dはカメラ，GNSS+IMUはGNSSと慣性計測装置を備えた慣性航法装置，Angle Sensorは従動輪の舵角センサである．このモビリティは本田技術研究所から提供される三輪モビリティであり，2つの前駆動輪と1つの後従動輪を有し，駆動輪のトルク差で従動輪の向きを変えて旋回する．Fig.~\ref{fig:course}に競技で指定されるコースを示す．コースは，白線で区切られた車線と緑色の路面からなり，外周を走行する赤コースと，分岐と交差点を通る青コースの2つが指定される．
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.7\textwidth]{images/mobility_aiformula.pdf}
-  \caption{Mobility for AI-Formula and its sensors.}
+  \caption{Mobility for AI-Formula and its sensors}
   \label{fig:mobility}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.95\textwidth]{images/course.png}
-  \caption[Course for AI-Formula.]{Course for AI-Formula (left: red course, right: blue course) (source: \cite{aif_rule_mid3}).}
+  \caption[Course for AI-Formula]{Course for AI-Formula (left: red course, right: blue course) (source: \cite{aif_rule_mid3})}
   \label{fig:course}
 \end{figure}
 
 競技は，指定されたコースを連続して3周する時間を競うタイムアタック形式である\cite{aif_rule_mid3,aif_rule2026}．赤コースでは信号の色に従い，赤のときは信号の手前の停止エリア内に停止し，信号が青に変わってから走行を再開する．青コースでは指定された交差点を走行し，信号には従わない．コース上には静的障害物（コーン）と動的障害物が置かれ，これらを回避して走行する．障害物や信号への衝突，車線からの逸脱，信号無視があった周のタイムは無効になる．
 
-ソフトウェアには，LiDARと自作の事前地図の使用禁止，安全機能以外のGNSSの使用禁止という制約が課され，事前地図は運営が提供するトポロジカルマップのみ使用できる．すなわち，カメラと内界センサ，運営が提供する粗い地図だけで，信号・交差点・障害物を含むコースを走行しなければならない．これは，\ref{sec:background}節で述べた，GNSSが使えない環境でLiDARと事前地図に依存せずに走行する小型モビリティの運用条件を模している．\ref{chap:field}章の周回走行は，この競技規則に沿って，赤コースでは信号停止を含めて，青コースでは指定された交差点を通って行う．
+ソフトウェアには，LiDARと自作の事前地図の使用と，安全機能以外のGNSSの使用を禁止する制約が課され，事前地図は運営が提供するトポロジカルマップのみ使用できる．すなわち，カメラと内界センサ，運営が提供する粗い地図だけで，信号・交差点・障害物を含むコースを走行しなければならない．これは，\ref{sec:background}節で述べた，GNSSが使えない環境でLiDARと事前地図に依存せずに走行する小型モビリティの運用条件を模している．\ref{chap:field}章の周回走行は，この競技規則に沿って，赤コースでは信号停止を含めて，青コースでは指定された交差点を通って行う．
 
 \section{関連研究}
 \label{sec:related}
@@ -36,14 +36,14 @@ AI-Formulaは，計測自動制御学会および自動車技術会が主催し�
 \begin{figure}[!tbp]
   \centering
   \includegraphics[width=0.72\textwidth]{images/rel_kabzan2020.png}
-  \caption[Software-hardware architecture of a Formula Student driverless race car.]{Software-hardware architecture of a Formula Student driverless race car (source: \cite{kabzan2020}).}
+  \caption[Software-hardware architecture of a Formula Student driverless race car]{Software-hardware architecture of a Formula Student driverless race car (source: \cite{kabzan2020})}
   \label{fig:rel_kabzan}
 \end{figure}
 
 \begin{figure}[!tbp]
   \centering
   \includegraphics[width=0.7\textwidth]{images/rel_evans2024.png}
-  \caption[Classical planning and control approaches for F1TENTH racing.]{Classical planning and control approaches for F1TENTH racing (source: \cite{evans2024}).}
+  \caption[Classical planning and control approaches for F1TENTH racing]{Classical planning and control approaches for F1TENTH racing (source: \cite{evans2024})}
   \label{fig:rel_evans}
 \end{figure}
 
@@ -54,26 +54,26 @@ AI-Formulaは，計測自動制御学会および自動車技術会が主催し�
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{images/rel_codevilla2018.png}
-  \caption[Network architectures for conditional imitation learning.]{Network architectures for conditional imitation learning (source: \cite{codevilla2018}).}
+  \caption[Network architectures for conditional imitation learning]{Network architectures for conditional imitation learning (source: \cite{codevilla2018})}
   \label{fig:rel_codevilla}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{images/rel_drews2019.png}
-  \caption[Vision-based high-speed driving system using a cost map.]{Vision-based high-speed driving system using a cost map (source: \cite{drews2019}).}
+  \caption[Vision-based high-speed driving system using a cost map]{Vision-based high-speed driving system using a cost map (source: \cite{drews2019})}
   \label{fig:rel_drews}
 \end{figure}
 
 学習に基づく経路計画の評価については，Daunerら\cite{dauner2023}とCodevillaら\cite{codevilla2018eccv}が，記録データに対する開ループの指標が閉ループで走行させたときの性能と対応しないことを示している．Philionら\cite{philion2020}は知覚の性能を下流の計画への影響で評価する指標を提案し，Kadianら\cite{kadian2020}はシミュレーションの評価が実機の性能をどの程度予測するかを検証している．したがって，各処理の性能は閉ループの走行結果で評価し，シミュレーションを用いる場合はその結果が実車とどの程度一致するかを確かめる必要がある．
 
-国内のAI-Formulaに関する発表は，モビリティ側のプラットフォーム\cite{okada2024,okada2025}，カメラによる車線追従\cite{hoshino2025}，各チームの取り組み\cite{fujino2025sice,yamashita2025si}の報告が中心であり，同じモビリティ・同じコースで，上限速度を変えたときのラップタイムの内訳を示した例はない．
+国内のAI-Formulaに関する発表は，モビリティ側のプラットフォーム\cite{okada2024,okada2025}，カメラによる車線追従\cite{hoshino2025}，各チームの取り組み\cite{fujino2025sice,yamashita2025si}の報告が中心であり，同じモビリティ・同じコースで，上限速度を変えたときのラップタイムの内訳を示した例は見当たらない．
 
 Table~\ref{tab:related}に，これらの研究と本研究の違いを示す．
 
 \begin{table}[H]
   \centering
-  \caption{Comparison with related studies.}
+  \caption{Comparison with related studies}
   \label{tab:related}
   \footnotesize
   \setlength{\tabcolsep}{3pt}
@@ -93,13 +93,15 @@ Table~\ref{tab:related}に，これらの研究と本研究の違いを示す．
 
 本論文では，ソフトウェアの機能単位（経路生成，経路の平滑化，局所経路計画，速度計画，経路追従制御，停止）を「要素」と呼び，ラップタイムと完走を決める原因全般を「要因」と呼ぶ．要因には，要素の設計に加えて，モビリティの特性や認識の性能を含む．
 
-以上の関連研究から，カメラと内界センサだけで走行するモビリティについて，ラップタイムを基準時間と，上限速度，速度計画の設定値，経路と速度の追従（局所経路の曲率の誤差，認識距離（\ref{sec:path_smoother}節），平滑化の影響と速度の追従の遅れを含む），停止による時間差に分け，上限速度を上げたときにどの要因がラップタイムの短縮を妨げるかを定量的に示した研究は見当たらない．
+以上の関連研究から，カメラと内界センサだけで走行するモビリティについて，ラップタイムを基準時間と，上限速度，速度計画の設定値，経路と速度の追従（\ref{sec:decomp_aggregation}節），停止による時間差に分け，上限速度を上げたときにどの要因がラップタイムの短縮を妨げるかを定量的に示した研究は見当たらない．
 
 \section{研究目的}
 \label{sec:purpose}
-本研究では，AI-Formulaで用いられる三輪モビリティを対象として，カメラ画像からの経路生成，曲率に基づく速度計画，経路追従制御からなる自律走行システムを構築した．このシステムについて，速度計画に与える上限速度を上げたときにラップタイムの短縮を妨げる要因を，ラップタイムの内訳から明らかにすることを目的とする．
+本研究では，AI-Formulaで用いられる三輪モビリティを対象として，カメラ画像からの経路生成，曲率に基づく速度計画，経路追従制御からなる自律走行システムを構築した．このシステムについて，ラップタイムを決める要因を，基準時間と時間差に分けて明らかにし，特に上限速度を上げたときに短縮を妨げる要因を調べることを目的とする．カメラ画像からの経路生成とその揺らぎは，調べる要因の一つである．
 
-本研究の貢献は，次の2点である．1点目は，カメラ画像から直進，左折，右折の3本の経路を出力するネットワークについて，車載計算機での処理がカメラの周期内に収まることを確認したことである．2点目は，ラップタイムを基準時間と時間差に分ける評価方法を示したことである．この方法を，上限速度を3段階に変えた実車の周回走行と，同定したモビリティの応答を組み込んだ閉ループシミュレーションに適用し，上限速度6.0\,m/s以下の，経路選択地点（進行方向を選ぶ地点）のある青コースでは，速度計画の設定値である横加速度の上限と，経路選択の指示の間に速度を抑える設定（経路選択時の速度抑制）がラップタイムの短縮を妨げていることを示した．
+\ref{chap:system}章で述べる自律走行システムの各処理（経路生成のネットワーク，経路の平滑化，局所経路計画，速度計画，経路追従制御，車体制御系，物体検出，自己位置推定と経路選択の指示）は，すべて本研究で開発した．一方，モビリティの機体（車両のハードウェアと，従動輪の機構\cite{fujino2026}）と，運営が提供するトポロジカルマップは，既存のものを用いる．
+
+本研究の貢献は，次の2点である．1点目は，カメラ画像に基づく自律走行システムを構築したことである．このシステムは，カメラ画像から直進，左折，右折の3本の経路を出力して経路選択の指示で1本を選ぶネットワークと，曲率に基づく速度計画などからなり，車載計算機でカメラの周期内に動作する．2点目は，ラップタイムを基準時間と時間差に分ける評価方法を示し，その結果を得たことである．この方法を，上限速度を3段階に変えた実車の周回走行と，同定したモビリティの応答を組み込んだ閉ループシミュレーションに適用し，上限速度6.0\,m/s以下の，経路選択地点（進行方向を選ぶ地点）のある青コースでは，経路生成の揺らぎや経路と速度の追従ではなく，速度計画の設定値である横加速度の上限と，経路選択の指示の間に速度を抑える設定（経路選択時の速度抑制）が，ラップタイムの短縮を妨げていることを，内訳により定量的に示した．また，経路生成の揺らぎだけをなくしたときのラップタイムの短縮は，シミュレーションと実車の差から定めた判定幅より小さかった．
 
 \section{本論文の構成}
 \label{sec:organization}

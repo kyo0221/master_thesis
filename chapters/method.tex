@@ -9,7 +9,7 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.75\textwidth]{images/drawio/decomp_concept.pdf}
-  \caption{Schematic of the lap time breakdown.}
+  \caption{Schematic of the lap time breakdown}
   \label{fig:decomp_concept}
 \end{figure}
 
@@ -48,7 +48,7 @@
   \item[$\Delta T_{\mathrm{cap}}$] 上限速度による時間差であり，$v_{\mathrm{phys}}$に上限速度$v_{\mathrm{cap}}$を加えた速度列$v_{\mathrm{ref}}(s)$による時間$T[v_{\mathrm{ref}}]$と$T_{\mathrm{phys}}$の差とする．$v_{\mathrm{cap}}=v_{\max}$では，定義により0になる．
   \item[$\Delta T_{\mathrm{plan}}$] 速度計画の設定値による時間差であり，同じ軌跡に速度計画の設定値を与えた速度列$v_{\mathrm{plan}}(s)$による時間と$T[v_{\mathrm{ref}}]$の差とする．速度計画の設定値は，横加速度の上限$a_{y,\max}$，縦加速度の上限$a_{x,\max}$，$v_{\mathrm{cap}}$である（Table~\ref{tab:params}とTable~\ref{tab:runs}）．設定値が確認性能より小さい場合は正，大きい場合は負になる．経路選択時の速度抑制も速度計画の設定値であるが，抑制する区間が経路選択の指示の時刻で決まるため$v_{\mathrm{plan}}$には含めず，$\Delta T_{\mathrm{path}}$のうち$\Delta T_{\mathrm{branch}}$として取り出す．
   \item[$\Delta T_{\mathrm{path}}$] 局所経路による時間差であり，$v_{\mathrm{rec}}(s)$による時間$T[v_{\mathrm{rec}}]$と$T[v_{\mathrm{plan}}]$の差とする．参照点は，モビリティの位置に最も近い局所経路上の点から，局所経路に沿って前方に，実測速度に速度の参照時間（\ref{sec:tracker}節，Table~\ref{tab:params}）を掛けた距離と0.5\,mの大きい方だけ進んだ点とする．移動区間では$v_{\mathrm{rec}}$に0.1\,m/sの下限を設ける．速度計画の設定値が同じであるから，両者の差は，局所経路と走行軌跡の違いによる．局所経路は，目標経路を平滑化した参照経路から局所経路計画で作られる．この差は，曲率の誤差と認識距離の不足を含む．このほか，平滑化と局所経路計画，経路選択時の速度抑制，参照点の取り方の影響も含む．局所経路が曲率を過小に評価すると計画速度は走行軌跡上の値より高くなるため，この項は負になりうる．
-  \item[$\Delta T_{\mathrm{branch}}$] 経路選択時の速度抑制による時間差であり，添字branchはこの設定を表す．$\Delta T_{\mathrm{path}}$のうち，経路選択の指示が直進以外の区間で，$v_{\mathrm{rec}}$が抑制値の$\pm 0.05$\,m/s以内に張り付いた区間の$\Delta T_{\mathrm{path}}$の合計とする．実測の速度を使わない．$v_{\mathrm{rec}}$は局所経路から計画された速度であり，局所経路は目標経路から作られるため，値は目標経路にも依存する．抑制がなかった場合に短縮される時間そのものではない．$v_{\mathrm{cap}}$が抑制値以下のときは，値は0の近くになる．
+  \item[$\Delta T_{\mathrm{branch}}$] 経路選択時の速度抑制による時間差であり，添字branchはこの設定を表す．$\Delta T_{\mathrm{path}}$のうち，経路選択の指示が直進以外の区間で，$v_{\mathrm{rec}}$が抑制値の$\pm 0.05$\,m/s以内で一定となった区間の$\Delta T_{\mathrm{path}}$の合計とする．実測の速度を使わない．$v_{\mathrm{rec}}$は局所経路から計画された速度であり，局所経路は目標経路から作られるため，値は目標経路にも依存する．抑制がなかった場合に短縮される時間そのものではない．$v_{\mathrm{cap}}$が抑制値以下のときは，値は0の近くになる．
   \item[$\Delta T_{\mathrm{track}}$] 速度の追従による時間差であり，移動区間における実測速度による時間$T_{\mathrm{M}}[v_{\mathrm{meas}}]$と$T_{\mathrm{M}}[v_{\mathrm{rec}}]$の差とする．制御器が参照した速度に対する実測速度の遅れ，すなわち縦方向のPID制御とモビリティの応答による速度の追従の遅れを表す．実測速度が参照した速度を上回る区間では負になる．1周目の自律走行の開始からモビリティが動き出すまでの待ち時間は，この項に含まれる．
   \item[$\Delta T_{\mathrm{stop}}$] 停止による時間差であり，停止窓について，実測の経過時間$t_W$と，窓内の走行距離$d_W$を$v_b$で通過した場合の時間$d_W/v_b$との差の和とする．窓は，信号以外で停止点が発行された区間も含む．
 \end{description}
@@ -70,7 +70,7 @@
 
 $\Delta T_{\mathrm{track}}$は，横加速度$v^2|\kappa|$で2つの区間に分けても集計する．$v$は実測速度の0.2\,s移動平均，$\kappa$は\ref{sec:decomp_concept}節の平滑化した曲率とする．区間は，$v^2|\kappa|$が速度計画の上限$a_{y,\max}$を超える区間とそれ以外とする．この$v^2|\kappa|$は区間の判定に用いる量であり，\ref{sec:field_method}項の評価指標の横加速度$vr$とは別の量である．
 
-信号停止の窓は，減速（停止点の初回発行から車輪速が0.5\,m/s未満になるまで），低速接近（そこから車輪速の読みが0になるまで），静止（読みが0の間），再発進（再加速から窓の終わりまで）の4局面に分けて集計する．
+信号停止の窓は，減速（停止点の初回発行から車輪速が0.5\,m/s未満になるまで），低速接近（そこから車輪速の計測値が0になるまで），静止（計測値が0の間），再発進（再加速から窓の終わりまで）の4局面に分けて集計する．
 
 置き換えの順序は，確認性能，上限速度，速度計画の設定値，速度計画の出力，実測の速度の順に，システムの上流から置き換える．本論文ではこの順序に固定する．参照点の取り方を変えると，$\Delta T_{\mathrm{path}}$と$\Delta T_{\mathrm{track}}$のあいだで時間が移る．移動区間では，この2項の和は$T_{\mathrm{M}}[v_{\mathrm{meas}}]-T_{\mathrm{M}}[v_{\mathrm{plan}}]$に等しく，参照点によらない．そのため，この2項は和で評価する．$v_b$と窓の終わりも参照点に依存するが，$\Delta T_{\mathrm{path}}$，$\Delta T_{\mathrm{track}}$，$\Delta T_{\mathrm{stop}}$の和は$T[v_{\mathrm{meas}}]-T[v_{\mathrm{plan}}]$であり，参照点によらない．
 
