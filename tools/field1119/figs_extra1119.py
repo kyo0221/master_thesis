@@ -174,7 +174,7 @@ def change_fig():
         return float(x[k])
     keys = ['cap', 'plan', 'branch', 'phys', 'rest', 'stop']
     labs = [r'$T_{\mathrm{lap}}$' + '\n(4.0)', r'$\Delta T_{\mathrm{cap}}$', r'$\Delta T_{\mathrm{plan}}$', r'$\Delta T_{\mathrm{branch}}$', r'$T_{\mathrm{phys}}$',
-            r'$\Delta T_{\mathrm{rest}}$', r'$\Delta T_{\mathrm{stop}}$', r'$T_{\mathrm{lap}}$' + '\n(6.0)']
+            'Path and\nspeed\ntracking', r'$\Delta T_{\mathrm{stop}}$', r'$T_{\mathrm{lap}}$' + '\n(6.0)']
     fmt = lambda v: (f'{v:+.1f}'.replace('-', '\u2212') if abs(v) >= 0.05 else '0.0') + ' s'
     for kk, (course, r4, r6) in enumerate((('red', 'red_4', 'red_6'), ('blue', 'blue_4a', 'blue_6a'))):
         fig, a = plt.subplots(figsize=(figstyle.width(0.75), 2.65))
