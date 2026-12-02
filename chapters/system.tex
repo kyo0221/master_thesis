@@ -1,6 +1,6 @@
 \chapter{自律走行システムの構成}
 \label{chap:system}
-本章では，対象とするモビリティとセンサ，および本研究で評価する自律走行システムの構成について述べる．カメラ画像から経路を生成するネットワークについては，構造，損失関数，学習方法を述べる．評価の対象とするのは，経路生成，経路の平滑化，局所経路計画，速度計画，経路追従制御の各処理と，信号やコーンによる停止である．各処理の設定値は\ref{sec:speed_planner}節の末尾のTable~\ref{tab:params}と付録のTable~\ref{tab:params2}，\ref{tab:params2b}に示す．これらの値は，完走を優先して競技会の走行で用いた値である．モビリティの機体と，運営が提供するトポロジカルマップを除き，本章で述べる各処理は本研究で開発した．
+本章では，対象とするモビリティとセンサ，および本研究で評価する自律走行システムの構成について述べる．カメラ画像から経路を生成するネットワークについては，構造，損失関数，学習方法を述べる．評価の対象とするのは，経路生成，経路の平滑化，局所経路計画，速度計画，経路追従制御の各処理と，信号やコーンによる停止である．各処理の設定値は\ref{chap:field}章のTable~\ref{tab:params}と付録のTable~\ref{tab:params2}，\ref{tab:params2b}に示す．これらの値は，完走を優先して競技会の走行で用いた値である．モビリティの機体と，運営が提供するトポロジカルマップを除き，本章で述べる各処理は本研究で開発した．
 
 \section{モビリティとセンサ}
 \label{sec:vehicle}
@@ -204,7 +204,7 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
   y(x) = \sum_{k=0}^{n} c_k x^k
   \label{eq:smooth}
 \end{equation}
-でRANSACにより外れ点を除いたうえで最小二乗法により当てはめて平滑化する．当てはめに用いる点の範囲（当てはめ範囲）はモビリティの前方に限る．目標経路の最も遠い点までの前方距離を認識距離と呼ぶ．認識距離が当てはめ範囲より短いときは，当てはめに用いる点は認識距離までとなる．平滑化後の経路は，一定の間隔で前方の出力長まで出力するため，最遠の点より先の部分は多項式を延長した外挿である．平滑化した経路を参照経路として局所経路計画に渡す．処理の概要をFig.~\ref{fig:smooth}に，設定値をTable~\ref{tab:params}に示す．Fig.~\ref{fig:smooth}は，時間窓内の3フレームの目標経路（青）を，前フレームの分も自己位置推定の変位で現在の車両座標系に揃えて重ね，当てはめ範囲の点から多項式（緑の実線）を求め，その延長を含めて参照経路（緑の破線）とする流れを示す．
+でRANSACにより外れ点を除いたうえで最小二乗法により当てはめて平滑化する．当てはめに用いる点の範囲（当てはめ範囲）はモビリティの前方に限る．目標経路の最も遠い点までの前方距離を認識距離と呼ぶ．認識距離が当てはめ範囲より短いときは，当てはめに用いる点は認識距離までとなる．平滑化後の経路は，一定の間隔で前方の出力長まで出力するため，最遠の点より先の部分は多項式を延長した外挿である．平滑化した経路を参照経路として局所経路計画に渡す．処理の概要をFig.~\ref{fig:smooth}に示す．Fig.~\ref{fig:smooth}は，時間窓内の3フレームの目標経路（青）を，前フレームの分も自己位置推定の変位で現在の車両座標系に揃えて重ね，当てはめ範囲の点から多項式（緑の実線）を求め，その延長を含めて参照経路（緑の破線）とする流れを示す．
 
 \begin{figure}[tbp]
   \centering
@@ -220,7 +220,7 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
   L_{\mathrm{m}} = \mathrm{clip}\left(\max\left(t_{\mathrm{m}} v,\; v\sqrt{\frac{10}{\sqrt{3}}\frac{|d_{\mathrm{lat}}|}{a_{y,\mathrm{m}}}}\right),\; L_{\min},\; L_{\max}\right)
   \label{eq:merge}
 \end{equation}
-ここで$\mathrm{clip}(x,a,b)$は$x$を$a$以上$b$以下に制限する関数，$t_{\mathrm{m}}$は合流時間であり，第2項は，5次多項式で横変位$d_{\mathrm{lat}}$を距離$L_{\mathrm{m}}$の間に動かすときの横加速度の最大値$(10/\sqrt{3})v^2|d_{\mathrm{lat}}|/L_{\mathrm{m}}^2$が$a_{y,\mathrm{m}}$以下となる最小の距離である．障害物があるときは，検出した障害物の左右いずれかを通る経路を生成し，回避する側を通過まで保持する．回避できないときは，参照経路へ戻る経路とし，先頭の障害物の手前に停止点を発行する．回避による横変位は車線幅の内側に制限する（付録のTable~\ref{tab:params2}）．経路は毎周期，計測した自己位置から再計算する．局所経路の長さは，一定の長さ（Table~\ref{tab:params}）と参照経路の終端までの長さのうち短い方とする．
+ここで$\mathrm{clip}(x,a,b)$は$x$を$a$以上$b$以下に制限する関数，$t_{\mathrm{m}}$は合流時間であり，第2項は，5次多項式で横変位$d_{\mathrm{lat}}$を距離$L_{\mathrm{m}}$の間に動かすときの横加速度の最大値$(10/\sqrt{3})v^2|d_{\mathrm{lat}}|/L_{\mathrm{m}}^2$が$a_{y,\mathrm{m}}$以下となる最小の距離である．障害物があるときは，検出した障害物の左右いずれかを通る経路を生成し，回避する側を通過まで保持する．回避できないときは，参照経路へ戻る経路とし，先頭の障害物の手前に停止点を発行する．回避による横変位は車線幅の内側に制限する（付録のTable~\ref{tab:params2}）．経路は毎周期，計測した自己位置から再計算する．局所経路の長さは，設定した長さと参照経路の終端までの長さのうち短い方とする．
 
 \begin{figure}[!tbp]
   \centering
@@ -251,63 +251,11 @@ $\lambda_{\mathrm{sm}}$は重みであり，15とした．$\mathcal{L}_{\mathrm{
   v_{i} &\leftarrow \min\left(v_{i}, \sqrt{v_{i+1}^2 + 2 a_{x,\max}\Delta l_i}\right) \label{eq:backward}\\
   v_{i+1} &\leftarrow \min\left(v_{i+1}, \sqrt{v_i^2 + 2 a_{x,\max}\Delta l_i}\right) \label{eq:forward}
 \end{align}
-ここで$\Delta l_i$は点$i$と点$i+1$の間の距離である．経路の終端では，次の周期で経路が延びることを前提に，終端の曲率から決まる上限をそのまま用いる．停止点は，信号の判定（\ref{sec:perception}節）と，回避できない障害物に対する局所経路計画（\ref{sec:local_planner}節）から与えられる．停止点の発行が一定時間（停止点の失効時間，Table~\ref{tab:params}）途切れると，停止点なしとして扱う．経路選択の指示が直進以外のあいだは，速度計画の上限を抑制値（Table~\ref{tab:params}）以下に制限する（経路選択時の速度抑制）．この制限は，青コースの1周に3回ある経路選択地点（分岐，右カーブ，交差点の3地点，\ref{sec:branch_real}節）のすべてで働く．これは，指示で選んだ側の経路が指示の切替から遅れて局所経路に反映されるので，その間に経路選択地点のカーブに対する減速を間に合わせるために設ける．各点の加速度は，隣り合う点の速度から$(v_{i+1}^2-v_i^2)/(2\Delta l_i)$として求める．速度と加速度の列は経路点とともに経路追従制御に渡される．
-
-\begin{table}[tbp]
-  \centering
-  \caption{Parameters of the system}
-  \label{tab:params}
-  \small
-  \begin{tabular}{|L{8.4cm}|C{6.2cm}|}
-    \hline
-    Item & Value \\
-    \hline
-    \multicolumn{2}{|l|}{\textbf{Path smoothing} (Section~\ref{sec:path_smoother})} \\
-    \hline
-    Time window & 0.15\,s \\
-    \hline
-    Polynomial degree $n$ & 3 \\
-    \hline
-    Fitting range & 12\,m ahead \\
-    \hline
-    Output length & 18\,m ahead (0.2\,m spacing) \\
-    \hline
-    \multicolumn{2}{|l|}{\textbf{Local path planning} (Section~\ref{sec:local_planner})} \\
-    \hline
-    Merge time $t_{\mathrm{m}}$ & 1.0\,s \\
-    \hline
-    Minimum merge length $L_{\min}$, maximum merge length $L_{\max}$ & 4\,m, 15\,m \\
-    \hline
-    Lateral acceleration limit of the merge $a_{y,\mathrm{m}}$ & 1.0\,m/s$^2$ \\
-    \hline
-    Local path length & 20\,m \\
-    \hline
-    \multicolumn{2}{|l|}{\textbf{Velocity planning} (Section~\ref{sec:speed_planner})} \\
-    \hline
-    Lateral acceleration limit $a_{y,\max}$ & Differs by run (Table~\ref{tab:runs}) \\
-    \hline
-    Longitudinal acceleration limit $a_{x,\max}$ & 3.0\,m/s$^2$ \\
-    \hline
-    Stop deceleration $a_{\mathrm{stop}}$ & Differs by run (Table~\ref{tab:runs}) \\
-    \hline
-    Maximum stop deceleration $a_{\mathrm{stop,max}}$ & 4.0\,m/s$^2$ \\
-    \hline
-    Stop point timeout & 0.5\,s \\
-    \hline
-    Route-command speed limit & 4.0\,m/s (blue course) \\
-    \hline
-    Upper speed limit $v_{\mathrm{cap}}$ & Differs by run (Table~\ref{tab:runs}) \\
-    \hline
-    \multicolumn{2}{|l|}{\textbf{Path following} (Section~\ref{sec:tracker})} \\
-    \hline
-    Speed reference time & 0.3\,s \\
-    \hline
-  \end{tabular}
-\end{table}
+ここで$\Delta l_i$は点$i$と点$i+1$の間の距離である．経路の終端では，次の周期で経路が延びることを前提に，終端の曲率から決まる上限をそのまま用いる．停止点は，信号の判定（\ref{sec:perception}節）と，回避できない障害物に対する局所経路計画（\ref{sec:local_planner}節）から与えられる．停止点の発行が一定時間（停止点の失効時間）途切れると，停止点なしとして扱う．経路選択の指示が直進以外のあいだは，速度計画の上限を抑制値以下に制限する（経路選択時の速度抑制）．この制限は，青コースの1周に3回ある経路選択地点（分岐，右カーブ，交差点の3地点，\ref{sec:branch_real}節）のすべてで働く．これは，指示で選んだ側の経路が指示の切替から遅れて局所経路に反映されるので，その間に経路選択地点のカーブに対する減速を間に合わせるために設ける．各点の加速度は，隣り合う点の速度から$(v_{i+1}^2-v_i^2)/(2\Delta l_i)$として求める．速度と加速度の列は経路点とともに経路追従制御に渡される．
 
 \section{経路追従制御}
 \label{sec:tracker}
-経路追従制御は，Pure Pursuit法\cite{coulter1992}と，横方向のモデル予測制御と縦方向のPID制御を組み合わせた制御器（以下，MPCと呼ぶ）を設定で選んで用いる．走行ごとにどちらを用いたかは，\ref{chap:field}章のTable~\ref{tab:runs}に示す．いずれも並進速度の指令値と舵角の指令値を出力し，並進速度は速度計画の列から一定時間（速度の参照時間，Table~\ref{tab:params}）先の点の速度を参照する．Pure Pursuit法では参照した速度をそのまま並進速度の指令値とし，MPCでは後述の縦方向のPID制御で求める．舵角の指令値は上限と下限で制限する．
+経路追従制御は，Pure Pursuit法\cite{coulter1992}と，横方向のモデル予測制御と縦方向のPID制御を組み合わせた制御器（以下，MPCと呼ぶ）を設定で選んで用いる．走行ごとにどちらを用いたかは，\ref{chap:field}章のTable~\ref{tab:runs}に示す．いずれも並進速度の指令値と舵角の指令値を出力し，並進速度は速度計画の列から一定時間（速度の参照時間）先の点の速度を参照する．Pure Pursuit法では参照した速度をそのまま並進速度の指令値とし，MPCでは後述の縦方向のPID制御で求める．舵角の指令値は上限と下限で制限する．
 
 Pure Pursuit法は，注視距離$L_{\mathrm{d}}$の先の注視点を通る円弧の舵角
 \begin{equation}

@@ -58,9 +58,61 @@
   \tblnote{$v_{\mathrm{cap}}$: upper speed limit. Route limit: route-command speed limit. Third lap: progress of the third lap. $a_{y,\max}$: lateral acceleration limit of the velocity planning. $a_{\mathrm{stop}}$: stop deceleration.}
 \end{table}
 
+\begin{table}[!htbp]
+  \centering
+  \caption{Parameters of the system}
+  \label{tab:params}
+  \small
+  \begin{tabular}{|L{8.4cm}|C{6.2cm}|}
+    \hline
+    Item & Value \\
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Path smoothing} (Section~\ref{sec:path_smoother})} \\
+    \hline
+    Time window & 0.15\,s \\
+    \hline
+    Polynomial degree $n$ & 3 \\
+    \hline
+    Fitting range & 12\,m ahead \\
+    \hline
+    Output length & 18\,m ahead (0.2\,m spacing) \\
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Local path planning} (Section~\ref{sec:local_planner})} \\
+    \hline
+    Merge time $t_{\mathrm{m}}$ & 1.0\,s \\
+    \hline
+    Minimum merge length $L_{\min}$, maximum merge length $L_{\max}$ & 4\,m, 15\,m \\
+    \hline
+    Lateral acceleration limit of the merge $a_{y,\mathrm{m}}$ & 1.0\,m/s$^2$ \\
+    \hline
+    Local path length & 20\,m \\
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Velocity planning} (Section~\ref{sec:speed_planner})} \\
+    \hline
+    Lateral acceleration limit $a_{y,\max}$ & Differs by run (Table~\ref{tab:runs}) \\
+    \hline
+    Longitudinal acceleration limit $a_{x,\max}$ & 3.0\,m/s$^2$ \\
+    \hline
+    Stop deceleration $a_{\mathrm{stop}}$ & Differs by run (Table~\ref{tab:runs}) \\
+    \hline
+    Maximum stop deceleration $a_{\mathrm{stop,max}}$ & 4.0\,m/s$^2$ \\
+    \hline
+    Stop point timeout & 0.5\,s \\
+    \hline
+    Route-command speed limit & 4.0\,m/s (blue course) \\
+    \hline
+    Upper speed limit $v_{\mathrm{cap}}$ & Differs by run (Table~\ref{tab:runs}) \\
+    \hline
+    \multicolumn{2}{|l|}{\textbf{Path following} (Section~\ref{sec:tracker})} \\
+    \hline
+    Speed reference time & 0.3\,s \\
+    \hline
+  \end{tabular}
+\end{table}
+
 赤コースの各周には信号停止が1回あり，青コースには信号停止がない．B1と青の3本の経路選択の指示は，トポロジカルマップから生成し，経路選択地点で指示が直進以外のあいだ，速度計画の上限を4.0\,m/sに下げる（経路選択時の速度抑制）．上限速度が4.0\,m/sの走行では，抑制値が上限速度と等しい．
 
-走行の記録では，6本とも速度計画の出力の$v^2|\kappa|$の最大が2.0\,m/s$^2$であり，青の3本では$v_{\mathrm{rec}}$が抑制値4.0\,m/sで一定となった区間があることを確認した．停止専用の減速度は3.0\,m/s$^2$である（R1とB1は1.5\,m/s$^2$）．速度と走行距離は，車輪速を同定した車輪半径（\ref{sec:ident_result}節）で換算した値である．他の設定はTable~\ref{tab:params}と付録のTable~\ref{tab:params2}，\ref{tab:params2b}，\ref{tab:params3}のとおりである．各走行について，画像，自己位置，各段の経路，速度計画，指令値，従動輪の舵角，制限後の目標舵角，駆動輪の回転速度，慣性航法装置の出力，GNSSを記録する．センサの周期はTable~\ref{tab:sensors}に示す．計時線，完全な周，ラップタイムの比較に2周目を用いる理由と評価指標は，次項に示す．本論文の分析の範囲は，上限速度6.0\,m/s以下とする．
+走行の記録では，6本とも速度計画の出力の$v^2|\kappa|$の最大が2.0\,m/s$^2$であり，青の3本では$v_{\mathrm{rec}}$が抑制値4.0\,m/sで一定となった区間があることを確認した．停止専用の減速度は3.0\,m/s$^2$である（R1とB1は1.5\,m/s$^2$）．速度と走行距離は，車輪速を同定した車輪半径（\ref{sec:ident_result}節）で換算した値である．システムの設定値をTable~\ref{tab:params}に，その他の設定を付録のTable~\ref{tab:params2}，\ref{tab:params2b}，\ref{tab:params3}に示す．各走行について，画像，自己位置，各段の経路，速度計画，指令値，従動輪の舵角，制限後の目標舵角，駆動輪の回転速度，慣性航法装置の出力，GNSSを記録する．センサの周期はTable~\ref{tab:sensors}に示す．計時線，完全な周，ラップタイムの比較に2周目を用いる理由と評価指標は，次項に示す．本論文の分析の範囲は，上限速度6.0\,m/s以下とする．
 
 \subsection{ラップタイムと評価指標}
 \label{sec:field_method}
